@@ -2,9 +2,7 @@
 418 716-914 | Reims Rocket
 458 261-1236 | Reims Aviation
 458 1238-1404 | Page: 1-11
-# CONTROLLA (0.96): Tesseract legge «Reims, Marne France Edition: 2»
 493 261-1237 | Reims, Marne France
-# CONTROLLA (0.96): Tesseract legge «Reims, Marne France Edition: 2»
 493 1239-1405 | Edition: 2
 # DA LEGGERE: riga della sorgente non trovata: applied to the battery. In the event the alternator is not functioning or the electrical
 # DA LEGGERE: riga della sorgente non trovata: load exceeds the output of the alternator, the ammeter indicates the discharge rate
@@ -32,17 +30,17 @@
 965 255-346 | panel.
 1031 320-1362 | When more than one radio is installed, the radio transmitter relay (which is a
 1068 255-1345 | part of the radio installation) is protected by the navigation lights circuit breaker
-# DA LEGGERE: Tesseract legge «labeled “NAV LTS.” If a malfunction in the navigation lights system causes the»
-1106 255-1341 | labeled “NAV LTS.” It is important to remember that any malfunction in the navi-
+# LETTO DA TESSERACT (era: labeled “NAV LTS.” It is important to remember that any malfunction in the navi-)
+1106 255-1341 | labeled “NAV LTS.” If a malfunction in the navigation lights system causes the
 # DA LEGGERE: riga della sorgente non trovata: gation lights system which causes the circuit breaker to open will de-activate both
-# DA LEGGERE: Tesseract legge «circuit breaker to open, de-activating the lights and transmitter relay, turn off the»
-1141 256-1354 | the navigation lights and the transmitter relay. In this event, the navigation light
-# DA LEGGERE: Tesseract legge «navigation light switch and reset the circuit breaker. This will re-activate the trans-»
-1177 255-1374 | switch should be turned off to isolate the circuit; then reset the circuit breaker to
-# DA LEGGERE: Tesseract legge «mitter relay and permit its usage. Do not turn the switch on again until the mal-»
-1213 255-1352 | re-activate the transmitter relay and permit its usage. Do not turn on the navigation
-# DA LEGGERE: Tesseract legge «function is corrected.»
-1253 256-552 | lights switch until the malfunction has been corrected.
+# LETTO DA TESSERACT (era: the navigation lights and the transmitter relay. In this event, the navigation light)
+1141 256-1354 | circuit breaker to open, de-activating the lights and transmitter relay, turn off the
+# LETTO DA TESSERACT (era: switch should be turned off to isolate the circuit; then reset the circuit breaker to)
+1177 255-1374 | navigation light switch and reset the circuit breaker. This will re-activate the trans-
+# LETTO DA TESSERACT (era: re-activate the transmitter relay and permit its usage. Do not turn on the navigation)
+1213 255-1352 | mitter relay and permit its usage. Do not turn the switch on again until the mal-
+# LETTO DA TESSERACT (era: lights switch until the malfunction has been corrected.)
+1253 256-552 | function is corrected.
 # DA LEGGERE: riga della sorgente non trovata: Edition: 3 Reims, Marne France
 1436 titolo 258-693 | LIGHTING EQUIPMENT.
 1509 259-598 | EXTERIOR LIGHTING.

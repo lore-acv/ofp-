@@ -2,8 +2,7 @@
 432 643-842 | Reims Rocket
 467 181-1012 | Page: 1-12
 467 1014-1240 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-505 180-1318 | Edition: 3 Reims, Marne France
+505 180-1318 | Edition: 2 Reims, Marne France
 # DA LEGGERE: riga della sorgente non trovata: LIGHTING EQUIPMENT.
 # DA LEGGERE: riga della sorgente non trovata: EXTERIOR LIGHTING.
 # DA LEGGERE: riga della sorgente non trovata: Conventional navigation lights are located on the wing tips and top of the rud-
@@ -27,6 +26,7 @@
 864 178-512 | INTERIOR LIGHTING.
 938 245-1333 | Illumination of the instrument panel is provided by red flood lighting in the for-
 975 178-1304 | ward portion of the overhead console. The magnetic compass and radio equipment
+# CONTROLLA (0.99): Tesseract legge «have integral lighting. A dual rhcostat control on the left switch and control panel»
 1012 177-1299 | have integral lighting. A dual rheostat control on the left switch and control panel
 1049 177-1281 | operates these lights. The inner knob, labeled “PANEL,” operates the instrument
 1086 177-1284 | panel and compass lighting. The outer knob, labeled “RADIO,” controls all radio

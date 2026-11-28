@@ -2,19 +2,7 @@
 436 647-847 | Reims Rocket
 468 182-933 | Page: 1-8
 468 935-1243 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-506 181-1321 | Edition: 3 Reims, Marne France
-# DA LEGGERE: riga della sorgente non trovata: NOTE
-# DA LEGGERE: riga della sorgente non trovata: It is not practical to measure the time required to consume all the
-# DA LEGGERE: riga della sorgente non trovata: fuel in one tank, and, after switching to the opposite tank, expect
-# DA LEGGERE: riga della sorgente non trovata: an equal duration from the remaining fuel. The airspace in both
-# DA LEGGERE: riga della sorgente non trovata: fuel tanks is interconnected by a vent line (Figure 1-3) and, there-
-# DA LEGGERE: riga della sorgente non trovata: fore, some sloshing of fuel between tanks can be expected when
-# DA LEGGERE: riga della sorgente non trovata: the tanks are nearly full and the wings are not level. Also, the
-# DA LEGGERE: riga della sorgente non trovata: fuel vapor return flow will be distributed to both tanks rather than
-# DA LEGGERE: riga della sorgente non trovata: only the tank in use.
-# DA LEGGERE: riga della sorgente non trovata: Refer to figure 1-4 for fuel quantity data. For fuel system servicing informa-
-# DA LEGGERE: riga della sorgente non trovata: tion, refer to Lubrication and Servicing Procedures in Section VI.
+506 181-1321 | Edition: 2 Reims, Marne France
 613 182-688 | AUXILIARY FUEL PUMP SWITCH.
 686 248-1321 | The down position of the auxiliary fuel pump switch, labeled “LOW,” operates
 722 182-1345 | the pump at low speed. With the switch in this position, the pump supplies sufficient

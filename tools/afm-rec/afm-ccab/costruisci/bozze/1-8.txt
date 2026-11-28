@@ -2,8 +2,7 @@
 436 647-847 | Reims Rocket
 468 182-933 | Page: 1-8
 468 935-1243 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-506 181-1321 | Edition: 3 Reims, Marne France
+506 181-1321 | Edition: 2 Reims, Marne France
 # DA LEGGERE: riga della sorgente non trovata: NOTE
 # DA LEGGERE: riga della sorgente non trovata: It is not practical to measure the time required to consume all the
 # DA LEGGERE: riga della sorgente non trovata: fuel in one tank, and, after switching to the opposite tank, expect

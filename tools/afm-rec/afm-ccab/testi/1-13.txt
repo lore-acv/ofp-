@@ -2,25 +2,8 @@
 420 727-927 | Reims Rocket
 460 263-1137 | Reims Aviation
 460 1139-1410 | Page: 1-13
-# CONTROLLA (0.89): Tesseract legge «Reims, Mame France Edition: 2»
 497 263-1137 | Reims, Marne France
-# CONTROLLA (0.89): Tesseract legge «Reims, Mame France Edition: 2»
 497 1139-1410 | Edition: 2
-# DA LEGGERE: riga della sorgente non trovata: pilot and is helpful when checking maps and other flight data during night operations.
-# DA LEGGERE: riga della sorgente non trovata: To operate the light, first turn on the “NAV LT” switch, then adjust the map light’s
-# DA LEGGERE: riga della sorgente non trovata: intensity with the rheostat control knob located on the back of the control wheel
-# DA LEGGERE: riga della sorgente non trovata: pad on the right side.
-# DA LEGGERE: riga della sorgente non trovata: A door post map light is also offered as optional equipment, and is located at
-# DA LEGGERE: riga della sorgente non trovata: the top of the left forward door post. The light contains both red and white bulbs,
-# DA LEGGERE: riga della sorgente non trovata: and may be positioned to illuminate any area desired by the pilot. A switch on the
-# DA LEGGERE: riga della sorgente non trovata: left forward door post is labeled “RED”, “OFF”, and “WHITE”. Placing the switch
-# DA LEGGERE: riga della sorgente non trovata: in the top position will provide a red light. In the bottom position, standard white
-# DA LEGGERE: riga della sorgente non trovata: lighting is provided. The center position is “OFF”.
-# DA LEGGERE: riga della sorgente non trovata: CABIN HEATING, VENTILATING AND DEFROSTING SYSTEM.
-# DA LEGGERE: riga della sorgente non trovata: For cabin ventilation, pull the “CABIN AIR” knob out. To raise the air tem-
-# DA LEGGERE: riga della sorgente non trovata: perature, pull the “CABIN HT” knob out approximately 0,5 cm to 1,0 cm for a
-# DA LEGGERE: riga della sorgente non trovata: small amount of cabin heat. Additional heat is available by pulling the knob out
-# DA LEGGERE: riga della sorgente non trovata: farther; maximum heat is available with the “CABIN HT” knob pulled full out and
 606 261-1372 | the “CABIN AIR” knob pushed full in. When no heat is desired in the cabin, the
 643 263-767 | “CABIN HT” knob is pushed full in.
 714 329-1385 | Front cabin heat and ventilating air is supplied by outlet holes spaced across a

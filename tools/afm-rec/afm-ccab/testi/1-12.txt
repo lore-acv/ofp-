@@ -2,24 +2,8 @@
 432 643-842 | Reims Rocket
 467 181-1012 | Page: 1-12
 467 1014-1240 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-505 180-1318 | Edition: 3 Reims, Marne France
-# DA LEGGERE: riga della sorgente non trovata: LIGHTING EQUIPMENT.
-# DA LEGGERE: riga della sorgente non trovata: EXTERIOR LIGHTING.
-# DA LEGGERE: riga della sorgente non trovata: Conventional navigation lights are located on the wing tips and top of the rud-
-# DA LEGGERE: riga della sorgente non trovata: der. Optional lighting includes a landing light and taxi light mounted in the engine
-# DA LEGGERE: riga della sorgente non trovata: cowl, a flashing beacon on top of the vertical fin, a strobe light on each wing tip,
-# DA LEGGERE: riga della sorgente non trovata: and two courtesy lights, one under each wing, just outboard of the cabin doors.
-# DA LEGGERE: riga della sorgente non trovata: The courtesy lights are controlled by the dome light switch located on the overhead
-# DA LEGGERE: riga della sorgente non trovata: console. All other exterior lights are controlled by rocker type switches located on
-# DA LEGGERE: riga della sorgente non trovata: the left switch and control panel. The switches are “ON” in the up position and
-# DA LEGGERE: riga della sorgente non trovata: “OFF” in the down position.
+505 180-1318 | Edition: 2 Reims, Marne France
 610 647-842 | IMPORTANT
-# DA LEGGERE: riga della sorgente non trovata: The flashing beacon should not be used when flying through clouds
-# DA LEGGERE: riga della sorgente non trovata: or overcast; the flashing light reflected from water droplets or par-
-# DA LEGGERE: riga della sorgente non trovata: ticles in the atmosphere, particularly at night, can produce vertigo
-# DA LEGGERE: riga della sorgente non trovata: and loss of orientation.
-# DA LEGGERE: riga della sorgente non trovata: IMPORTANT
 682 312-1218 | The two high intensity strobe lights will enhance anti-collision pro-
 719 312-1206 | tection. However, the lights should be turned off when taxiing in
 754 313-1192 | the vicinity of other aircraft, or during flight through clouds, fog

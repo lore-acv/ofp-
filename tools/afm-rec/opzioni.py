@@ -4,11 +4,11 @@
 testo.py non scrive le opzioni "sup" (parole in apice: i gradi, i metri quadri), "supK", "supY" e
 "unite" (parole senza spazio dopo, per il testo copiato): nella sorgente le hanno messe gli script.
 Per ogni riga di questa pagina si cerca nella gemella la riga con le stesse parole (o la riga che
-le contiene, se qui la riga e' divisa) e se ne copiano le opzioni, con gli indici riportati.
+le contiene, se qui la riga e' divisa; le cifre possono essere diverse) e se ne copiano le opzioni, con gli indici riportati.
 
     /usr/bin/python3 -I tools/afm-rec/opzioni.py afm-ccaf afm-ccab 2-1 [--da 2-1]
 """
-import json, sys
+import json, re, sys
 R = '/home/user/ofp-'; SRC, DST, N = sys.argv[1:4]
 NS = sys.argv[sys.argv.index('--da') + 1] if '--da' in sys.argv else N
 CHIAVI = ('sup', 'unite')
@@ -17,9 +17,11 @@ f = f'{R}/tools/afm-rec/{DST}/pagine/{N}.json'
 p = json.load(open(f)); n = 0
 for e in p['el']:
     if e[0] != 'riga': continue
-    t = [w[1] for w in e[3]]
+    # le cifre non contano: la riga puo' avere qui valori diversi (stessa forma, apici negli stessi posti)
+    forma = lambda v: re.sub(r'\d+', '#', v)
+    t = [forma(w[1]) for w in e[3]]
     for s in src:
-        ts = [w[1] for w in s[3]]
+        ts = [forma(w[1]) for w in s[3]]
         # la riga di qui dentro quella della gemella (stesse parole, consecutive)
         k = next((i for i in range(len(ts) - len(t) + 1) if ts[i:i + len(t)] == t), None)
         if k is None or not t: continue

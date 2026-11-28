@@ -3,9 +3,7 @@
 436 637-836 | Reims Rocket
 473 171-1004 | Page: 1-14
 473 1006-1228 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
 510 172-1009 | Edition: 2
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
 510 1011-1300 | Reims, Marne France
 # DA LEGGERE: riga della sorgente non trovata: and is stowed above the cabin door. When stowed, the harness is held in place by
 # DA LEGGERE: riga della sorgente non trovata: two retaining clips, one above the door and one on the front of the forward door

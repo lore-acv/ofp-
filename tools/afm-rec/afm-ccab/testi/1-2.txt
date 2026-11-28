@@ -1,20 +1,22 @@
-399 639-837 | Flight Manual
-436 639-839 | Reims Rocket
-471 169-1022 | Page: 1-2
-471 1024-1227 | Reims Aviation
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-509 170-1022 | Edition: 2
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-509 1024-1304 | Reims, Marne France
-# DA LEGGERE: riga della sorgente non trovata: *
-# DA LEGGERE: riga della sorgente non trovata: 2,68 m MAX.
-# DA LEGGERE: riga della sorgente non trovata: 5 o
-# DA LEGGERE: riga della sorgente non trovata: 8,17 m
-# CONTROLLA (0.92): Tesseract legge «* Maximum height of airplane»
-968 grafico 929-948 fissa c=13.0 sx=0.935 | 3,45 m
-# CONTROLLA (0.92): Tesseract legge «* Maximum height of airplane»
-968 grafico 950-1177 c=13.0 sx=0.935 | * Maximum height of airplane
-989 grafico 947-1179 c=13.0 sx=0.935 | with nose gear depressed, all
-1010 grafico 946-1179 c=13.0 sx=0.935 | tires and nose strut properly
-1032 grafico 947-1172 c=13.0 sx=0.935 | inflated, and optional flash-
-1052 grafico 947-1116 c=13.0 sx=0.935 | ing beacon installed.
+403 libro 600-880 | Flight Manual
+436 libro 600-880 | Reims Rocket
+470 libro 170-330 | Page: 1-2
+472 libro 995-1225 | Reims Aviation
+505 libro 170-330 | Edition: 2
+509 libro 1010-1300 | Reims, Marne France
+670 grafico c=12.9 fissa 1092-1110 | *
+676 grafico c=12.9 fissa 1110-1220 | 2,68 m MAX.
+886 grafico c=12.9 fissa 752-780 | 5°
+907 grafico c=12.9 fissa 685-752 | 8,17 m
+970 grafico c=12.9 fissa 712-782 | 3,45 m
+968 grafico c=12.9 fissa 930-1175 | * Maximum height of airplane
+989 grafico c=12.9 fissa 948-1175 | with nose gear depressed, all
+1010 grafico c=12.9 fissa 948-1175 | tires and nose strut properly
+1031 grafico c=12.9 fissa 948-1170 | inflated, and optional flash-
+1052 grafico c=12.9 fissa 948-1112 | ing beacon installed.
+1239 titolo c=36.3 fissa 277-600 | PRINCIPAL
+1325 titolo c=36.3 fissa 277-660 | DIMENSIONS
+1692 grafico c=12.9 fissa 706-785 | 11,15 m
+1898 grafico c=12.9 fissa 534-662 | 1,93 m MAX.
+1980 grafico c=12.9 fissa 710-790 | 2,53 m
+2097 testo 655-805 | Figure 1-1.
