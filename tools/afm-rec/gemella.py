@@ -33,6 +33,19 @@ from PIL import Image, ImageDraw
 R = os.getcwd()
 SRC, DST, N = sys.argv[1], sys.argv[2], sys.argv[3]
 ED = sys.argv[sys.argv.index('--edizione') + 1] if '--edizione' in sys.argv else None
+# --da <n>: la pagina della sorgente, quando la paginazione dei due manuali non coincide (I-CCAB 1-9 = I-CCAF 1-10)
+NS = sys.argv[sys.argv.index('--da') + 1] if '--da' in sys.argv else N
+def testa_qui(t):
+    """edizione e numero di pagina di questo manuale; se le due pagine hanno parita' diversa, le due
+    meta' dell'intestazione si scambiano (pari: "Page" a sinistra; dispari: a destra)"""
+    if ED: t = re.sub(r'\bEdition: \d+\b', f'Edition: {ED}', t)
+    t = re.sub(r'\bPage: ' + re.escape(NS) + r'(?=\s|$)', f'Page: {N}', t)
+    pari = lambda n: n.split('-')[-1].isdigit() and int(n.split('-')[-1]) % 2 == 0
+    if pari(N) != pari(NS):
+        for sx, dx in ((r'Page: \S+', 'Reims Aviation'), (r'Edition: \d+', 'Reims, Marne France')):
+            m = re.fullmatch(rf'({sx}) ({re.escape(dx)})', t) or re.fullmatch(rf'({re.escape(dx)}) ({sx})', t)
+            if m: t = f'{m.group(2)} {m.group(1)}'
+    return t
 FIN = [tuple(map(int, sys.argv[i + 1].split(','))) for i, a in enumerate(sys.argv) if a == '--finestra']
 
 def numero_pdf(id_, n):
@@ -72,7 +85,7 @@ def trasformazione(ink_s, ink_d, nome):
     print(f'  {nome}: x = {kx:.4f} x + {tx} (corr {vx:.2f}), y = {ky:.4f} y + {ty} (corr {vy:.2f})')
     return kx, tx, ky, ty
 
-pdf_s, gir_s = numero_pdf(SRC, N); pdf_d, gir_d = numero_pdf(DST, N)
+pdf_s, gir_s = numero_pdf(SRC, NS); pdf_d, gir_d = numero_pdf(DST, N)
 lib_s, lib_d = inchiostro(SRC, pdf_s), inchiostro(DST, pdf_d)
 dir_s = np.rot90(lib_s, 3) if gir_s else lib_s
 dir_d = np.rot90(lib_d, 3) if gir_d else lib_d
@@ -108,12 +121,12 @@ def di_testa(r):
 # il testo della sorgente; una pagina fatta tutta a mano (senza testi/, come la 5-12 di I-CCAF) da' solo
 # l'intestazione, ricavata dalle sue righe "libro" e divisa dove le parole sono lontane (sinistra e destra);
 # le altre scritte passano poi parola per parola come le righe scritte da uno script
-F_TESTI = f'{R}/tools/afm-rec/{SRC}/testi/{N}.txt'
+F_TESTI = f'{R}/tools/afm-rec/{SRC}/testi/{NS}.txt'
 if os.path.exists(F_TESTI):
     righe = open(F_TESTI, encoding='utf-8').read().split('\n')
 else:
     righe = []
-    for e in json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{N}.json'))['el']:
+    for e in json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{NS}.json'))['el']:
         if e[0] != 'riga' or not (len(e) > 4 and e[4].get('libro')): continue
         pezzi = [[e[3][0]]]
         for w in e[3][1:]:
@@ -165,13 +178,13 @@ for r in righe:
         m = re.fullmatch(r'fine=(\d+)', q)
         if m: nuovo.append(f'fine={round(X(int(m.group(1))))}'); continue
         nuovo.append(q)
-    if ED: testo = re.sub(r'\bEdition: \d+\b', f'Edition: {ED}', testo)
+    testo = testa_qui(testo)
     out.append(' '.join(nuovo) + ' | ' + testo)
 # le righe che la sorgente ha nella pagina ma non nel testo (scritte da uno script dopo testo.py, come i
 # numeri delle tabelle di crociera di crociera.py): una riga per parola, con la sua finestra portata, perche'
 # testo.py le riagganci una a una all'inchiostro. I numeri vanno poi controllati sulla scansione: il gemello
 # puo' avere valori diversi (diffpar, a vista).
-ps0 = json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{N}.json'))
+ps0 = json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{NS}.json'))
 nel_testo = {r.split(' | ', 1)[1].strip() for r in righe if ' | ' in r and not r.startswith('#')}
 Xp, Yp, kxp, kyp = porta(T_pag)
 for e in ps0['el']:
@@ -185,14 +198,15 @@ for e in ps0['el']:
     if not os.path.exists(F_TESTI):
         # pagina tutta a mano: la riga intera in una finestra (le finestre di una parola sola, portate con
         # la retta della pagina, possono tagliare le parole vicine)
-        out.append(f"{round(Yp(e[2]))} {e[1]} {round(Xp(ws[0][0])) - 8}-{round(Xp(ws[-1][0] + ws[-1][2])) + 8}{extra} fissa | {' '.join(w[1] for w in ws)}")
+        t = testa_qui(' '.join(w[1] for w in ws))
+        out.append(f"{round(Yp(e[2]))} {e[1]} {round(Xp(ws[0][0])) - 8}-{round(Xp(ws[-1][0] + ws[-1][2])) + 8}{extra} fissa | {t}")
         continue
     for w in ws:
         out.append(f"{round(Yp(e[2]))} {e[1]} {round(Xp(w[0])) - 3}-{round(Xp(w[0] + w[2])) + 3}{extra} fissa | {w[1]}")
 open(f'{R}/tools/afm-rec/{DST}/testi/{N}.txt', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 
 # 2. gli altri elementi della pagina
-ps = json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{N}.json'))
+ps = json.load(open(f'{R}/tools/afm-rec/{SRC}/pagine/{NS}.json'))
 X, Y, kx, ky = porta(T_pag)
 ink = dir_d
 def maschera(e, dx, dy):

@@ -35,6 +35,8 @@
       "c": 21.895,
       "capRatio": 0.672,
       "sx": 0.855,
+      "_gap": "testo.py: colonne vuote che separano due parole; gli \"1\" di questo carattere stanno a 5-8 px dalle cifre vicine",
+      "gap": 6,
       "spazio": 0.0375
     },
     "nota": {

@@ -1,25 +1,22 @@
 405 649-846 | Flight Manual
 442 648-848 | Reims Rocket
-# CONTROLLA (0.81): Tesseract legge «Page: 2-8 Reims Aviation»
-476 179-1238 | Reims Aviation
-# DA LEGGERE: riga della sorgente non trovata: Page: 2-8
-# CONTROLLA (0.96): Tesseract legge «Edition: 2 Reims, Marne France»
-514 179-1315 | Edition: 3 Reims, Marne France
+478 179-1238 | Page: 2-8 Reims Aviation
+514 179-1315 | Edition: 2 Reims, Marne France
 622 246-821 | (8) On right hand instrument panel cover:
-1270 646-836 | FUEL FLOW
-1342 508-995 | FULL THROTTLE AND 2800 RPM
-# DA LEGGERE: Tesseract legge «SL... ee ee ee. . 17 GPH»
-1416 455-1037 | S.L. 17 GPH
-1452 454-1037 | 4000 FT 15 GPH
-1489 455-1036 | 8000 FT 13 GPH
-1525 457-1037 | 12000 FT 11 GPH
-# DA LEGGERE: riga in piu' su questa scansione, Tesseract legge «When winterization kit is installed, it must be removed»
-# 724 382-1104 | When winterization kit is installed, it must be removed
-# DA LEGGERE: riga in piu' su questa scansione, Tesseract legge «when outside air temp. is above 20°F,»
-# 759 382-889 | when outside air temp. is above 20°F,
-# DA LEGGERE: riga in piu' su questa scansione, Tesseract legge «(9) Above wing flap position indicator:»
-# 878 246-784 | (9) Above wing flap position indicator:
-# DA LEGGERE: riga in piu' su questa scansione, Tesseract legge «Avoid slips with flaps extended.»
-# 977 548-975 | Avoid slips with flaps extended.
-# DA LEGGERE: riga in piu' su questa scansione, Tesseract legge «(10) On right hand instrument panel cover:»
-# 1095 229-820 | (10) On right hand instrument panel cover:
+724 380-1104 | When winterization kit is installed, it must be removed
+760 380-838 | when outside air temp. is above 20
+745 838-856 fissa c=12 | o
+760 856-880 fissa | F.
+882 246-784 | (9) Above wing flap position indicator:
+978 546-975 | Avoid slips with flaps extended.
+1096 229-820 | (10) On right hand instrument panel cover:
+1270 644-836 | FUEL FLOW
+1342 506-995 sotto=1 | FULL THROTTLE AND 2800 RPM
+1416 455-515 | S.L.
+1416 925-1035 gap=8 | 17 GPH
+1452 455-580 gap=8 | 4000 FT
+1452 925-1035 gap=8 | 15 GPH
+1489 455-580 gap=8 | 8000 FT
+1489 925-1035 gap=8 | 13 GPH
+1525 455-595 gap=8 | 12000 FT
+1525 925-1035 gap=8 | 11 GPH
