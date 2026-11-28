@@ -1,0 +1,20 @@
+{
+  "pdf": 2,
+  "n": "inside cover",
+  "w": 1600,
+  "h": 2473,
+  "rot": 0,
+  "stato": "ricostruita",
+  "figure": [{"figura":"Avvertenze","metodo":"pagina bianca nell'originale: vi si scrivono l'avviso della traduzione (che nell'originale e' un riquadro incollato sulla copertina) e l'avvertenza dell'anteprima, nei ruoli titolo e testo del manuale, giustificate nella colonna del testo (tools/afm-rec/afm-ccab/costruisci/retro.mjs)."}],
+  "el": [
+    ["riga","titolo",765,[[189,"ENGLISH"],[354.6,"TRANSLATION"],[613,"-"],[632.6,"FOR"],[714.1,"COURTESY"],[916.3,"ONLY."]]],
+    ["riga","testo",833,[[256,"This"],[325.8,"is"],[360.6,"an"],[405.9,"unofficial"],[542.9,"English"],[653.8,"courtesy"],[775.2,"translation"],[928.2,"of"],[966.9,"the"],[1021.6,"FR172H"],[1139.4,"French"],[1243.2,"Flight"]]],
+    ["riga","testo",870,[[189,"Manual"],[299.8,"approved"],[430.2,"by"],[473.3,"SGAC."],[569.7,"This"],[638.7,"manual"],[748.3,"is"],[782.3,"not"],[837.6,"formally"],[958.8,"approved"],[1089.2,"by"],[1132.3,"ENAC"],[1224.8,"(Italian"]]],
+    ["riga","testo",906,[[189,"Civil"],[261.9,"Aviation"],[382.5,"Authority)."],[537.5,"Therefore,"],[681.7,"please"],[772.9,"consider"],[893.4,"that"],[956.4,"only"],[1024.1,"the"],[1076.9,"original"],[1188.7,"version"],[1293.9,"in"]]],
+    ["riga","testo",943,[[189,"French"],[286.6,"language"],[409.1,"has"],[460.3,"a"],[482.3,"legal"],[550.4,"value."]]],
+    ["riga","titolo",1058,[[189,"RECONSTRUCTED"],[515.8,"PREVIEW"],[687.1,"—"],[728.7,"NOT"],[810.7,"AUTHORITATIVE."]]],
+    ["riga","testo",1126,[[256,"This"],[319.7,"copy"],[386.7,"of"],[419.4,"the"],[468,"Flight"],[552.5,"Manual"],[658,"is"],[686.7,"a"],[708.9,"digital"],[798.3,"reconstruction,"],[1000.3,"made"],[1077.2,"for"],[1121.5,"preview"],[1229.8,"only."],[1299.2,"It"]]],
+    ["riga","testo",1162,[[189,"is"],[226.3,"not"],[284.7,"authoritative"],[466.5,"and"],[530.3,"does"],[604,"not"],[662.5,"replace"],[770.8,"the"],[827.9,"original:"],[951.9,"refer"],[1028.7,"to"],[1069.9,"the"],[1127.1,"original"],[1243.2,"Flight"]]],
+    ["riga","testo",1199,[[189,"Manual."],[302.2,"The"],[358.7,"pages"],[437.4,"not"],[487.3,"yet"],[533,"reconstructed"],[715.4,"show"],[789.4,"the"],[837.9,"scan"],[902.6,"of"],[935.1,"the"],[983.6,"original."]]]
+  ]
+}

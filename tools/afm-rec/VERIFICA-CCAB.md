@@ -1,6 +1,6 @@
 # VERIFICA — Flight Manual I-CCAB, anteprima ricostruita
 
-> Generato da `tools/afm-rec/verifica.mjs afm-ccab` il 2026-11-27. L'anteprima ricostruita **non fa fede**: fa fede il Flight Manual originale (data/afm/).
+> Generato da `tools/afm-rec/verifica.mjs afm-ccab` il 2026-11-28. L'anteprima ricostruita **non fa fede**: fa fede il Flight Manual originale (data/afm/).
 
 ## Come si verifica una pagina
 
@@ -19,7 +19,34 @@ Una pagina e' **verificata** solo con zero differenze aperte (righe fuori posto 
 
 | Pagina | Stato | Righe coincidenti | Macchie | Numeri (conferme) | Differenze aperte | Inchiostro non coincidente | Esito |
 |---|---|---|---|---|---|---|---|
+| i | ricostruita | 19/20 | 17 | 7 (2 con 2+ conferme) | 21 | 41.5% | **da rivedere** |
+| ii | ricostruita | 19/19 | 0 | 1 (0 con 2+ conferme) | 2 | 19.2% | **da rivedere** |
+| iii | ricostruita | 49/72 | 7 | 32 (27 con 2+ conferme) | 32 | 34.2% | **da rivedere** |
+| iv | ricostruita | 70/77 | 5 | 35 (26 con 2+ conferme) | 21 | 32.1% | **da rivedere** |
+| v | ricostruita | 58/64 | 3 | 27 (22 con 2+ conferme) | 13 | 30.9% | **da rivedere** |
+| vi | ricostruita | 14/14 | 0 | 1 (0 con 2+ conferme) | 0 | 10.0% | **verificata** |
 | 1-1 | ricostruita | 26/26 | 1 | 7 (6 con 2+ conferme) | 1 | 11.0% | **da rivedere** |
+| 1-2 | ricostruita | 22/22 | 17 | 10 (6 con 2+ conferme) | 22 | 5.0% | **da rivedere** |
+| 1-3 | ricostruita | 38/41 | 15 | 41 (22 con 2+ conferme) | 43 | 21.0% | **da rivedere** |
+| 1-4 | ricostruita | 40/41 | 0 | 36 (24 con 2+ conferme) | 11 | 15.1% | **da rivedere** |
+| 1-5 | ricostruita | 88/89 | 2 | 75 (58 con 2+ conferme) | 16 | 4.7% | **da rivedere** |
+| 1-6 | ricostruita | 69/69 | 0 | 3 (3 con 2+ conferme) | 0 | 8.3% | **verificata** |
+| 1-7 | ricostruita | 39/39 | 2 | 15 (14 con 2+ conferme) | 3 | 12.4% | **da rivedere** |
+| 1-8 | ricostruita | 40/42 | 1 | 11 (9 con 2+ conferme) | 5 | 13.4% | **da rivedere** |
+| 1-9 | ricostruita | 112/118 | 0 | 7 (3 con 2+ conferme) | 44 | 8.9% | **da rivedere** |
+| 1-10 | ricostruita | 39/39 | 0 | 2 (2 con 2+ conferme) | 0 | 11.8% | **verificata** |
+| 1-11 | ricostruita | 37/37 | 0 | 2 (1 con 2+ conferme) | 1 | 18.3% | **da rivedere** |
+| 1-12 | ricostruita | 38/38 | 2 | 4 (3 con 2+ conferme) | 2 | 13.1% | **da rivedere** |
+| 1-13 | ricostruita | 39/39 | 0 | 2 (1 con 2+ conferme) | 0 | 12.6% | **verificata** |
+| 1-14 | ricostruita | 16/16 | 0 | 2 (1 con 2+ conferme) | 0 | 10.5% | **verificata** |
+| 2-1 | ricostruita | 50/50 | 5 | 30 (17 con 2+ conferme) | 23 | 11.7% | **da rivedere** |
+| 2-2 | ricostruita | 46/47 | 3 | 52 (45 con 2+ conferme) | 16 | 16.8% | **da rivedere** |
+| 2-3 | ricostruita | 46/46 | 0 | 27 (21 con 2+ conferme) | 12 | 15.1% | **da rivedere** |
+| 2-4 | ricostruita | 45/45 | 4 | 27 (25 con 2+ conferme) | 8 | 17.6% | **da rivedere** |
+| 2-5 | ricostruita | 30/32 | 5 | 23 (18 con 2+ conferme) | 16 | 20.6% | **da rivedere** |
+| 2-6 | ricostruita | 51/53 | 0 | 23 (18 con 2+ conferme) | 8 | 14.2% | **da rivedere** |
+| 2-7 | ricostruita | 23/23 | 0 | 13 (11 con 2+ conferme) | 3 | 7.2% | **da rivedere** |
+| 2-8 | ricostruita | 23/24 | 0 | 14 (9 con 2+ conferme) | 9 | 10.6% | **da rivedere** |
 | 3-1 | ricostruita | 33/33 | 3 | 22 (19 con 2+ conferme) | 8 | 12.5% | **da rivedere** |
 | 3-2 | ricostruita | 39/39 | 0 | 19 (16 con 2+ conferme) | 5 | 16.3% | **da rivedere** |
 | 3-3 | ricostruita | 34/34 | 1 | 17 (15 con 2+ conferme) | 5 | 14.5% | **da rivedere** |
@@ -79,6 +106,10 @@ Una pagina e' **verificata** solo con zero differenze aperte (righe fuori posto 
 
 ## Figure: metodo
 
+- **Figura 1-1 (Principal dimensions)** (pagina 1-2): cornice, filetti e blocco del titolo: poligoni misurati sulla scansione (tools/afm-rec/filetto.py); disegno delle tre viste con le linee di quota: tratto vettorializzato con potrace dalla scansione ingrandita 6 volte, dopo aver tolto le scritte e le forme gia' ricostruite (tools/afm-rec/tratto.py); scritte, quote e nota: testo vero, misurato parola per parola.
+- **Figura 1-2 (Instrument panel)** (pagina 1-5): fotografia: la scansione di I-CCAB pulita (bianco della carta riportato al bianco, numeri di richiamo tolti perche' sono testo vero) e ingrandita due volte (Lanczos, lieve maschera di contrasto), figure/fig-1-2.webp; le linee di richiamo restano nella foto. Numeri di richiamo, titolo e legenda: testo vero (numeri: posizioni dal profilo d'inchiostro; legenda letta a vista e con Tesseract). Cornice e riquadro del titolo: filetti misurati (filetti.py) (costruisci/1-5.py).
+- **Figura 1-3 (Fuel system schematic)** (pagina 1-6): lo stesso disegno della pagina 1-6 di I-CCAF: cornice, filetti misurati sulla scansione di I-CCAB; schema: tratto vettorializzato con potrace dalla scansione di I-CCAB (tratto.py); scritte: testo vero, quelle lette a vista per I-CCAF portate sulla scansione di I-CCAB con la trasformazione della cornice, linea di base e corpo dall'inchiostro (afm-ccab/costruisci/schema.py).
+- **Figura 1-5 (Electrical system schematic)** (pagina 1-9): lo stesso disegno della pagina 1-10 di I-CCAF: cornice, filetti misurati sulla scansione di I-CCAB; schema: tratto vettorializzato con potrace dalla scansione di I-CCAB (tratto.py); scritte: testo vero, quelle lette a vista per I-CCAF portate sulla scansione di I-CCAB con la trasformazione della cornice, linea di base e corpo dall'inchiostro (afm-ccab/costruisci/schema.py).
 - **Grafica della sezione (barre e frecce)** (pagina 5-1): ridisegnata in SVG: rettangolo e poligoni misurati sulla scansione (le barre sono un poco inclinate come stampate).
 - **Figura 5-1 (Cruise performance), foglio 1 di 5** (pagina 5-2): tabella ricostruita sulla scansione di I-CCAB: filetti SVG misurati ai due capi (la scansione e' storta di circa mezzo grado); scritte e numeri in testo vero, ogni cella sulla sua linea di base; i numeri sono quelli di I-CCAF (controllati con Tesseract su questa scansione e con l'aritmetica della riga: km/h, kts e MPH; galloni e litri; autonomia; km e miglia nautiche) (costruisci/crociera.py).
 - **Figura 5-1 (Cruise performance), foglio 2 di 5** (pagina 5-3): tabella ricostruita sulla scansione di I-CCAB: filetti SVG misurati ai due capi (la scansione e' storta di circa mezzo grado); scritte e numeri in testo vero, ogni cella sulla sua linea di base; i numeri sono quelli di I-CCAF (controllati con Tesseract su questa scansione e con l'aritmetica della riga: km/h, kts e MPH; galloni e litri; autonomia; km e miglia nautiche) (costruisci/crociera.py).
@@ -101,7 +132,299 @@ Una pagina e' **verificata** solo con zero differenze aperte (righe fuori posto 
 
 | Pagina | Riga (y) | Cosa | Valore originale | Valore ricostruito |
 |---|---|---|---|---|
+| i | 1573 | riga "Pages:" | inizio 1 px, fine 0 px, linea di base -9 px | |
+| i | 623 | macchia solo originale, 251 px | riquadro 708, 623, 885, 625 | |
+| i | 623 | macchia solo originale, 63 px | riquadro 909, 623, 949, 624 | |
+| i | 732 | macchia solo originale, 81 px | riquadro 722, 732, 766, 733 | |
+| i | 732 | macchia solo originale, 75 px | riquadro 775, 732, 818, 733 | |
+| i | 732 | macchia solo originale, 39 px | riquadro 828, 732, 855, 733 | |
+| i | 732 | macchia solo originale, 39 px | riquadro 866, 732, 892, 733 | |
+| i | 732 | macchia solo originale, 28 px | riquadro 911, 732, 938, 732 | |
+| i | 740 | macchia solo originale, 213 px | riquadro 713, 740, 827, 742 | |
+| i | 740 | macchia solo originale, 137 px | riquadro 829, 740, 911, 742 | |
+| i | 1312 | macchia solo originale, 115 px | riquadro 554, 1312, 631, 1314 | |
+| i | 1312 | macchia solo originale, 46 px | riquadro 645, 1312, 676, 1313 | |
+| i | 1312 | macchia solo originale, 179 px | riquadro 928, 1312, 1067, 1314 | |
+| i | 1312 | macchia solo originale, 112 px | riquadro 1085, 1312, 1163, 1313 | |
+| i | 1313 | macchia solo originale, 49 px | riquadro 459, 1313, 486, 1314 | |
+| i | 1313 | macchia solo originale, 33 px | riquadro 488, 1313, 513, 1314 | |
+| i | 1313 | macchia solo originale, 45 px | riquadro 515, 1313, 543, 1314 | |
+| i | 1313 | macchia solo originale, 79 px | riquadro 853, 1313, 916, 1314 | |
+| i | 1194 | numero | Al8EU | A18EU |
+| i | 2015 | numero | 197) | 1971 |
+| ii | 505 | numero | - | 2 |
+| iii | 743 | riga "MAA PLATE/FINISH AND TRIM PLATE" | inizio 1 px, fine -6 px, linea di base 0 px | |
+| iii | 816 | riga "DESCRIPTION AND CHARACTERISTIC DIMENSION" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 960 | riga "FUEL QUANTITY DATA" | inizio 0 px, fine -6 px, linea di base -1 px | |
+| iii | 1031 | riga "ELECTRICAL SYSTEM SCHEMATIC" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 1105 | riga "CABIN HEATING, VENTILATING AND DEFROSTIN" | inizio 1 px, fine -7 px, linea di base 0 px | |
+| iii | 1142 | riga "SHOULDER HARNESSES" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 1177 | riga "OIL QUICK-DRAIN VALVE" | inizio 1 px, fine -7 px, linea di base 0 px | |
+| iii | 1360 | riga "CERTIFICATION BASIS" | inizio 1 px, fine -8 px, linea di base 1 px | |
+| iii | 1397 | riga "AIRSPEED LIMITATIONS" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1433 | riga "STALL SPEEDS - POWER OFF DATA" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 1470 | riga "AIRSPEED INDICATOR MARKINGS" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1507 | riga "FLIGHT LOAD FACTORS AT GROSS WEIGHT" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1544 | riga "MAXIMUM GROSS WEIGHT FOR TAKE-OFF AND LA" | inizio 1 px, fine -8 px, linea di base 1 px | |
+| iii | 1579 | riga "CENTER OF GRAVITY LOCATION" | inizio 1 px, fine -8 px, linea di base 1 px | |
+| iii | 1616 | riga "LOADING LIMITS" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1652 | riga "MANEUVERS - UTILITY CATEGORY" | inizio 1 px, fine -8 px, linea di base 1 px | |
+| iii | 1688 | riga "ENGINE OPERATION LIMITATIONS" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 1725 | riga "CROSSWIND LIMITATIONS" | inizio 1 px, fine -8 px, linea di base 1 px | |
+| iii | 1760 | riga "ENGINE INSTRUMENT MARKINGS" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1795 | riga "FLIGHT IN ICING CONDITIONS" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 1864 | riga "ENVELOPE" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 1898 | riga "PLACARDS" | inizio 0 px, fine -8 px, linea di base 0 px | |
+| iii | 2075 | riga "ENGINE FAILURE" | inizio 0 px, fine -8 px, linea di base 1 px | |
+| iii | 686 | macchia solo originale, 27 px | riquadro 604, 686, 610, 702 | |
+| iii | 728 | macchia solo originale, 25 px | riquadro 882, 728, 885, 739 | |
+| iii | 870 | macchia solo originale, 32 px | riquadro 720, 870, 722, 885 | |
+| iii | 1051 | macchia solo originale, 25 px | riquadro 676, 1051, 677, 1065 | |
+| iii | 1456 | macchia solo originale, 25 px | riquadro 771, 1456, 779, 1466 | |
+| iii | 1560 | macchia solo originale, 34 px | riquadro 828, 1560, 841, 1574 | |
+| iii | 1706 | macchia solo originale, 34 px | riquadro 725, 1706, 735, 1722 | |
+| iii | 742 | numero | 1- | 1-1 |
+| iii | 778 | numero | -2 | 1-2 |
+| iv | 1099 | riga "4-1" | inizio 3 px, fine -1 px, linea di base 5 px | |
+| iv | 1174 | riga "4-1" | inizio 2 px, fine -1 px, linea di base 6 px | |
+| iv | 1357 | riga "4-5" | inizio 1 px, fine 0 px, linea di base 6 px | |
+| iv | 1503 | riga "4-6" | inizio 1 px, fine 0 px, linea di base 7 px | |
+| iv | 1575 | riga "4-6" | inizio 3 px, fine -1 px, linea di base 4 px | |
+| iv | 1818 | riga "4-9" | inizio 0 px, fine 0 px, linea di base 5 px | |
+| iv | 1853 | riga "4-11" | inizio 2 px, fine -1 px, linea di base 6 px | |
+| iv | 786 | macchia solo originale, 41 px | riquadro 886, 786, 890, 805 | |
+| iv | 787 | macchia solo originale, 37 px | riquadro 970, 787, 975, 805 | |
+| iv | 788 | macchia solo originale, 32 px | riquadro 947, 788, 952, 804 | |
+| iv | 1293 | macchia solo ricostruita, 70 px | riquadro 274, 1293, 280, 1307 | |
+| iv | 1298 | macchia solo ricostruita, 54 px | riquadro 254, 1298, 264, 1310 | |
+| iv | 515 | numero | Z | 2 |
+| iv | 1099 | numero | 4-j | 4-1 |
+| iv | 1136 | numero | 4- | 4-1 |
+| iv | 1174 | numero | 4- | 4-1 |
+| iv | 1285 | numero | 44 | 4-4 |
+| iv | 1853 | numero | 4- | 4-11 |
+| iv | 1888 | numero | 4- | 4-11 |
+| iv | 1925 | numero | 4-2 | 4-12 |
+| v | 1626 | riga "AUXILIARY FUEL TANK SYSTEM" | inizio 0 px, fine -5 px, linea di base 0 px | |
+| v | 1737 | riga "RADIO SELECTOR SWITCHES" | inizio 0 px, fine -5 px, linea di base 0 px | |
+| v | 1976 | riga "SAMPLE LOADING PROBLEM" | inizio 0 px, fine -7 px, linea di base 0 px | |
+| v | 2011 | riga "LOADING GRAPH" | inizio 0 px, fine -5 px, linea di base 0 px | |
+| v | 2048 | riga "CENTER OF GRAVITY MOMENT ENVELOPE" | inizio 1 px, fine -7 px, linea di base 1 px | |
+| v | 892 | riga "5-11" | inizio -11 px, fine -1 px, linea di base 2 px | |
+| v | 880 | macchia solo originale, 26 px | riquadro 765, 880, 768, 893 | |
+| v | 880 | macchia solo originale, 29 px | riquadro 813, 880, 817, 893 | |
+| v | 1992 | macchia solo originale, 34 px | riquadro 605, 1992, 608, 2009 | |
+| v | 677 | numero | S- | 5-1 |
+| v | 749 | numero | Se7 | 5-7 |
+| v | 892 | numero | S-11 | 5-11 |
+| v | 931 | numero | 9-12 | 5-12 |
 | 1-1 | 568 | macchia solo ricostruita, 26 px | riquadro 1186, 568, 1193, 572 | |
+| 1-2 | 1205 | macchia solo originale, 91 px | riquadro 463, 1205, 465, 1236 | |
+| 1-2 | 1205 | macchia solo originale, 158 px | riquadro 480, 1205, 484, 1236 | |
+| 1-2 | 1205 | macchia solo originale, 93 px | riquadro 560, 1205, 562, 1237 | |
+| 1-2 | 1206 | macchia solo originale, 62 px | riquadro 380, 1206, 381, 1236 | |
+| 1-2 | 1213 | macchia solo originale, 43 px | riquadro 420, 1213, 423, 1231 | |
+| 1-2 | 1291 | macchia solo originale, 70 px | riquadro 384, 1291, 386, 1323 | |
+| 1-2 | 1292 | macchia solo originale, 41 px | riquadro 423, 1292, 424, 1323 | |
+| 1-2 | 1204 | macchia solo ricostruita, 102 px | riquadro 472, 1204, 474, 1237 | |
+| 1-2 | 1204 | macchia solo ricostruita, 73 px | riquadro 506, 1204, 515, 1224 | |
+| 1-2 | 1204 | macchia solo ricostruita, 51 px | riquadro 541, 1204, 552, 1233 | |
+| 1-2 | 1204 | macchia solo ricostruita, 52 px | riquadro 569, 1204, 570, 1229 | |
+| 1-2 | 1215 | macchia solo ricostruita, 31 px | riquadro 428, 1215, 431, 1227 | |
+| 1-2 | 1221 | macchia solo ricostruita, 39 px | riquadro 387, 1221, 389, 1237 | |
+| 1-2 | 1227 | macchia solo ricostruita, 58 px | riquadro 488, 1227, 493, 1237 | |
+| 1-2 | 1304 | macchia solo ricostruita, 25 px | riquadro 409, 1304, 413, 1308 | |
+| 1-2 | 1307 | macchia solo ricostruita, 33 px | riquadro 431, 1307, 432, 1323 | |
+| 1-2 | 1307 | macchia solo ricostruita, 33 px | riquadro 571, 1307, 572, 1323 | |
+| 1-2 | 505 | numero | pa | 2 |
+| 1-2 | 886 | numero | T | 5° |
+| 1-2 | 2093 | numero | I-1. | 1-1. |
+| 1-2 | | parola strozzata (spaziatura -0.71 em) | | 5° |
+| 1-3 | 603 | riga "DESCRIPTION AND CHARACTERISTIC" | inizio 1 px, fine 7 px, linea di base 1 px | |
+| 1-3 | 2008 | riga "-0°" | inizio 0 px, fine 0 px, linea di base 6 px | |
+| 1-3 | 2079 | riga "-0°" | inizio 0 px, fine 0 px, linea di base 6 px | |
+| 1-3 | 577 | macchia solo originale, 110 px | riquadro 878, 577, 889, 600 | |
+| 1-3 | 578 | macchia solo originale, 55 px | riquadro 693, 578, 698, 599 | |
+| 1-3 | 578 | macchia solo originale, 156 px | riquadro 708, 578, 726, 600 | |
+| 1-3 | 578 | macchia solo originale, 180 px | riquadro 734, 578, 748, 600 | |
+| 1-3 | 578 | macchia solo originale, 161 px | riquadro 757, 578, 776, 601 | |
+| 1-3 | 578 | macchia solo originale, 123 px | riquadro 784, 578, 799, 600 | |
+| 1-3 | 578 | macchia solo originale, 96 px | riquadro 805, 578, 817, 600 | |
+| 1-3 | 578 | macchia solo originale, 126 px | riquadro 825, 578, 835, 601 | |
+| 1-3 | 578 | macchia solo originale, 168 px | riquadro 844, 578, 857, 600 | |
+| 1-3 | 578 | macchia solo originale, 54 px | riquadro 867, 578, 869, 600 | |
+| 1-3 | 578 | macchia solo originale, 78 px | riquadro 897, 578, 909, 600 | |
+| 1-3 | 578 | macchia solo originale, 44 px | riquadro 917, 578, 919, 599 | |
+| 1-3 | 578 | macchia solo originale, 114 px | riquadro 929, 578, 944, 600 | |
+| 1-3 | 580 | macchia solo ricostruita, 107 px | riquadro 643, 580, 659, 602 | |
+| 1-3 | 580 | macchia solo ricostruita, 205 px | riquadro 663, 580, 679, 601 | |
+| 1-3 | 488 | numero | a | 2 |
+| 1-3 | 1002 | numero | 12 | 1° |
+| 1-3 | 1038 | numero | 41930 | +1°30’ |
+| 1-3 | 1074 | numero | -1930 | -1°30’ |
+| 1-3 | 1256 | numero | a | 1 |
+| 1-3 | 1256 | numero | 1S | 15 |
+| 1-3 | 1256 | numero | (niente) | 1 |
+| 1-3 | 1439 | numero | E.od | 1.97 |
+| 1-3 | 1476 | numero | g | 0° |
+| 1-3 | 1476 | numero | 490t.20 | 40°±2° |
+| 1-3 | 1727 | numero | (niente) | +1 |
+| 1-3 | 1797 | numero | (niente) | +1 |
+| 1-3 | 1831 | numero | -( | -0° |
+| 1-3 | 1974 | numero | (niente) | +1 |
+| 1-3 | 2008 | numero | -02 | -0° |
+| 1-3 | 2044 | numero | 4J | +1 |
+| 1-3 | 2079 | numero | -09 | -0° |
+| 1-4 | 1852 | riga "Baggage: 91 kg" | inizio 0 px, fine -1 px, linea di base -5 px | |
+| 1-4 | 660 | numero | a | 2 |
+| 1-4 | 697 | numero | p: | 2 |
+| 1-4 | 1026 | numero | 2,93 | 2,53 |
+| 1-4 | 1319 | numero | (37 | (157 |
+| 1-4 | 1607 | numero | p | 2 |
+| 1-4 | 1852 | numero | 9) | 91 |
+| 1-4 | 1390 | numero | 2 | 5 |
+| 1-4 | 734 | numero | 144 | 44’ |
+| 1-4 | 734 | numero | l | 1 |
+| 1-4 | 770 | numero | I | 1 |
+| 1-5 | 720 | riga "4" | inizio 0 px, fine -1 px, linea di base 6 px | |
+| 1-5 | 627 | macchia solo ricostruita, 42 px | riquadro 571, 627, 572, 650 | |
+| 1-5 | 628 | macchia solo ricostruita, 66 px | riquadro 866, 628, 868, 650 | |
+| 1-5 | 1646 | numero | le | 1. |
+| 1-5 | 1761 | numero | 3. | 5. |
+| 1-5 | 1831 | numero | ts | 7. |
+| 1-5 | 1944 | numero | 1. | 11. |
+| 1-5 | 1804 | numero | Wy | 17. |
+| 1-5 | 1671 | numero | 29. | 25. |
+| 1-5 | 720 | numero | (niente) | 1 |
+| 1-5 | 720 | numero | : | 5 |
+| 1-5 | 720 | numero | if | 7 |
+| 1-5 | 720 | numero | d | 9 |
+| 1-5 | 1339 | numero | 27 | 22 |
+| 1-5 | 1339 | numero | 0 | 20 |
+| 1-5 | 1460 | numero | 29 | 25 |
+| 1-7 | 2020 | macchia solo originale, 37 px | riquadro 1182, 2020, 1218, 2020 | |
+| 1-7 | 2021 | macchia solo originale, 49 px | riquadro 1337, 2021, 1385, 2021 | |
+| 1-7 | 507 | numero | Z | 2 |
+| 1-8 | 758 | riga "the" | inizio 12 px, fine -1 px, linea di base 0 px | |
+| 1-8 | 758 | riga "engine." | inizio 0 px, fine 5 px, linea di base 15 px | |
+| 1-8 | 743 | macchia solo ricostruita, 150 px | riquadro 1205, 743, 1220, 758 | |
+| 1-8 | 1492 | numero | io | (3 |
+| 1-8 | 1670 | numero | (niente) | 1 |
+| 1-9 | 682 | riga "PRIMARY" | inizio 1 px, fine -5 px, linea di base 0 px | |
+| 1-9 | 706 | riga "OVER-" | inizio 0 px, fine -5 px, linea di base 0 px | |
+| 1-9 | 876 | riga "OVER-" | inizio 0 px, fine -5 px, linea di base 0 px | |
+| 1-9 | 1019 | riga "REVERSE POLARITY" | inizio 1 px, fine -5 px, linea di base 0 px | |
+| 1-9 | 1577 | riga "INT LT" | inizio 1 px, fine -5 px, linea di base -1 px | |
+| 1-9 | 1637 | riga "IGNITION-" | inizio 1 px, fine -5 px, linea di base 0 px | |
+| 1-9 | 921 | numero | a7 | 1 |
+| 1-9 | 975 | numero | 02 | 2 |
+| 1-9 | 1028 | numero | 03 | 3 |
+| 1-9 | 1082 | numero | 04 | 4 |
+| 1-9 | 493 | parole sovrapposte | | France / Edition: |
+| 1-9 | 903 | parole sovrapposte | | TO / TO |
+| 1-9 | 954 | parole sovrapposte | | BREAKER / BREAKER |
+| 1-9 | 1697 | parole sovrapposte | | TO / INDICATOR |
+| 1-9 | 1697 | parole sovrapposte | | WING / INDICATOR |
+| 1-9 | 1697 | parole sovrapposte | | FLAP / INDICATOR |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.54 em) | | AND |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.52 em) | | ALT |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.74 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.93 em) | | LT |
+| 1-9 | | parola sfilacciata (spaziatura 0.54 em) | | AND |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.74 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.75 em) | | LT |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.74 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.75 em) | | LT |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | LT |
+| 1-9 | | parola sfilacciata (spaziatura 0.57 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.70 em) | | HT |
+| 1-9 | | parola sfilacciata (spaziatura 0.66 em) | | TO |
+| 1-9 | | parola sfilacciata (spaziatura 0.68 em) | | OR |
+| 1-11 | 485 | numero | Z | 2 |
+| 1-12 | 1683 | macchia solo originale, 28 px | riquadro 980, 1683, 981, 1699 | |
+| 1-12 | 1685 | macchia solo originale, 28 px | riquadro 995, 1685, 997, 1699 | |
+| 2-1 | 641 | macchia solo originale, 113 px | riquadro 732, 641, 774, 644 | |
+| 2-1 | 1593 | macchia solo originale, 62 px | riquadro 1326, 1593, 1379, 1594 | |
+| 2-1 | 1691 | macchia solo originale, 48 px | riquadro 1237, 1691, 1278, 1692 | |
+| 2-1 | 1691 | macchia solo originale, 37 px | riquadro 1297, 1691, 1328, 1692 | |
+| 2-1 | 1691 | macchia solo originale, 87 px | riquadro 1330, 1691, 1379, 1692 | |
+| 2-1 | 1037 | numero | A1L8EU. | A18EU. |
+| 2-1 | 1365 | numero | Za | 235 |
+| 2-1 | 1365 | numero | ae | 127 |
+| 2-1 | 1735 | numero | 157 | 1157 |
+| 2-1 | 2079 | numero | eke | 2-1. |
+| 2-1 | 489 | numero con una sola conferma | 2 | 2 |
+| 2-1 | 999 | numero con una sola conferma | FR172H | FR172H |
+| 2-1 | 1437 | numero con una sola conferma | 201 | 201 |
+| 2-1 | 1437 | numero con una sola conferma | 109 | 109 |
+| 2-1 | 1437 | numero con una sola conferma | 125 | 125 |
+| 2-1 | 1913 | numero con una sola conferma | 93 | 93 |
+| 2-1 | 1913 | numero con una sola conferma | 50 | 50 |
+| 2-1 | 1915 | numero con una sola conferma | 58 | 58 |
+| 2-2 | 2059 | riga "+1,20 m at 2550 lbs (1157 kg)" | inizio 0 px, fine 85 px, linea di base 0 px | |
+| 2-2 | 1067 | macchia solo originale, 46 px | riquadro 958, 1067, 974, 1073 | |
+| 2-2 | 1067 | macchia solo originale, 38 px | riquadro 1013, 1067, 1024, 1070 | |
+| 2-2 | 1068 | macchia solo originale, 31 px | riquadro 926, 1068, 936, 1070 | |
+| 2-2 | 803 | numero | 1Q3 | 103 |
+| 2-2 | 803 | numero | 239 | 235 |
+| 2-2 | 2059 | numero | 41,04 | +1,04 |
+| 2-2 | 2059 | numero | Cs | (1157 |
+| 2-2 | 2096 | numero | 40,89 | +0,89 |
+| 2-2 | 1244 | numero con una sola conferma | 3,5) | +3,5 |
+| 2-2 | 1352 | numero con una sola conferma | 3,5 | +3,5 |
+| 2-3 | 457 | numero | 23 | 2-3 |
+| 2-3 | 496 | numero | Z | 2 |
+| 2-3 | 750 | numero | 40,89 | +0,89 |
+| 2-3 | 1040 | numero | l | 1 |
+| 2-3 | 1076 | numero | (3) | (91 |
+| 2-3 | 1618 | numero | L235 | 125 |
+| 2-4 | 1365 | macchia solo originale, 27 px | riquadro 792, 1365, 800, 1368 | |
+| 2-4 | 1366 | macchia solo originale, 33 px | riquadro 668, 1366, 679, 1368 | |
+| 2-4 | 1366 | macchia solo originale, 41 px | riquadro 762, 1366, 778, 1370 | |
+| 2-4 | 1593 | macchia solo originale, 25 px | riquadro 335, 1593, 336, 1608 | |
+| 2-4 | 519 | numero | Z | 2 |
+| 2-4 | 1274 | numero | iS | 15 |
+| 2-5 | 749 | riga "(17,0-43,5 litres/hr) (green arc)" | inizio 13 px, fine -1 px, linea di base 0 px | |
+| 2-5 | 1256 | riga "12000 Feet 11" | inizio 0 px, fine 7 px, linea di base 0 px | |
+| 2-5 | 1235 | macchia solo originale, 26 px | riquadro 933, 1235, 936, 1253 | |
+| 2-5 | 1235 | macchia solo originale, 26 px | riquadro 1127, 1235, 1129, 1253 | |
+| 2-5 | 727 | macchia solo ricostruita, 82 px | riquadro 855, 727, 865, 742 | |
+| 2-5 | 768 | macchia solo ricostruita, 57 px | riquadro 1122, 768, 1132, 782 | |
+| 2-5 | 1743 | macchia solo ricostruita, 52 px | riquadro 763, 1743, 765, 1761 | |
+| 2-5 | 749 | numero | 70-435 | (17,0-43,5 |
+| 2-5 | 784 | numero | (0,2 | (0,21 |
+| 2-5 | 784 | numero | and | 1,28 |
+| 2-5 | 1256 | numero | . | 11 |
+| 2-5 | 500 | numero con una sola conferma | 2 | 2 |
+| 2-6 | 1241 | riga "GROSS WEIGHT." | inizio 1 px, fine -7 px, linea di base -1 px | |
+| 2-6 | 1783 | riga "125 mph (109 knots)" | inizio 10 px, fine -1 px, linea di base 0 px | |
+| 2-6 | 1278 | numero | ws | +3.8, |
+| 2-6 | 507 | numero con una sola conferma | 2 | 2 |
+| 2-6 | 1205 | numero con una sola conferma | MPH(109knots) | MPH(109knots) |
+| 2-6 | 1314 | numero con una sola conferma | 3,5 | +3.5 |
+| 2-6 | 1314 | numero con una sola conferma | 3.5 | +3.5 |
+| 2-7 | 1340 | numero | (3) | (5) |
+| 2-7 | 502 | numero con una sola conferma | 2 | 2 |
+| 2-8 | 745 | riga "o" | inizio 0 px, fine 0 px, linea di base -5 px | |
+| 2-8 | 514 | numero | Z | 2 |
+| 2-8 | 1452 | numero | 1S | 15 |
+| 2-8 | 1525 | numero | 1 | 11 |
+| 2-8 | 877 | numero con una sola conferma | (9) | (9) |
+| 2-8 | 1094 | numero con una sola conferma | (10) | (10) |
 | 3-1 | 678 | macchia solo originale, 34 px | riquadro 1221, 678, 1231, 681 | |
 | 3-1 | 1328 | macchia solo originale, 30 px | riquadro 478, 1328, 479, 1342 | |
 | 3-1 | 1934 | macchia solo ricostruita, 40 px | riquadro 354, 1934, 357, 1954 | |
@@ -671,6 +994,139 @@ Una pagina e' **verificata** solo con zero differenze aperte (righe fuori posto 
 
 Sezioni 2, 3, 5 e 6: due conferme indipendenti per ogni numero. ✓ = conferma.
 
+### Pagina i
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 784 | FR172H | FR172H ✓ | – |  | 1 |
+| 938 | 51 | 51 ✓ | ✓ |  | 2 |
+| 1085 | 43 | 43 ✓ | ✓ |  | 2 |
+| 1194 | A18EU | Al8EU  | ✓ |  | 1 |
+| 1980 | 2 | 2 ✓ | – |  | 1 |
+| 1980 | FR17200276 | FR17200276 ✓ | – |  | 1 |
+| 2015 | 1971 | 197)  | – |  | 0 |
+
+### Pagina ii
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 505 | 2 | -  | – |  | 0 |
+
+### Pagina iii
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 487 | 2 | 2 ✓ | – |  | 1 |
+| 669 | 1-1 | 1-1 ✓ | ✓ |  | 2 |
+| 705 | 1-1 | 1-1 ✓ | ✓ |  | 2 |
+| 742 | 1-1 | 1-  | ✓ |  | 1 |
+| 778 | 1-2 | -2  | ✓ |  | 1 |
+| 815 | 1-3 | 1-3 ✓ | ✓ |  | 2 |
+| 850 | 1-5 | 1-5 ✓ | ✓ |  | 2 |
+| 886 | 1-6 | 1-6 ✓ | ✓ |  | 2 |
+| 922 | 1-7 | 1-7 ✓ | ✓ |  | 2 |
+| 959 | 1-7 | 1-7 ✓ | ✓ |  | 2 |
+| 996 | 1-8 | 1-8 ✓ | – |  | 1 |
+| 1034 | 1-9 | 1-9 ✓ | ✓ |  | 2 |
+| 1068 | 1-11 | 1-11 ✓ | – |  | 1 |
+| 1105 | 1-12 | 1-12 ✓ | ✓ |  | 2 |
+| 1141 | 1-13 | 1-13 ✓ | ✓ |  | 2 |
+| 1177 | 1-14 | 1-14 ✓ | ✓ |  | 2 |
+| 1360 | 2-1 | 2-1 ✓ | ✓ |  | 2 |
+| 1396 | 2-1 | 2-1 ✓ | ✓ |  | 2 |
+| 1433 | 2-1 | 2-1 ✓ | ✓ |  | 2 |
+| 1470 | 2-2 | 2-2 ✓ | ✓ |  | 2 |
+| 1506 | 2-2 | 2-2 ✓ | ✓ |  | 2 |
+| 1543 | 2-2 | 2-2 ✓ | ✓ |  | 2 |
+| 1579 | 2-2 | 2-2 ✓ | ✓ |  | 2 |
+| 1615 | 2-3 | 2-3 ✓ | ✓ |  | 2 |
+| 1651 | 2-3 | 2-3 ✓ | ✓ |  | 2 |
+| 1687 | 2-4 | 2-4 ✓ | ✓ |  | 2 |
+| 1724 | 2-4 | 2-4 ✓ | ✓ |  | 2 |
+| 1758 | 2-4 | 2-4 ✓ | ✓ |  | 2 |
+| 1793 | 2-5 | 2-5 ✓ | ✓ |  | 2 |
+| 1862 | 2-5 | 2-5 ✓ | ✓ |  | 2 |
+| 1897 | 2-6 | 2-6 ✓ | ✓ |  | 2 |
+| 2075 | 3-1 | 3-1 ✓ | ✓ |  | 2 |
+
+### Pagina iv
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 515 | 2 | Z  | – |  | 0 |
+| 629 | 3-2 | 3-2 ✓ | ✓ |  | 2 |
+| 665 | 3-4 | 3-4 ✓ | ✓ |  | 2 |
+| 702 | 3-5 | 3-5 ✓ | ✓ |  | 2 |
+| 738 | 3-6 | 3-6 ✓ | ✓ |  | 2 |
+| 772 | 3-7 | 3-7 ✓ | ✓ |  | 2 |
+| 810 | 3-7 | 3-7 ✓ | ✓ |  | 2 |
+| 846 | 3-8 | 3-8 ✓ | ✓ |  | 2 |
+| 1099 | 4-1 | 4-j  | ✓ |  | 1 |
+| 1136 | 4-1 | 4-  | ✓ |  | 1 |
+| 1174 | 4-1 | 4-  | ✓ |  | 1 |
+| 1215 | 4-2 | 4-2 ✓ | ✓ |  | 2 |
+| 1250 | 4-4 | 4-4 ✓ | ✓ |  | 2 |
+| 1285 | 4-4 | 44  | ✓ |  | 1 |
+| 1320 | 4-5 | 4.5 ✓ | ✓ |  | 2 |
+| 1357 | 4-5 | 4-5 ✓ | ✓ |  | 2 |
+| 1391 | 4-5 | 4-5 ✓ | ✓ |  | 2 |
+| 1430 | 4-5 | 4-5 ✓ | ✓ |  | 2 |
+| 1466 | 4-6 | 4-6 ✓ | ✓ |  | 2 |
+| 1503 | 4-6 | 4-6 ✓ | ✓ |  | 2 |
+| 1539 | 4-6 | 4-6 ✓ | ✓ |  | 2 |
+| 1575 | 4-6 | 4-6 ✓ | ✓ |  | 2 |
+| 1677 | 4-7 | 4.7 ✓ | ✓ |  | 2 |
+| 1712 | 4-7 | 4-7 ✓ | ✓ |  | 2 |
+| 1749 | 4-8 | 4-8 ✓ | ✓ |  | 2 |
+| 1782 | 4-9 | 4-9 ✓ | ✓ |  | 2 |
+| 1818 | 4-9 | 4-9 ✓ | ✓ |  | 2 |
+| 1853 | 4-11 | 4-  | ✓ |  | 1 |
+| 1888 | 4-11 | 4-  | ✓ |  | 1 |
+| 1925 | 4-12 | 4-2  | ✓ |  | 1 |
+| 1960 | 4-12 | 4-12 ✓ | ✓ |  | 2 |
+| 1995 | 4-12 | 4-12 ✓ | ✓ |  | 2 |
+| 2029 | 4-13 | 4-13 ✓ | ✓ |  | 2 |
+| 2066 | 4-13 | 4-13 ✓ | ✓ |  | 2 |
+| 2101 | 4-15 | 4-15 ✓ | – |  | 1 |
+
+### Pagina v
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 496 | 2 | 2 ✓ | – |  | 1 |
+| 677 | 5-1 | S-  | ✓ |  | 1 |
+| 714 | 5-2 | 5-2 ✓ | ✓ |  | 2 |
+| 749 | 5-7 | Se7  | ✓ |  | 1 |
+| 785 | 5-8 | 5-8 ✓ | ✓ |  | 2 |
+| 821 | 5-9 | 5-9 ✓ | ✓ |  | 2 |
+| 858 | 5-10 | 5-10 ✓ | ✓ |  | 2 |
+| 892 | 5-11 | S-11  | ✓ |  | 1 |
+| 931 | 5-12 | 9-12  | ✓ |  | 1 |
+| 1113 | 6-1 | 6-1 ✓ | ✓ |  | 2 |
+| 1151 | 6-2 | 6-2 ✓ | ✓ |  | 2 |
+| 1294 | 6-4 | 6-4 ✓ | ✓ |  | 2 |
+| 1334 | 6-4 | 6-4 ✓ | ✓ |  | 2 |
+| 1371 | 6-4 | 6-4 ✓ | ✓ |  | 2 |
+| 1409 | 6-5 | 6-5 ✓ | ✓ |  | 2 |
+| 1447 | 6-6 | 6-6 ✓ | ✓ |  | 2 |
+| 1484 | 6-6 | 6-6 ✓ | ✓ |  | 2 |
+| 1625 | 6-7 | 6-7 ✓ | ✓ |  | 2 |
+| 1662 | 6-8 | 6-8 ✓ | ✓ |  | 2 |
+| 1700 | 6-10 | 6-10 ✓ | ✓ |  | 2 |
+| 1737 | 6-12 | 6-12 ✓ | ✓ |  | 2 |
+| 1771 | 6-13 | 6-13 ✓ | ✓ |  | 2 |
+| 1807 | 6-14 | 6-14 ✓ | ✓ |  | 2 |
+| 1943 | 6-17 | 6-17 ✓ | ✓ |  | 2 |
+| 1979 | 6-18 | 6-18 ✓ | ✓ |  | 2 |
+| 2015 | 6-19 | 6-19 ✓ | ✓ |  | 2 |
+| 2050 | 6-20 | 6-20 ✓ | ✓ |  | 2 |
+
+### Pagina vi
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 515 | 2 | 2 ✓ | – |  | 1 |
+
 ### Pagina 1-1
 
 | Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
@@ -682,6 +1138,530 @@ Sezioni 2, 3, 5 e 6: due conferme indipendenti per ogni numero. ✓ = conferma.
 | 1290 | (3) | (3) ✓ | ✓ |  | 2 |
 | 1329 | (4) | (4) ✓ | ✓ |  | 2 |
 | 1366 | (5) | (5) ✓ | ✓ |  | 2 |
+
+### Pagina 1-2
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 468 | 1-2 | 1-2 ✓ | ✓ |  | 2 |
+| 505 | 2 | pa  | ✓ |  | 1 |
+| 675 | 2,68 | 2.68 ✓ | ✓ |  | 2 |
+| 886 | 5° | T  | – |  | 0 |
+| 906 | 8,17 | 8,17 ✓ | ✓ |  | 2 |
+| 959 | 3,45 | 3,45 ✓ | ✓ |  | 2 |
+| 1682 | 11,15 | 11,15 ✓ | – |  | 1 |
+| 1896 | 1,93 | 1,93 ✓ | ✓ |  | 2 |
+| 1973 | 2,53 | -2,53 ✓ | ✓ |  | 2 |
+| 2093 | 1-1. | I-1.  | ✓ |  | 1 |
+
+### Pagina 1-3
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 454 | 1-3 | 1-3 ✓ | ✓ |  | 2 |
+| 488 | 2 | a  | ✓ |  | 1 |
+| 712 | 11,15 | 11,15 ✓ | – |  | 1 |
+| 750 | 8,17 | 8,17 ✓ | ✓ |  | 2 |
+| 786 | 2,68 | 2,68 ✓ | ✓ |  | 2 |
+| 929 | 2412 | 2412 ✓ | ✓ |  | 2 |
+| 966 | 16, | 16, ✓ | ✓ |  | 2 |
+| 966 | 3 | 3 ✓ | ✓ |  | 2 |
+| 966 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1002 | 1° | 12  | – |  | 0 |
+| 1002 | 44’ | 44 ✓ | ✓ |  | 2 |
+| 1038 | +1°30’ | 41930  | – |  | 0 |
+| 1074 | -1°30’ | -1930  | – |  | 0 |
+| 1221 | 1,70 | 1,70 ✓ | ✓ |  | 2 |
+| 1221 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1256 | 20 | 20 ✓ | ✓ |  | 2 |
+| 1256 | 1 | a  | ✓ |  | 1 |
+| 1256 | 15 | 1S  | ✓ |  | 1 |
+| 1256 | 1 | –  | ✓ |  | 1 |
+| 1439 | 1.97 | E.od  | ✓ |  | 1 |
+| 1439 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1476 | 0° | g  | – |  | 0 |
+| 1476 | 40°±2° | 490t.20  | – |  | 0 |
+| 1621 | 1,87 | 1,87 ✓ | ✓ |  | 2 |
+| 1621 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1656 | -3 | -3 ✓ | ✓ |  | 2 |
+| 1656 | 30’ | 30 ✓ | ✓ |  | 2 |
+| 1692 | 1,50 | 1,50 ✓ | ✓ |  | 2 |
+| 1692 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1727 | 28 | 28 ✓ | ✓ |  | 2 |
+| 1727 | +1 | –  | ✓ |  | 1 |
+| 1760 | -0° | -0 ✓ | – |  | 1 |
+| 1797 | 23 | 23 ✓ | ✓ |  | 2 |
+| 1797 | +1 | –  | ✓ |  | 1 |
+| 1831 | -0° | -(  | – |  | 0 |
+| 1974 | 28 | 28 ✓ | ✓ |  | 2 |
+| 1974 | +1 | –  | ✓ |  | 1 |
+| 2008 | -0° | -02  | – |  | 0 |
+| 2044 | 13 | 13 ✓ | ✓ |  | 2 |
+| 2044 | +1 | 4J  | ✓ |  | 1 |
+| 2079 | -0° | -09  | – |  | 0 |
+
+### Pagina 1-4
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 479 | 1-4 | 1-4 ✓ | ✓ |  | 2 |
+| 516 | 2 | 2 ✓ | ✓ |  | 2 |
+| 660 | 1,26 | 1,26 ✓ | ✓ |  | 2 |
+| 660 | 2 | a  | ✓ |  | 1 |
+| 697 | 0,67 | 0,67 ✓ | ✓ |  | 2 |
+| 697 | 2 | p:  | ✓ |  | 1 |
+| 1026 | 2,53 | 2,93  | ✓ |  | 1 |
+| 1062 | 1,64 | 1,64 ✓ | ✓ |  | 2 |
+| 1099 | 5.00 | 5.00 ✓ | ✓ |  | 2 |
+| 1099 | 5,6-Ply | 5,6-Ply ✓ | ✓ |  | 2 |
+| 1099 | 45 | 45 ✓ | ✓ |  | 2 |
+| 1135 | 6.00 | 6.00 ✓ | ✓ |  | 2 |
+| 1135 | 6,6-Ply | 6,6-Ply ✓ | ✓ |  | 2 |
+| 1135 | 38 | 38 ✓ | ✓ |  | 2 |
+| 1172 | 45 | 45 ✓ | ✓ |  | 2 |
+| 1319 | IO-360-D | JO-360-D ✓ | – |  | 1 |
+| 1319 | 210 | 210 ✓ | ✓ |  | 2 |
+| 1319 | (157 | (37  | ✓ |  | 1 |
+| 1355 | 100/130 | 100/130 ✓ | ✓ |  | 2 |
+| 1571 | D2A34C67/76C-O | D2A34C67/76C-O ✓ | – |  | 1 |
+| 1607 | 2 | p  | ✓ |  | 1 |
+| 1642 | 1,93 | 1,93 ✓ | ✓ |  | 2 |
+| 1781 | 4 | 4 ✓ | ✓ |  | 2 |
+| 1817 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1852 | 91 | 9)  | ✓ |  | 1 |
+| 1390 | 50 | 50 ✓ | ✓ |  | 2 |
+| 1390 | 5 | 2  | ✓ |  | 1 |
+| 1427 | 10W30 | 10W30 ✓ | ✓ |  | 2 |
+| 1427 | 30 | 30 ✓ | ✓ |  | 2 |
+| 1427 | 5 | 5 ✓ | ✓ |  | 2 |
+| 734 | 17 | 17 ✓ | ✓ |  | 2 |
+| 734 | 44’ | 144  | ✓ |  | 1 |
+| 734 | 1 | l  | ✓ |  | 1 |
+| 770 | 17 | 17 ✓ | ✓ |  | 2 |
+| 770 | 44’ | 44 ✓ | ✓ |  | 2 |
+| 770 | 1 | I  | ✓ |  | 1 |
+
+### Pagina 1-5
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 459 | 1-5 | 1-5 ✓ | ✓ |  | 2 |
+| 498 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1646 | 1. | le  | ✓ |  | 1 |
+| 1669 | 2. | 2. ✓ | ✓ |  | 2 |
+| 1692 | 3. | 3. ✓ | ✓ |  | 2 |
+| 1717 | 4. | 4, ✓ | ✓ |  | 2 |
+| 1761 | 5. | 3.  | ✓ |  | 1 |
+| 1806 | 6. | 6. ✓ | ✓ |  | 2 |
+| 1831 | 7. | ts  | ✓ |  | 1 |
+| 1852 | 8. | 8, ✓ | ✓ |  | 2 |
+| 1876 | 9. | 9. ✓ | ✓ |  | 2 |
+| 1921 | 10. | 10. ✓ | ✓ |  | 2 |
+| 1944 | 11. | 1.  | ✓ |  | 1 |
+| 1966 | 12. | 12, ✓ | ✓ |  | 2 |
+| 1647 | 13. | 13. ✓ | ✓ |  | 2 |
+| 1693 | 14. | 14, ✓ | ✓ |  | 2 |
+| 1739 | 15. | 15. ✓ | ✓ |  | 2 |
+| 1782 | 16. | 16. ✓ | ✓ |  | 2 |
+| 1804 | 17. | Wy  | ✓ |  | 1 |
+| 1827 | 18. | 18, ✓ | ✓ |  | 2 |
+| 1849 | 19. | 19, ✓ | ✓ |  | 2 |
+| 1872 | 20. | 20. ✓ | ✓ |  | 2 |
+| 1895 | 21. | 21. ✓ | ✓ |  | 2 |
+| 1940 | 22. | 22. ✓ | ✓ |  | 2 |
+| 1962 | 23. | 23, ✓ | ✓ |  | 2 |
+| 1648 | 24. | 24, ✓ | ✓ |  | 2 |
+| 1671 | 25. | 29.  | ✓ |  | 1 |
+| 1694 | 26. | 26. ✓ | ✓ |  | 2 |
+| 1718 | 27. | 27, ✓ | ✓ |  | 2 |
+| 1742 | 28. | 28. ✓ | ✓ |  | 2 |
+| 1763 | 29. | 29, ✓ | ✓ |  | 2 |
+| 1786 | 30. | 30. ✓ | ✓ |  | 2 |
+| 1808 | 31. | 31, ✓ | ✓ |  | 2 |
+| 1833 | 32. | 32. ✓ | ✓ |  | 2 |
+| 1878 | 33. | 33, ✓ | ✓ |  | 2 |
+| 1899 | 34. | 34, ✓ | ✓ |  | 2 |
+| 1923 | 35. | 35, ✓ | – |  | 1 |
+| 1966 | 36. | 36, ✓ | – |  | 1 |
+| 2083 | 1-2. | 1-2. ✓ | ✓ |  | 2 |
+| 720 | 1 | –  | ✓ |  | 1 |
+| 720 | 2 | 2 ✓ | ✓ |  | 2 |
+| 720 | 3 | 3 ✓ | ✓ |  | 2 |
+| 720 | 4 | 4 ✓ | ✓ |  | 2 |
+| 720 | 5 | :  | ✓ |  | 1 |
+| 720 | 6 | 6 ✓ | ✓ |  | 2 |
+| 720 | 7 | if  | ✓ |  | 1 |
+| 722 | 8 | 8 ✓ | ✓ |  | 2 |
+| 720 | 9 | d  | ✓ |  | 1 |
+| 720 | 10 | 10 ✓ | ✓ |  | 2 |
+| 720 | 11 | 11 ✓ | ✓ |  | 2 |
+| 720 | 12 | 12 ✓ | ✓ |  | 2 |
+| 720 | 13 | 13 ✓ | ✓ |  | 2 |
+| 720 | 14 | 14 ✓ | ✓ |  | 2 |
+| 1339 | 36 | 36 ✓ | – |  | 1 |
+| 1339 | 35 | 35 ✓ | – |  | 1 |
+| 1339 | 34 | 34 ✓ | ✓ |  | 2 |
+| 1339 | 33 | 33 ✓ | ✓ |  | 2 |
+| 1339 | 32 | 32 ✓ | ✓ |  | 2 |
+| 1339 | 31 | 31 ✓ | ✓ |  | 2 |
+| 1339 | 30 | 30 ✓ | ✓ |  | 2 |
+| 1339 | 29 | 29 ✓ | ✓ |  | 2 |
+| 1339 | 28 | 28 ✓ | ✓ |  | 2 |
+| 1341 | 27 | 27 ✓ | ✓ |  | 2 |
+| 1339 | 22 | 27  | ✓ |  | 1 |
+| 1339 | 21 | 21 ✓ | ✓ |  | 2 |
+| 1339 | 20 | 0  | ✓ |  | 1 |
+| 1339 | 19 | 19 ✓ | ✓ |  | 2 |
+| 1339 | 18 | 18 ✓ | ✓ |  | 2 |
+| 1339 | 17 | 17 ✓ | ✓ |  | 2 |
+| 1339 | 16 | 16 ✓ | ✓ |  | 2 |
+| 1341 | 15 | 15 ✓ | ✓ |  | 2 |
+| 1398 | 26 | 26 ✓ | ✓ |  | 2 |
+| 1398 | 23 | 23 ✓ | ✓ |  | 2 |
+| 1460 | 25 | 29  | ✓ |  | 1 |
+| 1460 | 24 | 24 ✓ | ✓ |  | 2 |
+
+### Pagina 1-6
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 485 | 1-6 | 1-6 ✓ | ✓ |  | 2 |
+| 519 | 2 | 2 ✓ | ✓ |  | 2 |
+| 2103 | 1-3. | 1-3. ✓ | ✓ |  | 2 |
+
+### Pagina 1-7
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 471 | 1-7 | 1-7 ✓ | ✓ |  | 2 |
+| 507 | 2 | Z  | ✓ |  | 1 |
+| 722 | 46 | 46 ✓ | ✓ |  | 2 |
+| 722 | (174 | (174 ✓ | ✓ |  | 2 |
+| 1233 | 1-4 | 1-4 ✓ | ✓ |  | 2 |
+| 1809 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1877 | 26 | 26 ✓ | ✓ |  | 2 |
+| 1914 | 98,5 | 98,5 ✓ | ✓ |  | 2 |
+| 1809 | 46 | 46 ✓ | ✓ |  | 2 |
+| 1844 | 174 | 174 ✓ | ✓ |  | 2 |
+| 1811 | 6 | 6 ✓ | ✓ |  | 2 |
+| 1846 | 23 | 23 ✓ | ✓ |  | 2 |
+| 1811 | 52 | 52 ✓ | ✓ |  | 2 |
+| 1846 | 197 | 197 ✓ | ✓ |  | 2 |
+| 2089 | 1-4. | 1-4, ✓ | ✓ |  | 2 |
+
+### Pagina 1-8
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 468 | 1-8 | 1-8 ✓ | ✓ |  | 2 |
+| 506 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1492 | (3 | io  | ✓ |  | 1 |
+| 1492 | 5 | 5 ✓ | ✓ |  | 2 |
+| 1492 | 1/2 | 1/2 ✓ | ✓ |  | 2 |
+| 1670 | 1/2 | 1/2 ✓ | ✓ |  | 2 |
+| 1670 | 1 | –  | ✓ |  | 1 |
+| 1670 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1921 | 14-volt, | 14-volt, ✓ | ✓ |  | 2 |
+| 1955 | 1-5). | 1-5), ✓ | ✓ |  | 2 |
+| 1955 | 12-volt | 12-volt ✓ | ✓ |  | 2 |
+
+### Pagina 1-9
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 454 | 1-9 | 1-9 ✓ | ✓ |  | 2 |
+| 493 | 2 | 2 ✓ | ✓ |  | 2 |
+| 2078 | 1-5. | 1-5. ✓ | ✓ |  | 2 |
+| 921 | 1 | a7  | ✓ |  | 1 |
+| 975 | 2 | 02  | ✓ |  | 1 |
+| 1028 | 3 | 03  | ✓ |  | 1 |
+| 1082 | 4 | 04  | ✓ |  | 1 |
+
+### Pagina 1-10
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 467 | 1-10 | 1-10 ✓ | ✓ |  | 2 |
+| 503 | 2 | 2 ✓ | ✓ |  | 2 |
+
+### Pagina 1-11
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 450 | 1-11 | 1-11 ✓ | ✓ |  | 2 |
+| 485 | 2 | Z  | ✓ |  | 1 |
+
+### Pagina 1-12
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 467 | 1-12 | 1-12 ✓ | ✓ |  | 2 |
+| 505 | 2 | 2 ✓ | – |  | 1 |
+| 2019 | 0,5 | 0,5 ✓ | ✓ |  | 2 |
+| 2019 | 1,0 | 1,0 ✓ | ✓ |  | 2 |
+
+### Pagina 1-13
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 458 | 1-13 | 1-13 ✓ | ✓ |  | 2 |
+| 495 | 2 | 2 ✓ | – |  | 1 |
+
+### Pagina 1-14
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 471 | 1-14 | 1-14 ✓ | ✓ |  | 2 |
+| 508 | 2 | 2 ✓ | – |  | 1 |
+
+### Pagina 2-1 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 451 | 2-1 | 2-1 ✓ | ✓ |  | 2 |
+| 489 | 2 | 2 ✓ | – |  | 1 |
+| 999 | FR172H | FR172H ✓ | – |  | 1 |
+| 1037 | 43 | 43 ✓ | ✓ |  | 2 |
+| 1037 | A18EU. | A1L8EU.  | ✓ |  | 1 |
+| 1330 | 298 | 298 ✓ | ✓ |  | 2 |
+| 1328 | 161 | 161 ✓ | ✓ |  | 2 |
+| 1328 | 185 | 185 ✓ | ✓ |  | 2 |
+| 1365 | 235 | Za  | ✓ |  | 1 |
+| 1365 | 127 | ae  | ✓ |  | 1 |
+| 1365 | 146 | 146 ✓ | ✓ |  | 2 |
+| 1401 | 161 | 161 ✓ | ✓ |  | 2 |
+| 1401 | 87 | 87 ✓ | ✓ |  | 2 |
+| 1401 | 100 | 100 ✓ | ✓ |  | 2 |
+| 1437 | 201 | 201 ✓ | – |  | 1 |
+| 1437 | 109 | 109 ✓ | – |  | 1 |
+| 1437 | 125 | 125 ✓ | – |  | 1 |
+| 1735 | 1157 | 157  | ✓ |  | 1 |
+| 2079 | 2-1. | eke  | ✓ |  | 1 |
+| 1845 | 103 | 103 ✓ | ✓ |  | 2 |
+| 1845 | 56 | 56 ✓ | ✓ |  | 2 |
+| 1845 | 64 | 64 ✓ | ✓ |  | 2 |
+| 1913 | 20 | 20) ✓ | ✓ |  | 2 |
+| 1913 | 93 | 93 ✓ | – |  | 1 |
+| 1913 | 50 | 50 ✓ | – |  | 1 |
+| 1915 | 58 | 58 ✓ | – |  | 1 |
+| 1982 | 40 | 40 ✓ | ✓ |  | 2 |
+| 1982 | 85 | 85 ✓ | ✓ |  | 2 |
+| 1982 | 46 | 46 ✓ | ✓ |  | 2 |
+| 1982 | 53 | 53 ✓ | ✓ |  | 2 |
+
+### Pagina 2-2 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 475 | 2-2 | 2-2 ✓ | ✓ |  | 2 |
+| 512 | 2 | 2 ✓ | ✓ |  | 2 |
+| 692 | 298 | 298 ✓ | ✓ |  | 2 |
+| 692 | 161 | 161 ✓ | ✓ |  | 2 |
+| 692 | 185 | 185 ✓ | ✓ |  | 2 |
+| 729 | 235 | 235 ✓ | ✓ |  | 2 |
+| 729 | 298 | 298 ✓ | ✓ |  | 2 |
+| 729 | 127 | 127 ✓ | ✓ |  | 2 |
+| 729 | 161 | 161 ✓ | ✓ |  | 2 |
+| 729 | 146 | 146 ✓ | ✓ |  | 2 |
+| 729 | 185 | 185 ✓ | ✓ |  | 2 |
+| 803 | 103 | 1Q3  | ✓ |  | 1 |
+| 803 | 235 | 239  | ✓ |  | 1 |
+| 803 | 56 | 56 ✓ | ✓ |  | 2 |
+| 803 | 127 | 127 ✓ | ✓ |  | 2 |
+| 803 | 64 | 64 ✓ | ✓ |  | 2 |
+| 803 | 146 | 146 ✓ | ✓ |  | 2 |
+| 877 | 85 | 85 ✓ | ✓ |  | 2 |
+| 877 | 161 | 161 ✓ | ✓ |  | 2 |
+| 877 | 46 | 46 ✓ | ✓ |  | 2 |
+| 877 | 87 | 87 ✓ | ✓ |  | 2 |
+| 877 | 53 | 53 ✓ | ✓ |  | 2 |
+| 877 | 100 | 100 ✓ | ✓ |  | 2 |
+| 987 | 8 | 8 ✓ | ✓ |  | 2 |
+| 987 | 16 | 16 ✓ | ✓ |  | 2 |
+| 987 | 4 | 4 ✓ | ✓ |  | 2 |
+| 987 | 8,5 | 8,5 ✓ | ✓ |  | 2 |
+| 987 | 5 | 5 ✓ | ✓ |  | 2 |
+| 987 | 10 | 10 ✓ | ✓ |  | 2 |
+| 1170 | 2550 | 2550 ✓ | ✓ |  | 2 |
+| 1170 | (1157 | (1157 ✓ | ✓ |  | 2 |
+| 1209 | +3,8 | 3,8 ✓ | ✓ |  | 2 |
+| 1209 | -1,52 | -1,52 ✓ | ✓ |  | 2 |
+| 1244 | +3,5 | 3,5) ✓ | – |  | 1 |
+| 1280 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 1280 | 998 | 998 ✓ | ✓ |  | 2 |
+| 1313 | +4,4 | 4,4 ✓ | ✓ |  | 2 |
+| 1314 | -1,76 | -1,76 ✓ | ✓ |  | 2 |
+| 1352 | +3,5 | 3,5 ✓ | – |  | 1 |
+| 1563 | 2550 | 2550 ✓ | ✓ |  | 2 |
+| 1563 | (1157 | (1157 ✓ | ✓ |  | 2 |
+| 1635 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 1635 | 998 | 998 ✓ | ✓ |  | 2 |
+| 2059 | +1,04 | 41,04  | ✓ |  | 1 |
+| 2059 | 2550 | 2550 ✓ | ✓ |  | 2 |
+| 2059 | (1157 | (1157 ✓ | ✓ |  | 2 |
+| 2059 | +1,20 | -1,20 ✓ | ✓ |  | 2 |
+| 2059 | 2550 | 2550 ✓ | ✓ |  | 2 |
+| 2059 | (1157 | Cs  | ✓ |  | 1 |
+| 2096 | +0,89 | 40,89  | ✓ |  | 1 |
+| 2096 | 1950 | 1950 ✓ | ✓ |  | 2 |
+| 2096 | 885 | 885 ✓ | ✓ |  | 2 |
+
+### Pagina 2-3 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 457 | 2-3 | 23  | ✓ |  | 1 |
+| 496 | 2 | Z  | ✓ |  | 1 |
+| 716 | +0,95 | 0,95 ✓ | ✓ |  | 2 |
+| 716 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 716 | (998 | (998 ✓ | ✓ |  | 2 |
+| 713 | +1,03 | 1,03 ✓ | ✓ |  | 2 |
+| 713 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 713 | (998 | (998 ✓ | ✓ |  | 2 |
+| 750 | +0,89 | 40,89  | ✓ |  | 1 |
+| 750 | 1950 | 1950 ✓ | ✓ |  | 2 |
+| 750 | (885 | (885 ✓ | ✓ |  | 2 |
+| 929 | 2 | 2 ✓ | ✓ |  | 2 |
+| 966 | 2 | 2 ✓ | ✓ |  | 2 |
+| 1003 | 120 | 120 ✓ | ✓ |  | 2 |
+| 1003 | (54 | (54 ✓ | ✓ |  | 2 |
+| 1040 | 1 | l  | ✓ |  | 1 |
+| 1076 | 200 | 200 ✓ | ✓ |  | 2 |
+| 1076 | (91 | (3)  | ✓ |  | 1 |
+| 1618 | 201 | 201 ✓ | ✓ |  | 2 |
+| 1618 | 109 | 109 ✓ | ✓ |  | 2 |
+| 1618 | 125 | L235  | ✓ |  | 1 |
+| 1655 | 201 | 201 ✓ | ✓ |  | 2 |
+| 1655 | 109 | 109 ✓ | ✓ |  | 2 |
+| 1655 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1690 | 201 | 201 ✓ | ✓ |  | 2 |
+| 1690 | 109 | 109 ✓ | ✓ |  | 2 |
+| 1690 | 125 | 125 ✓ | ✓ |  | 2 |
+
+### Pagina 2-4 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 482 | 2-4 | 2-4 ✓ | ✓ |  | 2 |
+| 519 | 2 | Z  | ✓ |  | 1 |
+| 1041 | 210 | 210 ✓ | ✓ |  | 2 |
+| 1041 | (157 | (157 ✓ | ✓ |  | 2 |
+| 1041 | 2800 | 2800 ✓ | ✓ |  | 2 |
+| 1240 | 37 | 37 ✓ | ✓ |  | 2 |
+| 1240 | 20 | 20 ✓ | ✓ |  | 2 |
+| 1274 | 28 | 28 ✓ | ✓ |  | 2 |
+| 1274 | 15 | iS  | ✓ |  | 1 |
+| 1681 | 240 | 240 ✓ | ✓ |  | 2 |
+| 1681 | (116 | (116 ✓ | ✓ |  | 2 |
+| 1781 | 10 | 10 ✓ | ✓ |  | 2 |
+| 1781 | (0,689 | (0,689 ✓ | ✓ |  | 2 |
+| 1816 | 30-60 | 30-60 ✓ | ✓ |  | 2 |
+| 1816 | (2,067-4,134 | (2,067-4,134 ✓ | ✓ |  | 2 |
+| 1851 | 100 | 100 ✓ | ✓ |  | 2 |
+| 1851 | (6,890 | (6,890 ✓ | ✓ |  | 2 |
+| 1959 | (11,5 | (11,5 ✓ | ✓ |  | 2 |
+| 2068 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 2068 | 2600 | 2600 ✓ | ✓ |  | 2 |
+| 2103 | 2800 | 2800 ✓ | ✓ |  | 2 |
+| 1500 | 300 | 300 ✓ | ✓ |  | 2 |
+| 1500 | 460 | 460 ✓ | ✓ |  | 2 |
+| 1500 | (149 | (149 ✓ | ✓ |  | 2 |
+| 1500 | 238 | 238 ✓ | ✓ |  | 2 |
+| 1535 | 460 | 460 ✓ | ✓ |  | 2 |
+| 1535 | (238 | (238 ✓ | ✓ |  | 2 |
+
+### Pagina 2-5 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 463 | 2-5 | 2-5 ✓ | ✓ |  | 2 |
+| 500 | 2 | 2 ✓ | – |  | 1 |
+| 749 | 4,5-11,5 | 4,5-11,5 ✓ | ✓ |  | 2 |
+| 749 | (17,0-43,5 | 70-435  | ✓ |  | 1 |
+| 784 | 3,0 | 3,0 ✓ | ✓ |  | 2 |
+| 784 | 18,5 | 18,5 ✓ | ✓ |  | 2 |
+| 784 | (0,21 | (0,2  | ✓ |  | 1 |
+| 784 | 1,28 | and  | ✓ |  | 1 |
+| 820 | (18,0 | (18,0 ✓ | ✓ |  | 2 |
+| 820 | 68,1 | 68,1 ✓ | ✓ |  | 2 |
+| 1002 | 2800 | 2800 ✓ | ✓ |  | 2 |
+| 1147 | 17 | 17 ✓ | ✓ |  | 2 |
+| 1147 | (64,4 | (64,4 ✓ | ✓ |  | 2 |
+| 1183 | 4000 | 4000 ✓ | ✓ |  | 2 |
+| 1183 | 15 | 15 ✓ | ✓ |  | 2 |
+| 1183 | (56,8 | (56,8 ✓ | ✓ |  | 2 |
+| 1221 | 8000 | 8000 ✓ | ✓ |  | 2 |
+| 1221 | 13 | 13 ✓ | ✓ |  | 2 |
+| 1221 | (49,2 | (49,2 ✓ | ✓ |  | 2 |
+| 1256 | 12000 | 12000 ✓ | ✓ |  | 2 |
+| 1256 | 11 | .  | ✓ |  | 1 |
+| 641 | 15-25,0 | 15-25,0 ✓ | ✓ |  | 2 |
+| 641 | (508-847 | (508-847 ✓ | ✓ |  | 2 |
+
+### Pagina 2-6 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 470 | 2-6 | 2-6 ✓ | ✓ |  | 2 |
+| 507 | 2 | 2 ✓ | – |  | 1 |
+| 797 | (1) | (1) ✓ | ✓ |  | 2 |
+| 1205 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1205 | (109 | (109 ✓ | ✓ |  | 2 |
+| 1205 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1205 | MPH(109knots) | MPH(109knots) ✓ | – |  | 1 |
+| 1241 | 2550 | 2550 ✓ | ✓ |  | 2 |
+| 1241 | 2200 | 2200 ✓ | ✓ |  | 2 |
+| 1278 | +3.8, | ws  | ✓ |  | 1 |
+| 1278 | -1.52 | -1.52 ✓ | ✓ |  | 2 |
+| 1276 | +4.4, | 4.4, ✓ | ✓ |  | 2 |
+| 1276 | -1.76 | -1.76 ✓ | ✓ |  | 2 |
+| 1314 | +3.5 | 3,5 ✓ | – |  | 1 |
+| 1314 | +3.5 | 3.5 ✓ | – |  | 1 |
+| 1386 | 20 | 20 ✓ | ✓ |  | 2 |
+| 1386 | 90 | 90 ✓ | ✓ |  | 2 |
+| 1748 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1748 | (109 | (109 ✓ | ✓ |  | 2 |
+| 1783 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1783 | (109 | (109 ✓ | ✓ |  | 2 |
+| 1819 | 125 | 125 ✓ | ✓ |  | 2 |
+| 1819 | (109 | (109 ✓ | ✓ |  | 2 |
+
+### Pagina 2-7 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 466 | 2-7 | 2-7 ✓ | ✓ |  | 2 |
+| 502 | 2 | 2 ✓ | – |  | 1 |
+| 614 | (2) | (2) ✓ | ✓ |  | 2 |
+| 751 | 23 | 23 ✓ | ✓ |  | 2 |
+| 765 | 46 | 46 ✓ | ✓ |  | 2 |
+| 789 | 23 | 23 ✓ | ✓ |  | 2 |
+| 904 | (3) | (3) ✓ | ✓ |  | 2 |
+| 1120 | (4) | (4) ✓ | ✓ |  | 2 |
+| 1340 | (5) | (3)  | ✓ |  | 1 |
+| 1440 | 200 | 200 ✓ | ✓ |  | 2 |
+| 1440 | 120 | 120 ✓ | ✓ |  | 2 |
+| 1594 | (6) | (6) ✓ | ✓ |  | 2 |
+| 1947 | (7) | (7) ✓ | ✓ |  | 2 |
+
+### Pagina 2-8 (due conferme)
+
+| Riga (y) | Valore ricostruito | Tesseract | Testo del PDF | A vista | Conferme |
+|---|---|---|---|---|---|
+| 478 | 2-8 | 2-8 ✓ | ✓ |  | 2 |
+| 514 | 2 | Z  | – |  | 0 |
+| 622 | (8) | (8) ✓ | ✓ |  | 2 |
+| 760 | 20 | 20 ✓ | ✓ |  | 2 |
+| 877 | (9) | (9) ✓ | – |  | 1 |
+| 1094 | (10) | (10) ✓ | – |  | 1 |
+| 1342 | 2800 | 2800 ✓ | ✓ |  | 2 |
+| 1416 | 17 | 17 ✓ | ✓ |  | 2 |
+| 1452 | 4000 | 4000 ✓ | ✓ |  | 2 |
+| 1452 | 15 | 1S  | ✓ |  | 1 |
+| 1489 | 8000 | 8000 ✓ | ✓ |  | 2 |
+| 1489 | 13 | 13 ✓ | ✓ |  | 2 |
+| 1525 | 12000 | 12000 ✓ | ✓ |  | 2 |
+| 1525 | 11 | 1  | ✓ |  | 1 |
 
 ### Pagina 3-1 (due conferme)
 

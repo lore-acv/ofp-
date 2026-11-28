@@ -724,8 +724,21 @@ l'avvertenza dell'anteprima, pagine i-vi, sezioni I…VI: 1-1…1-14, 2-1…2-8,
 aperte, nella via di mezzo e nella normale. Ogni numero ha due conferme
 indipendenti (Tesseract, strato di testo del PDF, lettura a vista con una
 seconda fonte: un'altra pagina del manuale, il manuale di I-CCAB,
-DATI-AFM.md, una somma o una conversione di unita' che torna). Prossimo:
-I-CCAB.
+DATI-AFM.md, una somma o una conversione di unita' che torna).
+
+I-CCAB (FR172H, edizione 2): ricostruito tutto, copertina, retro e quarta
+compresi (anteprima `?libro=afm-ccab-rec-medio`). Le pagine uguali a I-CCAF
+partono dalla gemella: `trasporta.py` (righe di I-CCAF ritrovate con
+Tesseract, bozze in `afm-ccab/costruisci/bozze/`) o `gemella.py` (righe e
+grafica portate per geometria); poi le differenze di I-CCAB lette a vista
+(`<pagina>.py` accanto alle bozze: velocita' di stallo, VA, VI di decollo e
+salita, taratura dell'anemometro, dimensioni, motore, elica, cartelli,
+numerazione della sezione I), e i passi che riportano tutto sulla scansione
+di I-CCAB: `finestre.py`, `opzioni.py` (apici), `rifila.py` (filetti),
+`puntini_rifai.py` (puntini guida), `disegna.mjs` + `allinea.py` (righe
+fissa sulla base vera). `afm-ccab/costruisci/tutte.sh` rifa' tutte le pagine
+che hanno uno script. Da chiudere: le differenze aperte di
+`VERIFICA-CCAB.md` (numeri da confermare a vista in `afm-ccab/controlli.json`).
 
 Come si rifa' una pagina di testo: `bozza.py` → `dubbi.py` (e i ritagli) →
 `correggi.py` → `misura.py` → `ribasa.py` → `misura.py` → `rec.mjs --medio` →
