@@ -383,8 +383,9 @@ sobrio, niente battute.
 Una striscia per volo, come le strisce di progresso volo dei controllori:
 la miniatura della traccia, caselle separate da filetti per marca e modello,
 rotta (DEP → ARR, alternato, waypoint in Mono), stato con data, e l'azione del
-momento ("Load briefing" per chi aspetta il briefing, "Documents" per chi e'
-pronto). Le azioni stanno su una riga: quella del momento piena, "Update WX" a
+momento ("Update weather" per chi aspetta il briefing: METAR e TAF della rotta
+da Skybrief, e il volo diventa pronto; "Documents" per chi e' pronto). Le
+azioni stanno su una riga: quella del momento piena, "Update weather" a
 contorno, "Edit" come testo, e Delete come icona del cestino oltre un filo
 sottile (rossa al passaggio del mouse, con conferma). Su iPad e schermi medi la miniatura e' alta due righe e le azioni
 stanno sotto; sul telefono: stato in alto, miniatura e rotta, due caselle di

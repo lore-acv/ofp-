@@ -2928,7 +2928,8 @@ function weatherSection(){
   /* un aeroporto senza METAR che ha preso i valori dal campo piu' vicino (usaMetarVicino): lo si dice qui */
   const vicino=(key)=>{
     const da=(window.__perfWxDa||{})[key], b=da && !da.stessoAeroporto && (((window.__wxResult||{}).byIcao||{})[da.icao]);
-    return da && !da.stessoAeroporto ? `<div><span class="wx-lbl">NEAREST </span><span class="filled">${esc(da.icao)}, ${esc(String(da.dist))} NM${b && b.metar ? ': '+esc(b.metar) : ''}</span></div>` : '';
+    const metar=(b && b.metar) || (da && da.metar);
+    return da && !da.stessoAeroporto ? `<div><span class="wx-lbl">NEAREST </span><span class="filled">${esc(da.icao)}, ${esc(String(da.dist))} NM${metar ? ': '+esc(metar) : ''}</span></div>` : '';
   };
   const wxBlock=(hdr,icao,metar,speci,taf,key)=>`
     <div class="wx-box kv-wrap" style="font-size:9.5px;line-height:1.5">
@@ -4227,24 +4228,30 @@ function etichettaMeteo(){
   const t=pieno ? 'Update weather' : 'Get weather for this route';
   if(b.textContent!==t) b.textContent=t;
 }
+/* il meteo della rotta nei campi del foglio (senza toccare il pulsante): lo usano
+   lo Step 8 e "Update weather" delle strisce della Dashboard. */
+async function meteoNelFoglio(){
+  const m=await meteoSkybrief(meteoCodiciFoglio());
+  window.__wxPrintedAt=m.printedAt;
+  const tenuta=dataDelBriefing(m.printedAt.date);
+  if($('wxTime')) $('wxTime').value=m.printedAt.time;
+  if($('wxValid')) $('wxValid').value='';
+  window.__wxCharts=[];                     // le carte erano del PDF di prima: non sono di quest'ora
+  window.__perfWxDa={};                     // i prestiti di prima si ricalcolano su questi METAR
+  applyBriefingResult(m.r);
+  applicaVicini(m.vicini, m.r);
+  window.__wxImported=true;
+  const note=meteoNote(m);
+  if(tenuta) note.push(`flight date kept: ${tenuta}`);
+  return {m, note};
+}
 async function meteoDellaRotta(){
   const btn=$('wxSkyBtn');
   btn.disabled=true; wxRetryBtn.style.display='none';
   wxStatus.className='mb-status busy'; wxStatus.textContent='Getting the weather for the route…';
   try{
-    const m=await meteoSkybrief(meteoCodiciFoglio());
-    window.__wxPrintedAt=m.printedAt;
-    const tenuta=dataDelBriefing(m.printedAt.date);
-    if($('wxTime')) $('wxTime').value=m.printedAt.time;
-    if($('wxValid')) $('wxValid').value='';
-    window.__wxCharts=[];                     // le carte erano del PDF di prima: non sono di quest'ora
-    window.__perfWxDa={};                     // i prestiti di prima si ricalcolano su questi METAR
-    applyBriefingResult(m.r);
-    applicaVicini(m.vicini, m.r);
-    window.__wxImported=true;
+    const {note}=await meteoNelFoglio();
     segnaSporco(true);
-    const note=meteoNote(m);
-    if(tenuta) note.push(`flight date kept: ${tenuta}`);
     if(note.length) wxStatus.textContent += ' · '+note.join(' · ');
   }catch(err){
     console.error(err);
@@ -4644,7 +4651,7 @@ function usaMetarVicino(key, scelto){
     if($('toldWindGust'+key)) $('toldWindGust'+key).value = m.gustKt||'';
   }
   window.__perfWxDa = window.__perfWxDa || {};
-  window.__perfWxDa[key] = {icao:v.icao, dist:Math.round(v.dist)};
+  window.__perfWxDa[key] = {icao:v.icao, dist:Math.round(v.dist), metar:v.metar};
   render();
 }
 PERF_LEGS.forEach(L=>{
@@ -6743,6 +6750,11 @@ function collectWeatherData(){
   if($('wxTime'))  w.time=$('wxTime').value;
   if($('wxValid')) w.valid=$('wxValid').value;
   if(window.__wxDataBriefing) w.issued=window.__wxDataBriefing;   // data di emissione del briefing
+  /* i METAR presi dal campo piu' vicino (usaMetarVicino): con il volo, perche'
+     riaprendolo l'OFP scriva ancora da dove vengono QNH, temperatura e vento */
+  const da=window.__perfWxDa||{}, vicini={};
+  Object.keys(da).forEach(k=>{ if(da[k] && !da[k].stessoAeroporto && da[k].metar) vicini[k]={icao:da[k].icao, dist:da[k].dist, metar:da[k].metar}; });
+  if(Object.keys(vicini).length) w.vicini=vicini;
   return w;
 }
 function applyFlightData(d){
@@ -6761,6 +6773,7 @@ function applyWeatherData(w){
   if(w.time  && $('wxTime'))  $('wxTime').value=w.time;
   if(w.valid && $('wxValid')) $('wxValid').value=w.valid;
   window.__wxDataBriefing = w.issued || null;
+  window.__perfWxDa = Object.assign({}, w.vicini || {});
 }
 
 /* ==================== Nuovo foglio / reset ==================== */
@@ -6820,6 +6833,7 @@ function svuotaFoglio(){
   window.__navlog=null;
   window.__wxImported=false;
   window.__wxResult=null;
+  window.__perfWxDa={};
   window.__wxFilled={};
   // svuota OGNI campo di input/select/textarea del wizard...
   document.querySelectorAll('.scroll input, .scroll select, .scroll textarea').forEach(el=>{
@@ -6962,49 +6976,40 @@ function caricaVoloNelFoglio(f){
 }
 const editFlight=apriVoloSalvato, viewFlightOFP=apriVoloSalvato;
 
-// Finalizza un volo caricando il PDF del briefing: riusa lo STESSO parser del wizard,
-// scrive i risultati nei campi del wizard (per riusare parseBriefingText/applyBriefingResult),
-// poi ricava weather_data da quei campi e lo salva sull'oggetto flightId corretto.
-function finalizeFlightWithPDF(flightId, pdfFile, statusEl){
-  const f=loadSavedFlights().find(x=>x.id===flightId); if(!f) return;
-  // porta la rotta del volo nei campi del wizard, così i codici ICAO usati dal parser
-  // sono quelli di QUESTO volo (non di un altro eventualmente aperto)
-  applyFlightData(f.flight_data);
-  if(statusEl){ statusEl.className='dash-status busy'; statusEl.textContent='Analysing the PDF\u2026'; }
-  const reader=new FileReader();
-  reader.onload=async()=>{
+/* "Update weather" su una striscia della Dashboard: il volo passa dal foglio
+   come quando lo si apre (caricaVoloNelFoglio), prende il meteo della rotta con
+   lo stesso codice dello Step 8 (meteoNelFoglio: campi, Performance, METAR del
+   campo piu' vicino) e si salva Ready to fly. Il foglio resta su quel volo
+   (Back to the open flight plan lo riapre). Con un altro volo aperto e non
+   salvato si chiede prima, come per Edit. Il PDF del briefing si carica solo
+   nel foglio, NOTAM & WX. La nota resta sulla striscia anche dopo il ridisegno
+   della Dashboard (CARD_NOTE). */
+const CARD_NOTE=new Map();
+function aggiornaMeteoVolo(flightId, btn){
+  const nota=(cls,testo)=>{ CARD_NOTE.set(flightId,{cls,testo}); const el=document.querySelector(`.flight-card[data-id="${CSS.escape(flightId)}"] .dash-status`); if(el){ el.className='dash-status '+cls; el.textContent=testo; } };
+  const vai=async()=>{
+    const f=loadSavedFlights().find(x=>x.id===flightId); if(!f) return;
+    if(btn) btn.disabled=true;
+    nota('busy','Getting the weather…');
     try{
-      const pdf=await pdfjsLib.getDocument({data:reader.result.slice(0)}).promise;
-      const pageTexts=[];
-      for(let p=1;p<=pdf.numPages;p++){
-        const page=await pdf.getPage(p);
-        const content=await page.getTextContent();
-        pageTexts.push(content.items.map(it=>it.str).join(' '));
-      }
-      const allText=pageTexts.join('\n');
-      window.__wxPrintedAt=extractPrintedAt(pageTexts[0]||'');
-      window.__wxCharts=await extractWeatherCharts(pdf);
-      window.__wxChartsDi=flightId;
-      const codes={ dep:(f.flight_data.dep||'').toUpperCase(), dest:(f.flight_data.arr||'').toUpperCase(), altn:(f.flight_data.altn||'').toUpperCase() };
-      const result=parseBriefingText(allText, allText, codes);
-      applyBriefingResult(result); // scrive METAR/SPECI/TAF/NOTAM nei campi del wizard
-      // salva sull'oggetto volo corretto
-      const list=loadSavedFlights();
-      const target=list.find(x=>x.id===flightId);
-      if(target){
-        target.weather_data=collectWeatherData();
-        target.status='COMPLETED';
-        target.updated_at=new Date().toISOString();
-        persistFlights(list);
-      }
-      if(statusEl){ statusEl.className='dash-status ok'; statusEl.textContent='✓ Weather/NOTAM updated.'; }
-      renderDashboard();
+      caricaVoloNelFoglio(f);
+      /* il T&G: la spunta non si salva col volo, il suo codice si' */
+      if($('tngOn') && /^[A-Z]{4}$/.test(tngIcaoVal()) && !$('tngOn').checked){ $('tngOn').checked=true; attivaTng(); }
+      const {m}=await meteoNelFoglio();
+      salvaVoloAperto(true);
+      /* sulla striscia la nota breve: da dove vengono i METAR presi in prestito, e se mancano i NOTAM */
+      const breve=Object.entries(m.vicini||{}).map(([c,v])=>`${c} → ${v.icao} ${v.dist} NM`);
+      if((m.senzaNotam||[]).length) breve.push('no NOTAM');
+      nota('ok', `✓ Weather ${m.printedAt.time} UTC`+(breve.length ? ' · '+breve.join(' · ') : ''));
     }catch(err){
-      if(statusEl){ statusEl.className='dash-status err'; statusEl.textContent='PDF read error: '+err.message; }
       console.error(err);
+      nota('err', 'Weather not available: '+(err && err.message || err));
+    }finally{
+      if(btn) btn.disabled=false;
+      renderDashboard();
     }
   };
-  reader.readAsArrayBuffer(pdfFile);
+  if(VOLO_SPORCO && window.__editingFlightId!==flightId) primaDiLasciare(vai); else vai();
 }
 
 function fmtDate(iso){
@@ -7039,27 +7044,24 @@ function makeCard(f){
     card.innerHTML=testa+`
       <div class="c-quando"><span class="k">Created</span><span class="quando">${fmtDate(f.created_at)}</span></div>
       <div class="c-st"><span class="badge standby">Waiting for the briefing</span><div class="dash-status"></div></div>
-      <div class="c-go"><span class="card-drop" role="button" tabindex="0" title="Load the weather briefing PDF to finalise">Load briefing</span>
+      <div class="c-go"><button type="button" class="card-drop" data-meteo title="Get METAR and TAF for the route from Skybrief: the flight becomes Ready to fly">Update weather</button>
         ${GESTIONE_VOLO}</div>`;
   }else{
     card.innerHTML=testa+`
       <div class="c-quando"><span class="k">Briefing loaded</span><span class="quando">${fmtDate(f.updated_at)}</span></div>
       <div class="c-st"><span class="badge completed">Ready to fly</span><div class="dash-status"></div></div>
       <div class="c-go"><a class="btn primary" data-act="docs" href="#/flights/${encodeURIComponent(f.id)}/documents">Documents</a>
-        <span class="card-drop" data-role="refresh" role="button" tabindex="0" title="Load a newer weather briefing PDF">Update WX</span>
+        <button type="button" class="card-drop" data-meteo title="Get the latest METAR and TAF for the route from Skybrief">Update weather</button>
         ${GESTIONE_VOLO}</div>`;
   }
+  card.dataset.id=f.id;
   const statusEl=card.querySelector('.dash-status');
-  const drop=card.querySelector('.card-drop');
-  if(drop){
-    const inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf'; inp.style.display='none';
-    card.appendChild(inp);
-    drop.addEventListener('click',()=>inp.click());
-    drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); inp.click(); } });
-    drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--accent-2)';});
-    drop.addEventListener('dragleave',()=>drop.style.borderColor='');
-    drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';if(e.dataTransfer.files[0])finalizeFlightWithPDF(f.id,e.dataTransfer.files[0],statusEl);});
-    inp.addEventListener('change',e=>{if(e.target.files[0])finalizeFlightWithPDF(f.id,e.target.files[0],statusEl);});
+  const nota=CARD_NOTE.get(f.id);
+  if(nota && statusEl){ statusEl.className='dash-status '+nota.cls; statusEl.textContent=nota.testo; }
+  const meteo=card.querySelector('[data-meteo]');
+  if(meteo){
+    if(typeof google!=='undefined' && google.script && google.script.run) meteo.remove();   // senza server: niente meteo automatico
+    else meteo.addEventListener('click',()=>aggiornaMeteoVolo(f.id, meteo));
   }
   /* un clic sulla striscia (non sui suoi pulsanti) evidenzia il volo sulla mappa */
   card.addEventListener('click',e=>{
