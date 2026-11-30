@@ -16,6 +16,17 @@
           "copertina": "data/manuali/copertine/afm-ccaf.webp",
           "w": 480,
           "h": 677
+        },
+        {
+          "id": "afm-ccab",
+          "libro": "afm-ccab",
+          "titolo": "Flight Manual",
+          "sigla": "I-CCAB",
+          "sottotitolo": "Reims Rocket FR172H · Edition 2",
+          "nota": "Preview: digital, with the original scan",
+          "copertina": "data/manuali/copertine/afm-ccab.webp",
+          "w": 480,
+          "h": 742
         }
       ]
     },

@@ -688,6 +688,10 @@ const LIBRI={
 };
 // il nome del libro com'era nell'anteprima: i collegamenti gia' dati continuano ad aprirlo
 LIBRI['afm-ccaf-rec-medio']=LIBRI['afm-ccaf'];
+/* il Flight Manual di I-CCAB, ricostruito come quello di I-CCAF */
+LIBRI['afm-ccab']={ url:'data/afm-rec/afm-ccab-medio/libro.html', titolo:'Flight Manual &middot; I-CCAB', doc:'I-CCAB — Flight Manual FR172H', regione:'Flight Manual I-CCAB',
+        pdf:'data/afm/afm-ccab.pdf', scarica:'I-CCAB-Flight-Manual-FR172H-Edition-2.pdf', chiave:'ofp_afm_ccab_rec_indice', nome:'the I-CCAB Flight Manual' };
+LIBRI['afm-ccab-rec-medio']=LIBRI['afm-ccab'];
 const PARAMETRI=new URLSearchParams(location.search);
 const LIBRO_ID=PARAMETRI.get('libro')||'sop';
 const LIB=LIBRI[LIBRO_ID]||null;
@@ -994,7 +998,7 @@ function paginaDaTesto(t){
    caricata in retina resta cosi'. */
 function risoluzione(){
   const px=(libro?libro.pw:F.w/2)*(window.devicePixelRatio||1);
-  return px>FISSO.w*1.1 ? 2 : 1;
+  return px>FISSO.w ? 2 : 1;
 }
 function caricaPagina(i){
   const p=pagine[i]; if(!p) return;
