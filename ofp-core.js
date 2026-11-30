@@ -1274,11 +1274,11 @@ function tracciaPunti(legs, chiusa){
     const d=parseFloat(String(l.dist==null?'':l.dist).replace(',','.'));
     const t=parseFloat(String(l.mt!=null&&l.mt!=='' ? l.mt : (l.mh!=null ? l.mh : '')).replace(',','.'));
     const n=nome(l);
-    if(!(d>0) || isNaN(t)){ if(pts.length===1 && n && !visti.has(n)) visti.set(n,{x:0,y:0}); return; }
+    if(!(d>0) || isNaN(t)){ if(pts.length===1 && n && !visti.has(n)){ visti.set(n,{x:0,y:0}); pts[0].n=n; } return; }
     const r=t*Math.PI/180; x+=d*Math.sin(r); y-=d*Math.cos(r);
     if(n && visti.has(n)){ const q=visti.get(n); x=q.x; y=q.y }
     else if(n) visti.set(n,{x,y});
-    pts.push({x,y});
+    pts.push({x,y,n});          // n: il nome del punto (chi disegna puo' riconoscere gli aeroporti)
   });
   const fine=pts[pts.length-1];
   /* Un giro che non ripassa dagli stessi punti si chiude sul campo
@@ -1308,8 +1308,12 @@ function tracciaSvg(legs, chiusa, W, H, etichetta){
 }
 /* Gli spigoli della traccia, raccordati: a ogni vertice la linea si ferma a
    r dal punto e gira con una curva (al massimo meta' del lato piu' corto, cosi'
-   due curve non si accavallano). Con due punti resta una linea dritta. */
-function tracciaArrotondata(P, r){
+   due curve non si accavallano). Con due punti resta una linea dritta.
+   La curva taglia l'angolo: in un'inversione (andata e ritorno sullo stesso
+   punto, come il touch & go) si ferma a meta' strada, k/2 prima del punto.
+   vivi(i) vero: il vertice i resta uno spigolo vivo e la linea passa
+   esattamente dal punto (gli aeroporti, che sulla mappa hanno il pallino). */
+function tracciaArrotondata(P, r, vivi){
   if(P.length<3) return 'M'+P.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join(' L');
   const f=(q)=>q[0].toFixed(1)+' '+q[1].toFixed(1);
   let d='M'+f(P[0]);
@@ -1317,7 +1321,7 @@ function tracciaArrotondata(P, r){
     const A=P[i-1], B=P[i], C=P[i+1];
     const lab=Math.hypot(B[0]-A[0],B[1]-A[1]), lbc=Math.hypot(C[0]-B[0],C[1]-B[1]);
     const k=Math.min(r, lab/2, lbc/2);
-    if(k<.3){ d+=' L'+f(B); continue; }
+    if(k<.3 || (vivi && vivi(i))){ d+=' L'+f(B); continue; }
     const p1=[B[0]+(A[0]-B[0])*k/lab, B[1]+(A[1]-B[1])*k/lab], p2=[B[0]+(C[0]-B[0])*k/lbc, B[1]+(C[1]-B[1])*k/lbc];
     d+=' L'+f(p1)+' Q'+f(B)+' '+f(p2);
   }

@@ -7158,6 +7158,10 @@ function disegnaReteHero(list){
   const ox=W-pad-(x1-x0)*k - x0*k, oy=pad+((H-2*pad)-(y1-y0)*k)/2 - y0*k;
   const cx=ox, cy=oy;
   const P=(v)=>v.pts.map(p=>[ox+p.x*k, oy+p.y*k]);
+  /* la traccia disegnata: raccordata, ma con spigolo vivo sugli aeroporti
+     (nome ICAO di quattro lettere), cosi' passa esattamente dal loro pallino */
+  const AEROPORTO=/^[A-Z]{4}$/;
+  const traccia=(v)=>tracciaArrotondata(P(v), 5, (i)=>AEROPORTO.test(v.pts[i].n||''));
   const casa=(voli.map(v=>v.dep).concat(std.map(v=>v.dep)).find(Boolean))||'HOME';
   /* Le scritte non si sovrappongono mai: ognuna prova qualche posizione
      attorno al suo punto e prende la prima libera (da altre scritte, dai
@@ -7187,10 +7191,10 @@ function disegnaReteHero(list){
   let i=0;
   /* le rotte grigie: le standard e i voli non evidenziati, nell'ordine della lista */
   let grigie='';
-  std.forEach(v=>{ grigie+=`<path class="std" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`; });
+  std.forEach(v=>{ grigie+=`<path class="std" style="--i:${i++}" pathLength="1" d="${traccia(v)}"/>`; });
   const arrivo=(v,cls)=>{ const z=P(v).slice(-1)[0]; return Math.hypot(z[0]-cx,z[1]-cy)>6 ? `<circle class="${cls}" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="2.4"/>` : ''; };
   voli.forEach(v=>{ if(v===scelto) return;
-    grigie+=`<path class="volo" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`+arrivo(v,'arrivo'); });
+    grigie+=`<path class="volo" style="--i:${i++}" pathLength="1" d="${traccia(v)}"/>`+arrivo(v,'arrivo'); });
   g+=`<g class="grigie">${grigie}</g>`;
   /* prima il campo di casa, poi i campi delle rotte, per ultime le distanze dei cerchi */
   punto(cx,cy,6);
@@ -7203,7 +7207,7 @@ function disegnaReteHero(list){
     if(t) scritte+=`<g class="campo" style="--i:${i-1}">${t}</g>`; });
   anelli.forEach(n=>{ const a=n*k*.707; scritte+=scrivi(cx+a,cy-a,String(n),'dist',[[4,-4,0],[-4,-4,1],[4,12,0]],6.4); });
   /* il volo evidenziato, sopra le rotte grigie e i campi */
-  if(scelto) g+=`<path class="volo scelto" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(scelto),5)}"/>`+arrivo(scelto,'arrivo scelto');
+  if(scelto) g+=`<path class="volo scelto" style="--i:${i++}" pathLength="1" d="${traccia(scelto)}"/>`+arrivo(scelto,'arrivo scelto');
   g+=`<circle class="faro" cx="${cx}" cy="${cy}" r="9"/><circle class="casa" cx="${cx}" cy="${cy}" r="3.6"/>`+scritte;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.closest('.hero-rete').classList.toggle('solo-std', !voli.length);
