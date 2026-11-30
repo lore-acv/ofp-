@@ -216,6 +216,10 @@ html.vt-tema .rail-segno{view-transition-name:none}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent}
+/* Step 8: il meteo della rotta da Skybrief, sopra il riquadro del PDF */
+.wx-auto{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.wx-auto[hidden]{display:none}
+.wx-auto .k{font-size:12px;line-height:16px;color:var(--txt-faint)}
 
 /* ===== impaginazione ===== */
 .main{grid-column:2;grid-row:2;display:flex;min-height:0;min-width:0}

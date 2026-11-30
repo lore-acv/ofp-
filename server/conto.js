@@ -21,6 +21,7 @@
    - il proprietario di un volo lo decide la sessione, mai la richiesta: un
      utente non puo' leggere ne' toccare i voli di un altro.
    ========================================================================== */
+import { meteo } from './meteo.js';
 
 export const COOKIE = '__Host-ofp_sess';
 const GIORNO = 86400e3;
@@ -418,6 +419,7 @@ export async function api(request, env, utente) {
   if (p === '/api/auth/password' && m === 'POST') return cambiaPassword(request, db, utente);
   if (utente.deve_cambiare) return errore(403, 'Change your temporary password first.');
 
+  if (p === '/api/meteo' && m === 'GET') return meteo(request, env);       // METAR/TAF/NOTAM della rotta (server/meteo.js)
   if (p === '/api/voli' && m === 'GET') return elencoVoli(db, utente);
   if (p === '/api/voli/importa' && m === 'POST') return importaVoli(request, db, utente);
   let r = /^\/api\/voli\/([^/]+)$/.exec(p);

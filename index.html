@@ -608,6 +608,10 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
       <div class="panel" data-step="8">
         <h1 class="step-title">NOTAM &amp; weather</h1>
         <div class="group">
+          <div class="wx-auto" id="wxAuto">
+            <button class="btn primary" type="button" id="wxSkyBtn">Get weather for this route</button>
+            <span class="k">METAR and TAF from Skybrief for the airports of the route — or load the briefing PDF below</span>
+          </div>
           <div class="drop" id="wxDrop">Click or drag the WX &amp; NOTAM briefing PDF</div>
           <input type="file" id="wxFile" accept="application/pdf" hidden>
           <div class="mb-status" id="wxStatus"></div>
@@ -4178,6 +4182,87 @@ wxDrop.addEventListener('dragleave',()=>wxDrop.style.borderColor='');
 wxDrop.addEventListener('drop',e=>{e.preventDefault();wxDrop.style.borderColor='';if(e.dataTransfer.files[0])handleWxPdf(e.dataTransfer.files[0])});
 wxFile.addEventListener('change',e=>{if(e.target.files[0])handleWxPdf(e.target.files[0])});
 wxRetryBtn.addEventListener('click',()=>{ if(window.__wxLastFile) handleWxPdf(window.__wxLastFile); });
+
+/* ============================================================================
+   METEO AUTOMATICO (Skybrief)
+   ============================================================================
+   "Get weather for this route" chiede a /api/meteo (server/meteo.js, che ha la
+   chiave) METAR, TAF e NOTAM degli aeroporti della rotta: partenza, arrivo,
+   Touch & Go, alternato, e i codici ICAO nominati nella rotta e nel NavLog.
+   Le risposte diventano lo stesso briefing che si legge dal PDF di Skybrief
+   (mapBriefing, ofp-core.js), e da li' tutto come prima: i campi dello Step 8,
+   vento/QNH/temperatura della scheda Performance, la pagina WEATHER dell'OFP,
+   e con Proceed il volo e' Ready to fly. Data e ora del briefing sono quelle
+   della richiesta. Un METAR che Skybrief marca come non ufficiale (stazione
+   automatica del campo) lo dice nel campo, cosi' arriva anche sull'OFP. I
+   codici della rotta senza dati (un punto di riporto di quattro lettere, come
+   ASTI) non si mostrano; partenza, arrivo, T&G e alternato si', come N/A. */
+function codiciMeteoRotta(){
+  const c=[], add=(v)=>{ v=String(v||'').trim().toUpperCase(); if(/^[A-Z]{4}$/.test(v) && !c.includes(v)) c.push(v); };
+  add(txt('dep')); add(txt('arr'));
+  if(tngAttivo()) add(tngIcaoVal());
+  add(txt('altn'));
+  const fissi=c.length;
+  String(txt('route')||'').split(/[\s,]+/).forEach(add);
+  navRowsRaw().forEach(r=>add(r && r.wpt));
+  return {codici:c.slice(0,12), fissi};
+}
+function briefingDaSkybrief(dati, fissi){
+  const byIcao={}, nonUfficiali=[], senzaNotam=[];
+  Object.entries((dati && dati.aeroporti)||{}).forEach(([c,a],i)=>{
+    const ok=(x)=> x && !x.errore ? x : null;
+    const m=ok(a.metar), t=ok(a.taf), n=ok(a.notam);
+    const oss=((m && m.observations)||[]).map(o=>String(o.raw||'').trim()).filter(Boolean);
+    if(!oss.length && !t && !fissi.includes(c)) return;          // un punto della rotta, non un aeroporto con meteo
+    const nota = m && m.official===false && oss.length ? `\n(unofficial METAR: automatic station${m.source ? ' '+m.source : ''})` : '';
+    if(nota) nonUfficiali.push(c);
+    const speci = /^SPECI\b/.test(oss[0]||'') ? oss[0] : null;
+    const metar = oss.find(o=>!/^SPECI\b/.test(o)) || null;
+    const lista = n ? (Array.isArray(n) ? n : (n.notams||n.items||[])) : [];
+    const notam = lista.map(x=>typeof x==='string' ? x : (x.raw||x.text||'')).map(x=>String(x).trim()).filter(Boolean);
+    if(!n) senzaNotam.push(c);
+    byIcao[c]={name:null, metar: metar ? metar+nota : null, metars: oss, speci, taf: t && t.raw || null, notam,
+      notamDeclared:null, metarNa: !metar, tafNa: !(t && t.raw)};
+  });
+  const codes={dep:txt('dep'), dest:txt('arr'), altn:txt('altn'), tng: tngAttivo() ? tngIcaoVal() : ''};
+  const r=mapBriefing(byIcao, codes, []);
+  r.source='Skybrief API';
+  return {r, nonUfficiali, senzaNotam};
+}
+async function meteoDellaRotta(){
+  const btn=$('wxSkyBtn');
+  const {codici, fissi}=codiciMeteoRotta();
+  if(!codici.length){ wxStatus.className='mb-status'; wxStatus.textContent='Write the departure and destination airports first.'; return; }
+  btn.disabled=true; wxRetryBtn.style.display='none';
+  wxStatus.className='mb-status busy'; wxStatus.textContent=`Getting weather for ${codici.join(', ')}\u2026`;
+  try{
+    const res=await fetch('/api/meteo?icao='+encodeURIComponent(codici.join(',')), {credentials:'same-origin', headers:{Accept:'application/json'}});
+    const dati=await res.json().catch(()=>null);
+    if(!res.ok || !dati || !dati.aeroporti) throw new Error((dati && dati.errore) || ('error '+res.status));
+    const {r, nonUfficiali, senzaNotam}=briefingDaSkybrief(dati, codici.slice(0,fissi));
+    const quando=new Date(dati.ora||Date.now()), p2=(x)=>String(x).padStart(2,'0');
+    const data=`${p2(quando.getUTCDate())}.${p2(quando.getUTCMonth()+1)}.${quando.getUTCFullYear()}`, ora=`${p2(quando.getUTCHours())}:${p2(quando.getUTCMinutes())}`;
+    window.__wxPrintedAt={date:data, time:ora, valid:''};
+    const tenuta=dataDelBriefing(data);
+    if($('wxTime')) $('wxTime').value=ora;
+    applyBriefingResult(r);
+    window.__wxImported=true;
+    segnaSporco(true);
+    const note=[];
+    if(nonUfficiali.length) note.push(`unofficial METAR (automatic station): ${nonUfficiali.join(', ')}`);
+    if(senzaNotam.length) note.push('NOTAM not available from Skybrief — add them by hand or load the briefing PDF');
+    if(tenuta) note.push(`flight date kept: ${tenuta}`);
+    if(note.length) wxStatus.textContent += ' · '+note.join(' · ');
+  }catch(err){
+    console.error(err);
+    wxStatus.className='mb-status'; wxStatus.textContent='Weather not available: '+(err && err.message || err)+' — load the briefing PDF or fill in the boxes by hand.';
+  }finally{ btn.disabled=false; }
+}
+if($('wxSkyBtn')){
+  /* sotto Apps Script non c'e' il server con la chiave: resta il PDF */
+  if(typeof google!=='undefined' && google.script && google.script.run) $('wxAuto').hidden=true;
+  else $('wxSkyBtn').addEventListener('click', meteoDellaRotta);
+}
 
 /* Slot del wizard <-> aeroporti del briefing. Il briefing viene letto per ICAO
    (vedi mapBriefing in ofp-core.js), quindi l'abbinamento si puo' rifare ogni

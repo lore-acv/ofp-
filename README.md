@@ -23,6 +23,7 @@ la provenienza di ogni singolo numero è in **[DATI-AFM.md](DATI-AFM.md)**.
 | `conto.css`, `conto.js` | stile e script delle pagine dell'account |
 | `functions/_middleware.js` | il cancello del sito su Cloudflare Pages: senza sessione si vede solo l'accesso |
 | `server/conto.js` | API di account, sessioni e voli per utente sul database D1 |
+| `server/meteo.js` | `/api/meteo`: METAR, TAF e NOTAM degli aeroporti della rotta da Skybrief, con la chiave lato server |
 | `Codice.gs` | lato server Apps Script: routing, voli su UserProperties, PDF su Drive |
 | `appsscript.json` | manifest del progetto Apps Script |
 | `DATI-AFM.md` | da dove viene ogni dato aeromobile |
@@ -410,6 +411,11 @@ l'amministratore, e ogni pilota trova sul proprio account solo i propri voli.
    stringa casuale di almeno 32 caratteri, per Production e Preview.
 4. Aprire `/setup`, inserire la chiave e creare l'amministratore. Funziona
    solo finche' il database non ha utenti: dopo, il server la rifiuta sempre.
+5. Meteo automatico: *Settings -> Variables and Secrets* -> **Secret**
+   `SKYBRIEF_KEY`, la chiave API di Skybrief (`sb_live_...`), per Production e
+   Preview. La usa solo il server (`server/meteo.js`); senza, il pulsante
+   *Get weather for this route* dello Step 8 risponde che il meteo automatico
+   non e' configurato, e resta il PDF del briefing.
 
 Non si committa un `wrangler.toml`: se ci fosse, Cloudflare prenderebbe la
 configurazione da li' e ignorerebbe i binding impostati nel pannello.
