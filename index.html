@@ -610,7 +610,7 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
         <div class="group">
           <div class="wx-auto" id="wxAuto">
             <button class="btn primary" type="button" id="wxSkyBtn">Get weather for this route</button>
-            <span class="k">METAR and TAF from Skybrief for the airports of the route — or load the briefing PDF below</span>
+            <span class="k">METAR and TAF from Skybrief for the airports of the route; press it again before leaving to update them. A briefing PDF loaded below replaces them.</span>
           </div>
           <div class="drop" id="wxDrop">Click or drag the WX &amp; NOTAM briefing PDF</div>
           <input type="file" id="wxFile" accept="application/pdf" hidden>
@@ -1095,6 +1095,7 @@ function goToStep(n, tastiera, conVT){
   /* All'ultimo step Next diventa Proceed: salva e apre i documenti. */
   $('btnNext').innerHTML = currentStep===totalSteps ? 'Proceed &rarr;' : 'Next &rarr;';
   renderSteps(); STEP_DA_TASTIERA=false; $('scrollArea').scrollTop=0; render();
+  if(currentStep===8) etichettaMeteo();      // Get weather / Update weather, secondo i campi
   /* Le frequenze si cercano quando si apre il Navlog, non prima: sono due CSV
      da qualche mega, e chi compila solo l'OFP non deve scaricarli mai. Quello
      che e' gia' stato cercato resta in cache, quindi rientrare nello step non
@@ -2924,10 +2925,15 @@ function withDepFallback(altnVal, depVal){ const v=(altnVal||'').trim(); return 
 
 function weatherSection(){
   const other=window.__briefingOther||{};
-  const wxBlock=(hdr,icao,metar,speci,taf,na)=>`
+  /* un aeroporto senza METAR che ha preso i valori dal campo piu' vicino (usaMetarVicino): lo si dice qui */
+  const vicino=(key)=>{
+    const da=(window.__perfWxDa||{})[key], b=da && !da.stessoAeroporto && (((window.__wxResult||{}).byIcao||{})[da.icao]);
+    return da && !da.stessoAeroporto ? `<div><span class="wx-lbl">NEAREST </span><span class="filled">${esc(da.icao)}, ${esc(String(da.dist))} NM${b && b.metar ? ': '+esc(b.metar) : ''}</span></div>` : '';
+  };
+  const wxBlock=(hdr,icao,metar,speci,taf,key)=>`
     <div class="wx-box kv-wrap" style="font-size:9.5px;line-height:1.5">
       <div class="wx-title">${hdr}${icao?` &mdash; ${esc(icao)}`:''}</div>
-      <div><span class="wx-lbl">METAR </span><span class="filled">${esc(orNil(metar))}</span></div>
+      <div><span class="wx-lbl">METAR </span><span class="filled">${esc(orNil(metar))}</span></div>${key && !String(metar||'').trim().replace(WX_NA,'') ? vicino(key) : ''}
       <div><span class="wx-lbl">SPECI </span><span class="filled">${esc(orNil(speci))}</span></div>
       <div><span class="wx-lbl">TAF   </span><span class="filled">${esc(orNil(taf))}</span></div>
     </div>`;
@@ -2939,13 +2945,13 @@ function weatherSection(){
     ${txt('wxValid').trim()?`<div style="text-align:center" class="kv">VALID: <span class="filled">${esc(txt('wxValid'))}</span></div>`:''}
   </div>`;
   const blocks=[head,
-    wxBlock('DEPARTURE AIRPORT', txt('dep'), txt('depMetar'), txt('depSpeci'), txt('depTaf')),
-    tngAttivo() ? wxBlock('TOUCH &amp; GO', tngIcaoVal(), txt('tngMetar'), txt('tngSpeci'), txt('tngTaf')) : '',
-    wxBlock('DESTINATION AIRPORT', txt('arr'), txt('destMetar'), txt('destSpeci'), txt('destTaf')),
+    wxBlock('DEPARTURE AIRPORT', txt('dep'), txt('depMetar'), txt('depSpeci'), txt('depTaf'), 'Dep'),
+    tngAttivo() ? wxBlock('TOUCH &amp; GO', tngIcaoVal(), txt('tngMetar'), txt('tngSpeci'), txt('tngTaf'), 'Tng') : '',
+    wxBlock('DESTINATION AIRPORT', txt('arr'), txt('destMetar'), txt('destSpeci'), txt('destTaf'), 'Dest'),
     wxBlock('ALTERNATE AIRPORT', txt('altn'),
       withDepFallback(txt('altnMetar'),txt('depMetar')),
       withDepFallback(txt('altnSpeci'),txt('depSpeci')),
-      withDepFallback(txt('altnTaf'),txt('depTaf')))
+      withDepFallback(txt('altnTaf'),txt('depTaf')), 'Altn')
   ];
   Object.keys(other).forEach(c=>blocks.push(wxBlock('OTHER AIRPORTS', c, other[c].metar, other[c].speci, other[c].taf)));
   blocks.push(`<div class="wx-box kv-wrap" style="font-size:9.5px">
@@ -4186,77 +4192,64 @@ wxRetryBtn.addEventListener('click',()=>{ if(window.__wxLastFile) handleWxPdf(wi
 /* ============================================================================
    METEO AUTOMATICO (Skybrief)
    ============================================================================
-   "Get weather for this route" chiede a /api/meteo (server/meteo.js, che ha la
-   chiave) METAR, TAF e NOTAM degli aeroporti della rotta: partenza, arrivo,
-   Touch & Go, alternato, e i codici ICAO nominati nella rotta e nel NavLog.
-   Le risposte diventano lo stesso briefing che si legge dal PDF di Skybrief
-   (mapBriefing, ofp-core.js), e da li' tutto come prima: i campi dello Step 8,
-   vento/QNH/temperatura della scheda Performance, la pagina WEATHER dell'OFP,
-   e con Proceed il volo e' Ready to fly. Data e ora del briefing sono quelle
-   della richiesta. Un METAR che Skybrief marca come non ufficiale (stazione
-   automatica del campo) lo dice nel campo, cosi' arriva anche sull'OFP. I
-   codici della rotta senza dati (un punto di riporto di quattro lettere, come
-   ASTI) non si mostrano; partenza, arrivo, T&G e alternato si', come N/A. */
-function codiciMeteoRotta(){
-  const c=[], add=(v)=>{ v=String(v||'').trim().toUpperCase(); if(/^[A-Z]{4}$/.test(v) && !c.includes(v)) c.push(v); };
-  add(txt('dep')); add(txt('arr'));
-  if(tngAttivo()) add(tngIcaoVal());
-  add(txt('altn'));
-  const fissi=c.length;
-  String(txt('route')||'').split(/[\s,]+/).forEach(add);
-  navRowsRaw().forEach(r=>add(r && r.wpt));
-  return {codici:c.slice(0,12), fissi};
+   Il pulsante dello Step 8 chiede il meteo della rotta (meteoSkybrief,
+   ofp-core.js: lo stesso della pagina di import) e lo scrive come il briefing
+   del PDF: i campi dello Step 8, vento/QNH/temperatura della scheda
+   Performance, la pagina WEATHER dell'OFP; con Proceed il volo e' Ready to
+   fly. Data e ora del briefing sono quelle della richiesta. Un aeroporto senza
+   METAR prende i valori del campo piu' vicino con lo stesso meccanismo del
+   pulsante "Use the ... METAR" della pagina Performance (usaMetarVicino):
+   valori nella scheda, avviso nel documento, riga NEAREST sulla pagina WEATHER.
+   Con il meteo gia' nei campi il pulsante si chiama "Update weather": lo
+   ripremi prima di partire e i bollettini sono quelli di adesso. Il PDF del
+   briefing si carica qui, e sovrascrive. */
+function meteoCodiciFoglio(){
+  return {
+    fissi:[txt('dep'), txt('arr'), tngAttivo() ? tngIcaoVal() : '', txt('altn')],
+    rotta:String(txt('route')||'').split(/[\s,]+/).concat(navRowsRaw().map(r=>r && r.wpt)),
+    codes:{dep:txt('dep'), dest:txt('arr'), altn:txt('altn'), tng: tngAttivo() ? tngIcaoVal() : ''}
+  };
 }
-function briefingDaSkybrief(dati, fissi){
-  const byIcao={}, nonUfficiali=[], senzaNotam=[];
-  Object.entries((dati && dati.aeroporti)||{}).forEach(([c,a],i)=>{
-    const ok=(x)=> x && !x.errore ? x : null;
-    const m=ok(a.metar), t=ok(a.taf), n=ok(a.notam);
-    const oss=((m && m.observations)||[]).map(o=>String(o.raw||'').trim()).filter(Boolean);
-    if(!oss.length && !t && !fissi.includes(c)) return;          // un punto della rotta, non un aeroporto con meteo
-    const nota = m && m.official===false && oss.length ? `\n(unofficial METAR: automatic station${m.source ? ' '+m.source : ''})` : '';
-    if(nota) nonUfficiali.push(c);
-    const speci = /^SPECI\b/.test(oss[0]||'') ? oss[0] : null;
-    const metar = oss.find(o=>!/^SPECI\b/.test(o)) || null;
-    const lista = n ? (Array.isArray(n) ? n : (n.notams||n.items||[])) : [];
-    const notam = lista.map(x=>typeof x==='string' ? x : (x.raw||x.text||'')).map(x=>String(x).trim()).filter(Boolean);
-    if(!n) senzaNotam.push(c);
-    byIcao[c]={name:null, metar: metar ? metar+nota : null, metars: oss, speci, taf: t && t.raw || null, notam,
-      notamDeclared:null, metarNa: !metar, tafNa: !(t && t.raw)};
+/* i campi senza METAR prendono i valori del vicino, e resta scritto da dove */
+function applicaVicini(vicini, r){
+  PERF_LEGS.forEach(L=>{
+    if(L.soloSeTng && !tngAttivo()) return;
+    const v=(vicini||{})[icaoDiLeg(L.key)]; if(!v) return;
+    const proprio=txt(L.metar).trim();
+    if(proprio && proprio!==WX_NA) return;
+    const b=((r||window.__wxResult||{}).byIcao||{})[v.icao];
+    if(b && b.metar) usaMetarVicino(L.key, {icao:v.icao, dist:v.dist, metar:b.metar});
   });
-  const codes={dep:txt('dep'), dest:txt('arr'), altn:txt('altn'), tng: tngAttivo() ? tngIcaoVal() : ''};
-  const r=mapBriefing(byIcao, codes, []);
-  r.source='Skybrief API';
-  return {r, nonUfficiali, senzaNotam};
+}
+function etichettaMeteo(){
+  const b=$('wxSkyBtn'); if(!b || b.disabled) return;
+  const pieno=['depMetar','depTaf','destMetar','destTaf'].some(id=>{ const v=txt(id).trim(); return v && v!==WX_NA; });
+  const t=pieno ? 'Update weather' : 'Get weather for this route';
+  if(b.textContent!==t) b.textContent=t;
 }
 async function meteoDellaRotta(){
   const btn=$('wxSkyBtn');
-  const {codici, fissi}=codiciMeteoRotta();
-  if(!codici.length){ wxStatus.className='mb-status'; wxStatus.textContent='Write the departure and destination airports first.'; return; }
   btn.disabled=true; wxRetryBtn.style.display='none';
-  wxStatus.className='mb-status busy'; wxStatus.textContent=`Getting weather for ${codici.join(', ')}\u2026`;
+  wxStatus.className='mb-status busy'; wxStatus.textContent='Getting the weather for the route…';
   try{
-    const res=await fetch('/api/meteo?icao='+encodeURIComponent(codici.join(',')), {credentials:'same-origin', headers:{Accept:'application/json'}});
-    const dati=await res.json().catch(()=>null);
-    if(!res.ok || !dati || !dati.aeroporti) throw new Error((dati && dati.errore) || ('error '+res.status));
-    const {r, nonUfficiali, senzaNotam}=briefingDaSkybrief(dati, codici.slice(0,fissi));
-    const quando=new Date(dati.ora||Date.now()), p2=(x)=>String(x).padStart(2,'0');
-    const data=`${p2(quando.getUTCDate())}.${p2(quando.getUTCMonth()+1)}.${quando.getUTCFullYear()}`, ora=`${p2(quando.getUTCHours())}:${p2(quando.getUTCMinutes())}`;
-    window.__wxPrintedAt={date:data, time:ora, valid:''};
-    const tenuta=dataDelBriefing(data);
-    if($('wxTime')) $('wxTime').value=ora;
-    applyBriefingResult(r);
+    const m=await meteoSkybrief(meteoCodiciFoglio());
+    window.__wxPrintedAt=m.printedAt;
+    const tenuta=dataDelBriefing(m.printedAt.date);
+    if($('wxTime')) $('wxTime').value=m.printedAt.time;
+    if($('wxValid')) $('wxValid').value='';
+    window.__wxCharts=[];                     // le carte erano del PDF di prima: non sono di quest'ora
+    window.__perfWxDa={};                     // i prestiti di prima si ricalcolano su questi METAR
+    applyBriefingResult(m.r);
+    applicaVicini(m.vicini, m.r);
     window.__wxImported=true;
     segnaSporco(true);
-    const note=[];
-    if(nonUfficiali.length) note.push(`unofficial METAR (automatic station): ${nonUfficiali.join(', ')}`);
-    if(senzaNotam.length) note.push('NOTAM not available from Skybrief — add them by hand or load the briefing PDF');
+    const note=meteoNote(m);
     if(tenuta) note.push(`flight date kept: ${tenuta}`);
     if(note.length) wxStatus.textContent += ' · '+note.join(' · ');
   }catch(err){
     console.error(err);
     wxStatus.className='mb-status'; wxStatus.textContent='Weather not available: '+(err && err.message || err)+' — load the briefing PDF or fill in the boxes by hand.';
-  }finally{ btn.disabled=false; }
+  }finally{ btn.disabled=false; etichettaMeteo(); render(); }
 }
 if($('wxSkyBtn')){
   /* sotto Apps Script non c'e' il server con la chiave: resta il PDF */
@@ -4354,6 +4347,7 @@ const WX_NA = 'N/A — not available in the briefing';
    sarebbe peggio di un campo vuoto. */
 function applyBriefingResult(r, opts){
   opts = opts || {};
+  setTimeout(etichettaMeteo, 0);
   window.__wxResult = r;
   window.__wxFilled = window.__wxFilled || {};
   let found = 0;
@@ -4637,8 +4631,8 @@ function renderWxNotes(){
 
 /* Presi i valori dalla stazione vicina, resta segnato da dove vengono: lo
    ripete il riquadro e lo ripete l'avviso nel documento. */
-function usaMetarVicino(key){
-  const icao=icaoDiLeg(key), v=stazioneVicina(icao);
+function usaMetarVicino(key, scelto){
+  const icao=icaoDiLeg(key), v=scelto || stazioneVicina(icao);
   if(!v || v.dist>STAZIONE_MAX_NM) return;
   const m=parseMetar(v.metar);
   const put=(id,val)=>{ if($(id) && val!=null && val!=='') $(id).value=val; };
@@ -6889,12 +6883,14 @@ function segnaSporco(v){
   if(b){ b.classList.toggle('sporco',VOLO_SPORCO);
     b.title = VOLO_SPORCO ? 'Save the changes to this flight' : 'Save the flight to your account'; }
 }
+/* Saved resta finche' il volo non cambia di nuovo: e' segnaSporco(true), alla
+   prossima modifica, a riportarlo a Save (prima tornava Save dopo 1,6 s, e
+   sembrava che il salvataggio non ci fosse piu'). */
 function saveFlightDraft(){
   salvaVoloAperto(false);
   const b=$('btnSalva'); if(!b) return;
-  b.classList.add('fatto'); b.querySelector('.etichetta').textContent='Saved';
   clearTimeout(b._t);
-  b._t=setTimeout(()=>{ b.classList.remove('fatto'); b.querySelector('.etichetta').textContent='Save'; },1600);
+  b.classList.add('fatto'); b.querySelector('.etichetta').textContent='Saved';
 }
 const DENTRO_FOGLIO=(t)=>t && t.closest && t.closest('#scrollArea');
 ['input','change'].forEach(tipo=>document.addEventListener(tipo,e=>{
@@ -7543,7 +7539,7 @@ function applyHandoff(){
       if($('wxTime') && d.wx.printedAt.time) $('wxTime').value=d.wx.printedAt.time;
       if($('wxValid') && d.wx.printedAt.valid) $('wxValid').value=d.wx.printedAt.valid;
     }
-    if(d.wx.result){ applyBriefingResult(d.wx.result); window.__wxImported=true; }
+    if(d.wx.result){ applyBriefingResult(d.wx.result); if(d.wx.vicini) applicaVicini(d.wx.vicini, d.wx.result); window.__wxImported=true; }
   }
   window.__wxCharts=d.charts||[];
   if(d.chartsDropped) console.warn('The weather charts were not transferred: they exceeded the available space.');

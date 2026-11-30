@@ -19,9 +19,9 @@ const MAX_AEROPORTI = 12;
 const DURATA = 120e3;
 const MEMORIA = new Map();            // percorso -> { t, r }
 
-async function chiedi(env, percorso) {
+async function chiedi(env, percorso, durata = DURATA) {
   const ora = Date.now(), m = MEMORIA.get(percorso);
-  if (m && ora - m.t < DURATA) return m.r;
+  if (m && ora - m.t < durata) return m.r;
   let r;
   try {
     const res = await fetch(BASE + percorso, { headers: { Authorization: 'Bearer ' + env.SKYBRIEF_KEY, Accept: 'application/json' } });
@@ -46,9 +46,15 @@ export async function meteo(request, env) {
     return r.ok ? r.dati : { errore: (r.dati && r.dati.error) || { code: 'http_' + r.stato, message: 'Skybrief error ' + r.stato } };
   };
   const aeroporti = {};
-  await Promise.all(codici.map(async (c) => {
-    const [metar, taf, notam] = await Promise.all(['metar', 'taf', 'notam'].map((t) => voce(t, c)));
-    aeroporti[c] = { metar, taf, notam };
-  }));
-  return json({ ora: new Date().toISOString(), fonte: 'Skybrief', aeroporti });
+  /* elenco: gli aeroporti di cui Skybrief ha il meteo. Serve al foglio per
+     cercare il METAR del campo piu' vicino quando uno della rotta non ce l'ha
+     (Bresso -> Linate); cambia di rado, si tiene un'ora. */
+  const [elenco] = await Promise.all([
+    chiedi(env, '/airports', 3600e3).then((r) => (r.ok && r.dati && Array.isArray(r.dati.airports)) ? r.dati.airports : []),
+    ...codici.map(async (c) => {
+      const [metar, taf, notam] = await Promise.all(['metar', 'taf', 'notam'].map((t) => voce(t, c)));
+      aeroporti[c] = { metar, taf, notam };
+    })
+  ]);
+  return json({ ora: new Date().toISOString(), fonte: 'Skybrief', aeroporti, elenco });
 }

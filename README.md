@@ -414,8 +414,11 @@ l'amministratore, e ogni pilota trova sul proprio account solo i propri voli.
 5. Meteo automatico: *Settings -> Variables and Secrets* -> **Secret**
    `SKYBRIEF_KEY`, la chiave API di Skybrief (`sb_live_...`), per Production e
    Preview. La usa solo il server (`server/meteo.js`); senza, il pulsante
-   *Get weather for this route* dello Step 8 risponde che il meteo automatico
-   non e' configurato, e resta il PDF del briefing.
+   *Get weather for this route* (pagina di import e Step 8 del foglio, dove
+   diventa *Update weather*) risponde che il meteo automatico non e'
+   configurato, e resta il PDF del briefing, che si carica solo nello Step 8
+   (NOTAM & WX) e sostituisce i bollettini. Un aeroporto senza METAR (Bresso)
+   prende quello del campo piu' vicino entro 30 NM (Linate), e l'OFP lo scrive.
 
 Non si committa un `wrangler.toml`: se ci fosse, Cloudflare prenderebbe la
 configurazione da li' e ignorerebbe i binding impostati nel pannello.

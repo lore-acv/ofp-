@@ -1017,6 +1017,108 @@ function parseBriefingText(weatherText, notamText, codes){
 }
 
 /* ============================================================================
+   METEO DELLA ROTTA DA SKYBRIEF (server/meteo.js, GET /api/meteo)
+   ============================================================================
+   Condiviso dal foglio di volo (Step 8, "Get weather for this route" /
+   "Update weather") e dalla pagina di import. Si chiedono METAR, TAF e NOTAM
+   degli aeroporti fissi (partenza, arrivo, Touch & Go, alternato) e dei codici
+   ICAO nominati nella rotta; le risposte diventano lo stesso briefing che si
+   legge dal PDF di Skybrief (mapBriefing), con data e ora della richiesta.
+   - Un METAR che Skybrief marca come non ufficiale (stazione automatica del
+     campo) lo dice nel testo, cosi' arriva anche sull'OFP.
+   - I codici della rotta senza dati (un punto di riporto di quattro lettere,
+     come ASTI) non si mostrano; gli aeroporti fissi si', come N/A.
+   - Un aeroporto fisso senza METAR (Bresso) prende quello del campo piu'
+     vicino che ce l'ha (Linate), entro METEO_VICINO_NM: fra i campi di cui
+     Skybrief ha il meteo si chiedono i tre piu' vicini e si tiene il primo
+     con un METAR. Il risultato dice quale (vicini), e chi lo usa lo scrive. */
+const METEO_VICINO_NM = 30;
+let METEO_COORD = null;
+/* le coordinate degli aeroporti: il pacchetto OurAirports del sito, una volta sola */
+function meteoCoordinate(){
+  if(typeof OA!=='undefined' && OA && OA.caricaPacchetto) return OA.caricaPacchetto().then(p=>(p && p.aeroporti) || {});
+  if(!METEO_COORD) METEO_COORD = fetch('data/aeroporti.json').then(r=>r.ok ? r.json() : null).then(j=>(j && j.aeroporti) || {}).catch(()=>({}));
+  return METEO_COORD;
+}
+function meteoDistanzaNm(a, b){
+  const R=3440.065, k=Math.PI/180, dLat=(b.lat-a.lat)*k, dLon=(b.lon-a.lon)*k;
+  const h=Math.sin(dLat/2)**2 + Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.min(1, Math.sqrt(h)));
+}
+async function meteoChiedi(codici){
+  const res=await fetch('/api/meteo?icao='+encodeURIComponent(codici.join(',')), {credentials:'same-origin', headers:{Accept:'application/json'}});
+  const dati=await res.json().catch(()=>null);
+  if(!res.ok || !dati || !dati.aeroporti) throw new Error((dati && dati.errore) || ('error '+res.status));
+  return dati;
+}
+const meteoHaMetar=(a)=>!!(a && a.metar && !a.metar.errore && (a.metar.observations||[]).length);
+/* o: {fissi:[ICAO...], rotta:[parole della rotta e del NavLog], codes:{dep,dest,altn,tng}} */
+async function meteoSkybrief(o){
+  const codici=[], add=(v)=>{ v=String(v||'').trim().toUpperCase(); if(/^[A-Z]{4}$/.test(v) && !codici.includes(v)) codici.push(v); };
+  (o.fissi||[]).forEach(add);
+  const fissi=codici.slice();
+  (o.rotta||[]).forEach(add);
+  if(!codici.length) throw new Error('write the departure and destination airports first');
+  const dati=await meteoChiedi(codici.slice(0,12));
+
+  // il METAR del campo piu' vicino per gli aeroporti fissi che non ce l'hanno
+  const vicini={};
+  const mancano=fissi.filter(c=>!meteoHaMetar(dati.aeroporti[c]));
+  if(mancano.length && (dati.elenco||[]).length){
+    const coord=await meteoCoordinate();
+    const pos=(c)=>{ const a=coord[c]; return a && isFinite(a.lat) && isFinite(a.lon) ? a : null; };
+    const candidati={}, chiedere=new Set();
+    mancano.forEach(c=>{
+      const base=pos(c); if(!base) return;
+      candidati[c]=dati.elenco.filter(x=>x!==c && pos(x)).map(x=>({icao:x, dist:meteoDistanzaNm(base, pos(x))}))
+        .filter(v=>v.dist<=METEO_VICINO_NM).sort((a,b)=>a.dist-b.dist).slice(0,3);
+      candidati[c].forEach(v=>{ if(!dati.aeroporti[v.icao]) chiedere.add(v.icao); });
+    });
+    if(chiedere.size){
+      try{ const altri=await meteoChiedi([...chiedere]); Object.entries(altri.aeroporti).forEach(([c,a])=>{ if(meteoHaMetar(a)) dati.aeroporti[c]=a; }); }
+      catch(e){ console.warn('Nearest METAR not available', e); }
+    }
+    Object.entries(candidati).forEach(([c,lista])=>{
+      const v=lista.find(x=>meteoHaMetar(dati.aeroporti[x.icao]));
+      if(v) vicini[c]={icao:v.icao, dist:Math.round(v.dist)};
+    });
+    // dei campi chiesti come vicini restano solo quelli scelti (vanno fra gli OTHER AIRPORTS dell'OFP)
+    [...chiedere].forEach(c=>{ if(!Object.values(vicini).some(v=>v.icao===c)) delete dati.aeroporti[c]; });
+  }
+
+  // le risposte di Skybrief come il briefing del PDF
+  const byIcao={}, nonUfficiali=[], senzaNotam=[];
+  Object.entries(dati.aeroporti).forEach(([c,a])=>{
+    const ok=(x)=> x && !x.errore ? x : null;
+    const m=ok(a.metar), t=ok(a.taf), n=ok(a.notam);
+    const oss=((m && m.observations)||[]).map(x=>String(x.raw||'').trim()).filter(Boolean);
+    if(!oss.length && !t && !fissi.includes(c)) return;          // un punto della rotta, non un aeroporto con meteo
+    const nota = m && m.official===false && oss.length ? `\n(unofficial METAR: automatic station${m.source ? ' '+m.source : ''})` : '';
+    if(nota) nonUfficiali.push(c);
+    const speci = /^SPECI\b/.test(oss[0]||'') ? oss[0] : null;
+    const metar = oss.find(x=>!/^SPECI\b/.test(x)) || null;
+    const lista = n ? (Array.isArray(n) ? n : (n.notams||n.items||[])) : [];
+    const notam = lista.map(x=>typeof x==='string' ? x : (x.raw||x.text||'')).map(x=>String(x).trim()).filter(Boolean);
+    if(!n) senzaNotam.push(c);
+    byIcao[c]={name:null, metar: metar ? metar+nota : null, metars: oss, speci, taf: (t && t.raw) || null, notam,
+      notamDeclared:null, metarNa: !metar, tafNa: !(t && t.raw)};
+  });
+  const r=mapBriefing(byIcao, o.codes||{}, []);
+  r.source='Skybrief API';
+  const q=new Date(dati.ora||Date.now()), p2=(x)=>String(x).padStart(2,'0');
+  const printedAt={date:`${p2(q.getUTCDate())}.${p2(q.getUTCMonth()+1)}.${q.getUTCFullYear()}`, time:`${p2(q.getUTCHours())}:${p2(q.getUTCMinutes())}`, valid:''};
+  return {r, vicini, nonUfficiali, senzaNotam, printedAt, codici};
+}
+/* le note da mostrare sotto il pulsante */
+function meteoNote(m){
+  const note=[];
+  Object.entries(m.vicini||{}).forEach(([c,v])=>note.push(`${c} has no METAR: using ${v.icao} (${v.dist} NM)`));
+  if((m.nonUfficiali||[]).length) note.push(`unofficial METAR (automatic station): ${m.nonUfficiali.join(', ')}`);
+  if((m.senzaNotam||[]).length) note.push('NOTAM not available from Skybrief — add them by hand or load the briefing PDF in NOTAM & WX');
+  return note;
+}
+
+/* ============================================================================
    TEMA CHIARO / SCURO
    ============================================================================
    L'attributo data-tema sta su <html> e vale "scuro" o "chiaro". Lo imposta uno
