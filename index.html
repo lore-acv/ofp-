@@ -7102,20 +7102,38 @@ let HERO_FIRMA='';
 function disegnaReteHero(list){
   const svg=$('heroRete'); if(!svg) return;
   const R=Array.isArray(window.ROTTE_ACV)?window.ROTTE_ACV:[];
-  const voli=list.map(f=>{ let r=[]; try{ r=JSON.parse((f.flight_data||{}).navRows||'[]'); }catch(e){}
-    const fd=f.flight_data||{}; return {pts:tracciaPunti(r, fd.dep && fd.dep===fd.arr), dep:String(fd.dep||'').toUpperCase()}; }).filter(v=>v.pts.length>1);
-  const std=R.map(r=>{
-    const legs=(r.nav.legs||[]).filter(l=>parseFloat(l.dist)>0 && l.mh!=null);
-    const pts=tracciaPunti(r.nav.legs, !!(r.nav.roundTrip||r.nav.dep===r.nav.arr));
-    /* il campo del touch & go (o il punto piu' lontano) prende il suo nome */
-    let k=legs.findIndex(l=>String(l.wpt||'').trim().toUpperCase()===String(r.tng||'').toUpperCase())+1;
-    if(k<=0){ let d=-1; pts.forEach((p,i)=>{ const h=Math.hypot(p.x,p.y); if(h>d){ d=h; k=i; } }); }
-    return {pts, dep:r.nav.dep, meta:pts[k], nome:String(r.tng||'').toUpperCase()};
-  }).filter(v=>v.pts.length>1);
+  /* una traccia vale se ha almeno due punti, tutti numeri finiti: un volo con
+     dati rotti (navRows illeggibile, distanze o rotte non numeriche) si salta,
+     e le altre si disegnano lo stesso */
+  const buona=(pts)=>Array.isArray(pts) && pts.length>1 && pts.every(p=>Number.isFinite(p.x) && Number.isFinite(p.y));
+  const voli=[];
+  (Array.isArray(list)?list:[]).forEach(f=>{
+    try{
+      const fd=(f && f.flight_data)||{};
+      let r=[]; try{ r=JSON.parse(fd.navRows||'[]'); }catch(e){}
+      const pts=tracciaPunti(Array.isArray(r)?r:[], fd.dep && fd.dep===fd.arr);
+      if(buona(pts)) voli.push({pts, dep:String(fd.dep||'').toUpperCase(), id:String(f.id||''), creato:String(f.created_at||'')});
+    }catch(e){ console.warn('Route map: flight skipped', f && f.id, e); }
+  });
+  const std=[];
+  R.forEach(r=>{
+    try{
+      const legs=(r.nav.legs||[]).filter(l=>parseFloat(l.dist)>0 && l.mh!=null);
+      const pts=tracciaPunti(r.nav.legs, !!(r.nav.roundTrip||r.nav.dep===r.nav.arr));
+      if(!buona(pts)) return;
+      /* il campo del touch & go (o il punto piu' lontano) prende il suo nome */
+      let k=legs.findIndex(l=>String(l.wpt||'').trim().toUpperCase()===String(r.tng||'').toUpperCase())+1;
+      if(k<=0){ let d=-1; pts.forEach((p,i)=>{ const h=Math.hypot(p.x,p.y); if(h>d){ d=h; k=i; } }); }
+      std.push({pts, dep:r.nav.dep, meta:pts[k], nome:String(r.tng||'').toUpperCase()});
+    }catch(e){ console.warn('Route map: standard route skipped', r && r.id, e); }
+  });
   const W=Math.round(svg.clientWidth), H=Math.round(svg.clientHeight);
-  const firma=JSON.stringify([voli.map(v=>v.pts.length+v.dep), std.length, W, H]);
-  if(firma===HERO_FIRMA) return; HERO_FIRMA=firma;
-  const tutti=std.concat(voli); if(!tutti.length || W<50 || H<50){ svg.innerHTML=''; return; }
+  /* nascosta (Dashboard chiusa) la mappa misura 0: non si disegna e non si
+     ricorda niente, cosi' il prossimo disegno a mappa visibile non si salta */
+  if(W<50 || H<50) return;
+  const firma=JSON.stringify([voli.map(v=>v.id+':'+v.pts.length+v.dep), std.length, W, H]);
+  if(firma===HERO_FIRMA && svg.childElementCount) return; HERO_FIRMA=firma;
+  const tutti=std.concat(voli); if(!tutti.length){ svg.innerHTML=''; return; }
   /* le rotte, con il campo, riempiono la parte destra dello strato */
   const xs=[0,...tutti.flatMap(v=>v.pts.map(p=>p.x))], ys=[0,...tutti.flatMap(v=>v.pts.map(p=>p.y))];
   const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
@@ -7169,6 +7187,9 @@ function disegnaReteHero(list){
   svg.innerHTML=g;
 }
 window.addEventListener('resize',()=>{ if(dashboardAperta()) disegnaReteHero(loadSavedFlights()); });
+/* e quando la mappa prende la sua misura (la Dashboard che compare, il layout
+   che cambia): ogni volta che la misura cambia si ridisegna */
+if(window.ResizeObserver && $('heroRete')) new ResizeObserver(()=>{ if(dashboardAperta()) disegnaReteHero(loadSavedFlights()); }).observe($('heroRete'));
 /* Parallasse: allo scorrimento la rete scorre al 70% della pagina. Solo
    transform, un fotogramma alla volta; niente con "riduci movimento". Il
    puntatore non la muove. */
@@ -7193,10 +7214,12 @@ function openDashboard(){
   }
   aggiornaSaluto();
   if(!DASH_OROLOGIO) DASH_OROLOGIO=setInterval(()=>{ if(dashboardAperta()) aggiornaSaluto(); }, 20000);
-  renderDashboard();
   chiudiDocumenti();
   chiudiManuali();
+  /* prima la Dashboard visibile, poi il disegno: la mappa delle rotte si
+     misura (clientWidth), e con la Dashboard ancora nascosta misurava 0 */
   document.documentElement.classList.add('vista-dash');
+  renderDashboard();
   if($('brandVista')) $('brandVista').textContent='Dashboard';
   if($('btnCloseDash')) $('btnCloseDash').hidden=!VOLO_APERTO;
   if($('dashboard')) $('dashboard').scrollTop=0;
