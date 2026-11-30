@@ -590,12 +590,14 @@ html[data-tema="chiaro"] .hero{border-color:var(--panel-line)}
 .hero-rete .anello{fill:none;stroke:var(--panel-line);stroke-width:1}
 .hero-rete .asse{fill:none;stroke:var(--rule);stroke-width:1;stroke-dasharray:2 5}
 .hero-rete .dist{font:400 11px var(--mono);fill:var(--txt-faint)}
-.hero-rete .std{fill:none;stroke:var(--txt-faint);stroke-opacity:.55;stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hero-rete .grigie{opacity:.55}   /* un'opacita' sola per tutte le rotte grigie: sovrapposte non si scuriscono */
+.hero-rete .std,.hero-rete .volo{fill:none;stroke:var(--txt-faint);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.hero-rete .arrivo{fill:var(--txt-faint)}
 /* senza voli salvati le rotte standard sono i dati della schermata: prendono l'accento */
-.hero-rete.solo-std .std{stroke:var(--accent-2);stroke-opacity:.75;stroke-width:1.5}
-.hero-rete .volo{fill:none;stroke:var(--accent-2);stroke-opacity:.7;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.hero-rete .volo.ultimo{stroke-opacity:1;stroke-width:2.2}
-.hero-rete .arrivo{fill:var(--accent-2)}
+.hero-rete.solo-std .grigie{opacity:.75}
+.hero-rete.solo-std .std{stroke:var(--accent-2);stroke-width:1.5}
+.hero-rete .volo.scelto{stroke:var(--accent-2);stroke-width:2.2}
+.hero-rete .arrivo.scelto{fill:var(--accent-2)}
 .hero-rete .campo circle{fill:var(--txt-faint)}
 .hero-rete .campo-t{font:400 11px var(--mono);fill:var(--txt-faint)}
 .hero-rete .sotto-t{fill:var(--panel-bg)}

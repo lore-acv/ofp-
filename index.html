@@ -6772,6 +6772,7 @@ function salvaVoloAperto(pronto){
     f={ id:'flight_'+Date.now(), status:'DRAFT', created_at:now, updated_at:now,
       flight_data:collectFlightData(), weather_data: hasWx ? wx : null };
     list.unshift(f);
+    HERO_SCELTO=null;          // sulla mappa si evidenzia il volo appena creato
   }
   if(pronto && briefing) f.status='COMPLETED';
   persistFlights(list);
@@ -6979,6 +6980,11 @@ function makeCard(f){
     drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';if(e.dataTransfer.files[0])finalizeFlightWithPDF(f.id,e.dataTransfer.files[0],statusEl);});
     inp.addEventListener('change',e=>{if(e.target.files[0])finalizeFlightWithPDF(f.id,e.target.files[0],statusEl);});
   }
+  /* un clic sulla striscia (non sui suoi pulsanti) evidenzia il volo sulla mappa */
+  card.addEventListener('click',e=>{
+    if(e.target.closest('a,button,input,[role="button"],[data-act]')) return;
+    HERO_SCELTO=f.id; disegnaReteHero(loadSavedFlights());
+  });
   card.querySelectorAll('[data-act]').forEach(b=>{
     const act=b.dataset.act;
     b.addEventListener('click',e=>{
@@ -7095,10 +7101,19 @@ function disegnaDatiHero(list){
     + `<div class="hd"><dt>Planned</dt><dd class="v m">${nm}<small> NM</small></dd><dd class="s">${list.length} ${list.length===1?'flight':'flights'} saved</dd></div>`;
 }
 /* La rete: ogni rotta parte dal campo di casa ed e' la sua traccia dal NavLog
-   (tracciaPunti, ofp-core.js). Le standard dell'aeroclub sottili, i voli
-   salvati nel colore d'accento, l'ultimo un filo piu' marcato. Cerchi di
-   distanza a 25, 50 e 100 NM, come un radar. */
-let HERO_FIRMA='';
+   (tracciaPunti, ofp-core.js). Cerchi di distanza a 25, 50 e 100 NM, come un
+   radar.
+   I COLORI, sempre con la stessa regola, ricalcolata da zero a ogni disegno
+   dallo stato corrente (nessuna sfumatura che dipende da quanti voli ci sono
+   o dall'ordine della lista):
+   - il volo evidenziato e' quello scelto con un clic sulla sua striscia
+     (HERO_SCELTO), altrimenti il piu' recente (created_at, a parita' l'id):
+     colore d'accento pieno, tratto marcato, disegnato sopra a tutto;
+   - tutte le altre rotte (gli altri voli e le standard dell'aeroclub) sono
+     dello stesso grigio, in un gruppo con un'opacita' sola: dove si
+     sovrappongono non diventano piu' scure;
+   - senza voli salvati le standard prendono il colore d'accento (solo-std). */
+let HERO_FIRMA='', HERO_SCELTO=null;
 function disegnaReteHero(list){
   const svg=$('heroRete'); if(!svg) return;
   const R=Array.isArray(window.ROTTE_ACV)?window.ROTTE_ACV:[];
@@ -7131,7 +7146,9 @@ function disegnaReteHero(list){
   /* nascosta (Dashboard chiusa) la mappa misura 0: non si disegna e non si
      ricorda niente, cosi' il prossimo disegno a mappa visibile non si salta */
   if(W<50 || H<50) return;
-  const firma=JSON.stringify([voli.map(v=>v.id+':'+v.pts.length+v.dep), std.length, W, H]);
+  const recente=voli.slice().sort((a,b)=>b.creato.localeCompare(a.creato) || b.id.localeCompare(a.id))[0];
+  const scelto=voli.find(v=>v.id===HERO_SCELTO) || recente || null;
+  const firma=JSON.stringify([voli.map(v=>v.id+':'+v.pts.length+v.dep), std.length, W, H, scelto && scelto.id]);
   if(firma===HERO_FIRMA && svg.childElementCount) return; HERO_FIRMA=firma;
   const tutti=std.concat(voli); if(!tutti.length){ svg.innerHTML=''; return; }
   /* le rotte, con il campo, riempiono la parte destra dello strato */
@@ -7168,7 +7185,13 @@ function disegnaReteHero(list){
   anelli.forEach(n=>{ g+=`<circle class="anello" cx="${cx}" cy="${cy}" r="${(n*k).toFixed(1)}"/>`; });
   g+=`<path class="asse" d="M${cx} 0V${H}M0 ${cy}H${W}"/>`;
   let i=0;
-  std.forEach(v=>{ g+=`<path class="std" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`; });
+  /* le rotte grigie: le standard e i voli non evidenziati, nell'ordine della lista */
+  let grigie='';
+  std.forEach(v=>{ grigie+=`<path class="std" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`; });
+  const arrivo=(v,cls)=>{ const z=P(v).slice(-1)[0]; return Math.hypot(z[0]-cx,z[1]-cy)>6 ? `<circle class="${cls}" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="2.4"/>` : ''; };
+  voli.forEach(v=>{ if(v===scelto) return;
+    grigie+=`<path class="volo" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`+arrivo(v,'arrivo'); });
+  g+=`<g class="grigie">${grigie}</g>`;
   /* prima il campo di casa, poi i campi delle rotte, per ultime le distanze dei cerchi */
   punto(cx,cy,6);
   scritte+=scrivi(cx,cy+6,casa,'casa-t',[[9,10,0],[-9,10,1],[9,-8,0],[-9,-8,1]],7.2);
@@ -7179,8 +7202,8 @@ function disegnaReteHero(list){
     g+=`<g class="campo" style="--i:${i++}"><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="2.2"/></g>`;
     if(t) scritte+=`<g class="campo" style="--i:${i-1}">${t}</g>`; });
   anelli.forEach(n=>{ const a=n*k*.707; scritte+=scrivi(cx+a,cy-a,String(n),'dist',[[4,-4,0],[-4,-4,1],[4,12,0]],6.4); });
-  voli.forEach((v,j)=>{ g+=`<path class="volo${j===0?' ultimo':''}" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(v),5)}"/>`;
-    const z=P(v).slice(-1)[0]; if(Math.hypot(z[0]-cx,z[1]-cy)>6) g+=`<circle class="arrivo" cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="2.4"/>`; });
+  /* il volo evidenziato, sopra le rotte grigie e i campi */
+  if(scelto) g+=`<path class="volo scelto" style="--i:${i++}" pathLength="1" d="${tracciaArrotondata(P(scelto),5)}"/>`+arrivo(scelto,'arrivo scelto');
   g+=`<circle class="faro" cx="${cx}" cy="${cy}" r="9"/><circle class="casa" cx="${cx}" cy="${cy}" r="3.6"/>`+scritte;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   svg.closest('.hero-rete').classList.toggle('solo-std', !voli.length);
