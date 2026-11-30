@@ -617,7 +617,8 @@ originali e non si toccano), `manuale.html?libro=afm-ccaf-rec` mostra il
 manuale **ricomposto in digitale**: stesso testo, stessa impaginazione, stessi
 numeri di pagina e di figura, testo vero (selezionabile, ricercabile, nitido a
 ogni ingrandimento) e figure vettoriali. Nessun link dall'app: ci si arriva solo
-con l'indirizzo. La copertina e' restaurata come nuova; l'avvertenza
+con l'indirizzo. La copertina e' restaurata come nuova, con il logo
+dell'aeroclub e le marche in alto a destra; l'avvertenza
 "Reconstructed preview — not authoritative" e l'avviso della traduzione (che
 nell'originale e' un riquadro incollato sulla copertina) stanno sul retro della
 copertina (bianco nell'originale), scritti come le pagine di testo del manuale
@@ -654,7 +655,8 @@ va a capo da solo.
 con una ventina di copie della pagina e le ridisegna a ogni fotogramma: con le
 pagine SVG (centinaia di parole, figure vettoriali) il libro si bloccava. Per
 questo `rec.mjs` fa anche una **fotografia** di ogni pagina ricostruita
-(Chromium con i font veri, webp alle due misure delle scansioni, il nome porta
+(Chromium con i font veri, webp senza perdita alla misura dell'immagine nel
+libro e al doppio, perche' il testo resti nitido anche mentre il foglio gira; il nome porta
 l'impronta del contenuto, `data/afm-rec/<id>/p/`), e nel libro la pagina e' la
 sua fotografia, caricata come una scansione, con l'SVG vera in un
 `<template>` inerte. Il visore monta l'SVG solo sulle pagine in vista, quando
@@ -736,7 +738,8 @@ salita, taratura dell'anemometro, dimensioni, motore, elica, cartelli,
 numerazione della sezione I), e i passi che riportano tutto sulla scansione
 di I-CCAB: `finestre.py`, `opzioni.py` (apici), `rifila.py` (filetti),
 `puntini_rifai.py` (puntini guida), `disegna.mjs` + `allinea.py` (righe
-fissa sulla base vera). `afm-ccab/costruisci/tutte.sh` rifa' tutte le pagine
+fissa sulla base vera), `larghezze.py` (parole schiacciate rimisurate).
+La copertina e' quella di I-CCAF (stesso disegno, MODEL FR172H, I-CCAB). `afm-ccab/costruisci/tutte.sh` rifa' tutte le pagine
 che hanno uno script. Da chiudere: le differenze aperte di
 `VERIFICA-CCAB.md` (numeri da confermare a vista in `afm-ccab/controlli.json`).
 

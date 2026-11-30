@@ -16,7 +16,8 @@ Si ricostruisce com'era stampata:
   tinta piena: i colori sono quelli della scansione riportati alla stampa
   (piu' saturi e piu' scuri, la tinta resta), i puntini bianchi dentro le
   lettere e le macchie piccole si chiudono (turdsize);
-- I-CCAF (da testi/copertina.txt con testo.py), i due motti rossi (MORE
+- il logo dell'aeroclub e I-CCAF in alto a destra, uno sopra l'altra (allineati a destra);
+- I-CCAF, i due motti rossi (MORE
   PEOPLE BUY AND..., WORLD'S LARGEST PRO-...), REIMS ROCKET, FLIGHT MANUAL,
   MODEL FR172J, la scritta del logo Cessna e D967-13 sono testo vero (ruoli "sigla", "motto", "titcop", "modello" e
   "codice" in stile.json, con il loro colore).
@@ -197,6 +198,12 @@ aggiungi('logo grigio', LOGO, NEUTRO_M & (lum >= 120) & (lum < 225), AV_GRIGIO, 
 aggiungi('logo blu', LOGO, BLU_M, AV_BLU, turd=3, sfoca=0.5)
 aggiungi('logo rosso', LOGO, ROSSO_M, AV_ROSSO, turd=3, sfoca=0.5)
 aggiungi('logo nero', LOGO, NEUTRO_M & (lum < 120), AV_NERO, soglia=90, turd=2, sfoca=0.5)
+# il logo e la sigla in alto a destra, uno sopra l'altra, allineati a destra dove finiva la sigla (x 1208)
+DESTRA = 1208
+_ys, _xs = np.nonzero((forza > 60)[LOGO[1]:LOGO[3], LOGO[0]:LOGO[2]])
+LOGO_DX = DESTRA - (LOGO[0] + int(_xs.max()) + 1)
+strati[-4:] = [f'<g transform="translate({LOGO_DX},0)">' + ''.join(strati[-4:]) + '</g>']
+SIGLA_BASE, SIGLA_W = 182, 246
 # logo Cessna: la parola rossa e la freccia ardesia
 # restauro=(chiusura, apertura) in px dell'ingrandimento (INGR = 6 px per px della scansione)
 
@@ -240,7 +247,9 @@ for base, x0, x1, t in MOTTI:
     # la riga intera come una sola stringa, larga quanto nella scansione: la spaziatura delle lettere
     # e' la stessa per tutta la riga (parola per parola le parole venivano stirate diversamente)
     motti.append(['riga', 'motto', base, [[g[0][0], t, g[-1][0] + g[-1][1] - g[0][0]]], {'fissa': True}])
-righe = [e for e in p.get('el', []) if e[0] == 'riga' and e[1] not in ('motto', 'avviso', 'codice', 'titcop', 'modello', 'logo', 'logoc', 'reims')] + motti
+righe = [e for e in p.get('el', []) if e[0] == 'riga' and e[1] not in ('motto', 'avviso', 'codice', 'titcop', 'modello', 'logo', 'logoc', 'reims', 'sigla')] + motti
+# la sigla sotto il logo, allineata a destra con lui
+righe.insert(0, ['riga', 'sigla', SIGLA_BASE, [[DESTRA - SIGLA_W, 'I-CCAF', SIGLA_W]], {'fissa': True}])
 # FLIGHT MANUAL e MODEL FR172J: testo vero (il disegno della scansione ha le lettere consumate, con
 # intacchi e piedi spezzati), ogni riga larga quanto nella scansione
 righe += [['riga', 'titcop', 1308, [[628, 'FLIGHT', 276]], {'fissa': True}],

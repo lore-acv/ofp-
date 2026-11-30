@@ -999,7 +999,7 @@ function paginaDaTesto(t){
    caricata in retina resta cosi'. */
 function risoluzione(){
   const px=(libro?libro.pw:F.w/2)*(window.devicePixelRatio||1);
-  return px>FISSO.w*1.1 ? 2 : 1;
+  return px>FISSO.w ? 2 : 1;
 }
 function caricaPagina(i){
   const p=pagine[i]; if(!p) return;

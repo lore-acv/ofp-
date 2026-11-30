@@ -16,3 +16,4 @@ $P $C/schema.py 1-9 && /usr/bin/python3 tools/afm-rec/tratto.py afm-ccab 1-9 fig
 /usr/bin/python3 -I $C/copertina.py
 node $C/retro.mjs
 /usr/bin/python3 -I $C/quarta.py
+/usr/bin/python3 -I $C/ritocchi.py

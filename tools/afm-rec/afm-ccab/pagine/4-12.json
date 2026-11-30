@@ -20,7 +20,7 @@
     ["riga", "tabella", 743, [[619, "%", 20], [652, "POWER", 101]], {"fissa": true, "c": 22.5}],
     ["riga", "tabella", 769, [[854, "km/h", 56]], {"fissa": true, "c": 22.5}],
     ["riga", "tabella", 769, [[960, "kts", 36]], {"fissa": true, "c": 22.5}],
-    ["riga", "tabella", 769, [[1047, "MPH", 13]], {"fissa": true, "c": 22.5}],
+    ["riga", "tabella", 769, [[1046, "MPH", 59]], {"fissa": true, "c": 22.5}],
     ["riga", "tabella", 769, [[1178, "km", 20]], {"fissa": true, "c": 22.5}],
     ["riga", "tabella", 769, [[1308, "N.M.", 58]], {"fissa": true, "c": 22.5}],
     ["riga", "tabella", 841, [[379, "5500", 63]], {"fissa": true, "c": 22.5}],

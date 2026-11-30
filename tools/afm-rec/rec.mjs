@@ -138,17 +138,22 @@ for (const f of Object.values(stile.font)) await copyFile(path.join(RADICE, 'too
 await mkdir(path.join(RADICE, 'data', 'afm-rec', 'foto'), { recursive: true });
 for (const nome of foto) await copyFile(path.join(DIR, 'figure', nome), path.join(RADICE, 'data', 'afm-rec', 'foto', `${ID}-${nome}`));
 /* LE FOTOGRAFIE DELLE PAGINE RICOSTRUITE: Chromium disegna ogni SVG con i font
-   veri alle due misure delle scansioni (s1 alla misura dell'immagine nel libro,
-   s2 la retina, 1250 px di larghezza) e la salva in webp col nome che porta
-   l'impronta del contenuto (si tiene in cache per sempre, come le scansioni). */
+   veri alle due misure (s1 alla misura dell'immagine nel libro, s2 il doppio: e'
+   la fotografia che si vede mentre un foglio gira, deve essere nitida quanto la
+   SVG sugli schermi retina). Si salvano in webp SENZA PERDITA (il testo nero su
+   bianco cosi' pesa meno della meta' che col webp a perdita, e i bordi delle
+   lettere restano netti); le pagine con fotografie, dove il senza perdita
+   peserebbe troppo, in webp di qualita' 92. Il nome porta l'impronta del
+   contenuto (si tiene in cache per sempre, come le scansioni). */
 const { createHash } = await import('node:crypto');
-const { rm } = await import('node:fs/promises');
+const { rm, readFile: leggi } = await import('node:fs/promises');
+const { execFileSync } = await import('node:child_process');
 const DIRP = path.join(OUT, 'p');
 await rm(DIRP, { recursive: true, force: true }); await mkdir(DIRP, { recursive: true });
 await pg.addStyleTag({ content: classi + ' body{margin:0;background:#fff} .rec-svg{display:block} .rec-svg text{fill:#161616;white-space:pre} .rec-svg line{stroke:#161616} .rec-svg rect,.rec-svg polygon,.rec-svg path,.rec-svg circle{fill:#161616} .rec-svg g[style*="fill"] path{fill:inherit}' });
-const RETINA = mappa.retina;
+const fatti = [];
 for (const f of daFotografare) {
-  for (const [liv, w] of [[1, f.w1], [2, RETINA]]) {
+  for (const [liv, w] of [[1, f.w1], [2, 2 * f.w1]]) {
     const h = Math.round(w * f.h1 / f.w1);
     await pg.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
     await pg.evaluate(async (svg, w, h) => {
@@ -158,11 +163,25 @@ for (const f of daFotografare) {
       await Promise.all([...s.querySelectorAll('image')].map((im) => { const i = new Image(); i.src = im.getAttribute('href'); return i.decode().catch(() => {}); }));
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }, f.svg.replace(/href="data\//g, `href="file://${RADICE}/data/`), w, h);
-    const buf = await pg.screenshot({ type: 'webp', quality: 88, clip: { x: 0, y: 0, width: w, height: h } });
-    const nome = `${String(f.pdf).padStart(3, '0')}-${liv}.${createHash('sha1').update(buf).digest('hex').slice(0, 8)}.webp`;
-    await writeFile(path.join(DIRP, nome), buf);
-    libro = libro.replace(`@RAS${liv}-${f.pdf}@`, path.relative(RADICE, path.join(DIRP, nome)));
+    const png = path.join(DIRP, `${f.pdf}-${liv}.png`);
+    await pg.screenshot({ type: 'png', path: png, clip: { x: 0, y: 0, width: w, height: h } });
+    fatti.push({ pdf: f.pdf, liv, png });
   }
+}
+// da png a webp, tutte insieme (Pillow): senza perdita, o a perdita se pesa piu' del doppio
+execFileSync('/usr/bin/python3', ['-I', '-c', `
+import io, sys
+from PIL import Image
+for f in sys.argv[1:]:
+    im = Image.open(f).convert('RGB'); a = io.BytesIO(); b = io.BytesIO()
+    im.save(a, 'webp', lossless=True, quality=80, method=4); im.save(b, 'webp', quality=92, method=4)
+    open(f[:-4] + '.webp', 'wb').write(a.getvalue() if len(a.getvalue()) <= 2 * len(b.getvalue()) else b.getvalue())
+`, ...fatti.map((x) => x.png)]);
+for (const { pdf, liv, png } of fatti) {
+  const webp = png.replace(/\.png$/, '.webp'), buf = await leggi(webp);
+  const nome = `${String(pdf).padStart(3, '0')}-${liv}.${createHash('sha1').update(buf).digest('hex').slice(0, 8)}.webp`;
+  await writeFile(path.join(DIRP, nome), buf); await rm(png); await rm(webp);
+  libro = libro.replace(`@RAS${liv}-${pdf}@`, path.relative(RADICE, path.join(DIRP, nome)));
 }
 await rm(vuota, { force: true });
 await browser.close();
