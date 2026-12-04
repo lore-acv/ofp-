@@ -6759,6 +6759,7 @@ function salvaVoloAperto(pronto){
     f={ id:'flight_'+Date.now(), status:'DRAFT', created_at:now, updated_at:now,
       flight_data:collectFlightData(), weather_data: hasWx ? wx : null };
     list.unshift(f);
+    dimenticaHandoff();        // il volo dell'import ora e' questo, salvato
     HERO_SCELTO=null;          // sulla mappa si evidenzia il volo appena creato
   }
   if(pronto && briefing) f.status='COMPLETED';
@@ -6870,6 +6871,7 @@ function caricaVoloNelFoglio(f){
   const carte = window.__wxChartsDi===flightId ? window.__wxCharts : null;
   const stampa = window.__wxChartsDi===flightId ? window.__wxPrintedAt : null;
   svuotaFoglio();
+  dimenticaHandoff();          // nel foglio entra un volo salvato: quello dell'import non c'e' piu'
   applyFlightData(f.flight_data);
   if(f.weather_data) applyWeatherData(f.weather_data);
   window.__wxCharts=carte; window.__wxPrintedAt=stampa;
@@ -7400,6 +7402,13 @@ $('goImport').addEventListener('click',lasciaVoloAperto);
    vuoto senza spiegazione. */
 const HANDOFF_KEY='ofp_handoff', HANDOFF_V=1, APRI_VOLO_KEY='ofp_apri_volo';
 
+/* Il volo dell'import resta in sessione finche' non e' salvato: un
+   ricaricamento della scheda non lo perde. Appena diventa un volo salvato (o
+   nel foglio ne entra un altro) si toglie: prima restava, e a ogni
+   ricaricamento il foglio lo riprendeva come volo nuovo e mai salvato; Edit
+   dello stesso volo dalla Dashboard chiedeva di salvarlo, e Save ne faceva un
+   duplicato. */
+function dimenticaHandoff(){ try{ sessionStorage.removeItem(HANDOFF_KEY); }catch(e){} }
 function readHandoff(){
   try{
     const raw=sessionStorage.getItem(HANDOFF_KEY);
