@@ -401,8 +401,12 @@ dati, azioni a tutta larghezza.
 
 ### Save e uscita dal volo
 Save sta in fondo alla riga degli step, allineato a destra: un pulsante a
-contorno che salva e lascia dove si e' (per 1,6 s dice Saved, in verde). Un
-puntino d'accento davanti a Save segna le modifiche non salvate. Chi lascia il
+contorno che salva e lascia dove si e'. Un puntino d'accento davanti a Save
+segna le modifiche non salvate; salvando il puntino resta e diventa verde con
+"Saved", fino alla modifica successiva. Ci arriva con una goccia verde che
+cade sul puntino blu, si schiaccia toccando e torna tonda (220 ms, ease-out);
+quando tocca, sotto si apre un'onda rotonda dello stesso verde, tenue, che
+svanisce (280 ms). Con "riduci movimento" cambia solo colore. Chi lascia il
 volo con modifiche vede una finestra (riquadro raised, entra con scala .97 e
 opacita' in 150 ms): Save, Don't save, Cancel. Il menu "…" tiene solo quello
 che non c'e' altrove: Document Preview, Documents e le voci del conto.

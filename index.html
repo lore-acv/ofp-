@@ -6771,8 +6771,9 @@ function salvaVoloAperto(pronto){
    SALVARE
    ============================================================================
    Save, nella riga degli step, salva il volo nel conto e lascia dove si e':
-   per un attimo dice Saved. Un puntino d'accento davanti a Save vuol dire
-   che ci sono modifiche non salvate (VOLO_SPORCO). Il volo si sporca con
+   dice Saved, col puntino verde, fino alla modifica successiva. Il puntino
+   d'accento davanti a Save vuol dire che ci sono modifiche non salvate
+   (VOLO_SPORCO). Il volo si sporca con
    quello che scrive il pilota (input e change veri, Add row, Fill
    frequencies, una riga tolta), non con quello che l'app compila da sola; si
    pulisce salvando (Save, Proceed, Documents) e aprendo un volo salvato. Un
@@ -6787,18 +6788,22 @@ function segnaSporco(v){
   VOLO_SPORCO=!!v;
   const b=$('btnSalva');
   if(b && VOLO_SPORCO && b.classList.contains('fatto')){
-    clearTimeout(b._t); b.classList.remove('fatto'); b.querySelector('.etichetta').textContent='Save'; }
+    clearTimeout(b._t); b.classList.remove('fatto','goccia'); b.querySelector('.etichetta').textContent='Save'; }
   if(b){ b.classList.toggle('sporco',VOLO_SPORCO);
     b.title = VOLO_SPORCO ? 'Save the changes to this flight' : 'Save the flight to your account'; }
 }
 /* Saved resta finche' il volo non cambia di nuovo: e' segnaSporco(true), alla
    prossima modifica, a riportarlo a Save (prima tornava Save dopo 1,6 s, e
-   sembrava che il salvataggio non ci fosse piu'). */
+   sembrava che il salvataggio non ci fosse piu'). Il puntino resta, verde:
+   ci arriva con la goccia e l'onda (.goccia, ofp.css), rifatte a ogni
+   salvataggio. */
 function saveFlightDraft(){
   salvaVoloAperto(false);
   const b=$('btnSalva'); if(!b) return;
   clearTimeout(b._t);
-  b.classList.add('fatto'); b.querySelector('.etichetta').textContent='Saved';
+  b.classList.remove('goccia'); void b.offsetWidth;          // per ripartire da capo
+  b.classList.add('fatto','goccia'); b.querySelector('.etichetta').textContent='Saved';
+  b._t=setTimeout(()=>b.classList.remove('goccia'), 400);
 }
 const DENTRO_FOGLIO=(t)=>t && t.closest && t.closest('#scrollArea');
 ['input','change'].forEach(tipo=>document.addEventListener(tipo,e=>{
