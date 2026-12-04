@@ -3382,7 +3382,35 @@ function rqPiede(n, tot){
 }
 
 /* ---------------------------------------------------------- disegno: SVG */
-const RQ_FAM={C:'Courier,"Courier New",monospace', H:'Helvetica,Arial,sans-serif', HB:'Helvetica,Arial,sans-serif'};
+/* I caratteri del modello "OFP stile linea", serviti dal sito (fonts/, vedi
+   ofp.css): il Courier che Chrome e Brave disegnano per i PDF e l'Helvetica
+   Bold. Il PDF li incorpora (rqFontPDF), cosi' anteprima e documento si
+   vedono uguali su ogni computer e in ogni lettore. */
+const RQ_FAM={C:'"OFP Courier",Courier,"Courier New",monospace', H:'Helvetica,Arial,sans-serif', HB:'"OFP Helvetica",Helvetica,Arial,sans-serif'};
+const RQ_FONT_FILE={C:'OFPCourier.ttf', HB:'OFPHelveticaBold.ttf'};
+const RQ_FONT_DATI={};                 // nome del file -> TTF in base64
+function rqCaricaFont(){
+  return Promise.all(Object.values(RQ_FONT_FILE).map(n=>RQ_FONT_DATI[n] ? null
+    : fetch('fonts/'+n).then(r=>r.ok ? r.arrayBuffer() : null).then(b=>{
+        if(!b) return;
+        const u=new Uint8Array(b); let bin='';
+        for(let i=0;i<u.length;i+=0x8000) bin+=String.fromCharCode.apply(null, u.subarray(i, i+0x8000));
+        RQ_FONT_DATI[n]=btoa(bin);
+      }).catch(()=>{})));
+}
+rqCaricaFont();
+/* Registra i due caratteri nel PDF. Se non sono arrivati (niente rete, Apps
+   Script) restano i Courier e Helvetica standard del PDF, che hanno le stesse
+   larghezze: cambia solo il disegno delle lettere. */
+function rqFontPDF(doc){
+  const ok=Object.values(RQ_FONT_FILE).every(n=>RQ_FONT_DATI[n]);
+  if(!ok) return {C:['courier','normal'], HB:['helvetica','bold']};
+  doc.addFileToVFS(RQ_FONT_FILE.C, RQ_FONT_DATI[RQ_FONT_FILE.C]);
+  doc.addFont(RQ_FONT_FILE.C, 'OFPCourier', 'normal');
+  doc.addFileToVFS(RQ_FONT_FILE.HB, RQ_FONT_DATI[RQ_FONT_FILE.HB]);
+  doc.addFont(RQ_FONT_FILE.HB, 'OFPHelvetica', 'bold');
+  return {C:['OFPCourier','normal'], HB:['OFPHelvetica','bold']};
+}
 const rqAttr=(v)=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function rqSVGTesto(o){
   const anc=o.a==='center'?' text-anchor="middle"':o.a==='right'?' text-anchor="end"':'';
@@ -3410,7 +3438,8 @@ function rqSVGPagina(p, n, tot, w){
 
 /* ---------------------------------------------------------- disegno: PDF */
 function rqPDF(doc, d, w){
-  const tot=d.pagine.length;
+  const tot=d.pagine.length, F=rqFontPDF(doc);
+  const font=(f)=>f==='C' ? F.C : f==='HB' ? F.HB : ['helvetica','normal'];
   d.pagine.forEach((p,i)=>{
     if(i) doc.addPage();
     p.ops.forEach(o=>{
@@ -3422,7 +3451,7 @@ function rqPDF(doc, d, w){
         doc.line(o.x1, o.y1, o.x2, o.y2);
         doc.setLineDash([],0);
       }else if(o.t==='text'){
-        doc.setFont(o.f==='C'?'courier':'helvetica', o.f==='HB'?'bold':'normal');
+        doc.setFont(...font(o.f));
         doc.setFontSize(o.z); doc.setTextColor(0);
         doc.text(o.s, o.x, o.y, o.a ? {align:o.a} : undefined);
       }else if(o.t==='img'){
@@ -3434,7 +3463,7 @@ function rqPDF(doc, d, w){
       }
     });
     const pd=rqPiede(i+1, tot);
-    doc.setFont('courier','normal'); doc.setFontSize(RQ.FSPIEDE); doc.setTextColor(0);
+    doc.setFont(...F.C); doc.setFontSize(RQ.FSPIEDE); doc.setTextColor(0);
     doc.text(pd.sx, RQ.X0, RQ.Y_PIEDE);
     doc.text(pd.dx, RQ.X1, RQ.Y_PIEDE, {align:'right'});
   });
@@ -6251,7 +6280,7 @@ function saveToDrive(btn){
 const DOCUMENTI = [
   { id:'ofp',    titolo:'Operational flight plan',
     desc:'Fuel plan, mass and balance, performance, weather and NOTAM: the document to print and sign before the flight.',
-    nome:()=>ofpFileName(), crea:()=>buildPDF(), manca:()=>'' },
+    nome:()=>ofpFileName(), crea:async ()=>{ await rqCaricaFont(); return buildPDF(); }, manca:()=>'' },
   { id:'navlog', titolo:'NAV-FLIGHTPLAN',
     desc:'The leg-by-leg navigation log for the cockpit, with times and fuel recomputed from the fuel plan.',
     nome:()=>navlogFileName(), crea:()=>buildNavlogPDF(),

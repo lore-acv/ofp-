@@ -34,6 +34,13 @@
   src:url(fonts/PublicSans.woff2) format("woff2")}
 @font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:100 800;font-display:swap;
   src:url(fonts/JetBrainsMono.woff2) format("woff2")}
+/* I caratteri dell'OFP (anteprima e PDF): il Courier e l'Helvetica Bold del
+   modello "OFP stile linea", serviti dal sito perche' non dipendano da quelli
+   del computer (Brave, per esempio, non lascia usare quelli installati). */
+@font-face{font-family:"OFP Courier";font-style:normal;font-weight:400;font-display:block;
+  src:url(fonts/OFPCourier.ttf) format("truetype")}
+@font-face{font-family:"OFP Helvetica";font-style:normal;font-weight:700;font-display:block;
+  src:url(fonts/OFPHelveticaBold.ttf) format("truetype")}
 
 :root{
   /* NOTTE: grigi neutri, schede piu' scure del fondo */

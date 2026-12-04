@@ -8,3 +8,12 @@ https://openfontlicense.org
 Latin subsets as distributed by Google Fonts. The file names carry no
 version and are cached for a year (tools/_headers): a new release of either
 face goes in under a new name.
+
+OFP document faces (the OFP preview on screen and the OFP PDF, which embeds them):
+OFPCourier.ttf: "Chrom Fixed", the Courier that PDFium (Chrome, Brave, Edge)
+  draws for a PDF's standard Courier; from pdfjs-dist 3.11.174
+  (standard_fonts/FoxitFixed.pfb), converted to TrueType with FontForge.
+  Copyright 2014 PDFium Authors; BSD 3-clause licence, see LICENSE-PDFium.txt.
+OFPHelveticaBold.ttf: Liberation Sans Bold (metrics of Helvetica Bold), from
+  pdfjs-dist 3.11.174 (standard_fonts/LiberationSans-Bold.ttf), Latin subset.
+  Copyright 2012 Red Hat, Inc.; SIL Open Font License 1.1.
