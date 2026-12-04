@@ -67,6 +67,11 @@
   /* Il meteo della rotta: un pulsante e la sua nota (il PDF del briefing si carica nel foglio di volo, NOTAM & WX) */
   .wx-auto{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
   .wx-auto .k{flex:1 1 16rem;font-size:12px;line-height:16px;color:var(--txt-faint)}
+  /* Gli alternati: due codici ICAO prima del meteo, cosi' arriva anche il loro */
+  .alt-row{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+  .alt-row .fld{flex:0 0 9rem;max-width:9rem}
+  .alt-row input{font-family:var(--mono);font-variant-numeric:tabular-nums;text-transform:uppercase;font-weight:500}
+  @media (max-width:640px){ .alt-row .fld{flex:1 1 0;max-width:none} }
 
   /* STANDARD ROUTES ACV: una tendina nativa dentro la scheda del NavLog, perche'
      una rotta standard E' un NavLog. Nessuna animazione: e' un campo come gli
@@ -150,6 +155,10 @@
 
   <div class="card">
     <h2>Weather briefing</h2>
+    <div class="alt-row">
+      <div class="fld"><label for="impAltn">ALTN</label><input id="impAltn" placeholder="ICAO" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+      <div class="fld"><label for="impEnrt">ENRT ALTN</label><input id="impEnrt" placeholder="ICAO, optional" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+    </div>
     <div class="wx-auto">
       <button type="button" class="btn primary" id="wxSkyBtn" disabled>Get weather for this route</button>
       <span class="k" id="wxSkyNota">Choose a standard route or load the NavLog first. METAR and TAF from Skybrief; a briefing PDF can still be loaded in the flight plan, under NOTAM &amp; WX.</span>
@@ -260,17 +269,37 @@ function navPreviewTable(sum){
    piu' (altri aeroporti): si ripreme il pulsante. Sotto Apps Script non c'e' il
    server con la chiave: la scheda sparisce e si continua senza meteo. */
 const SENZA_SERVER = typeof google!=='undefined' && google.script && google.script.run;
+/* Alternato e alternato in rotta: facoltativi, valgono solo se sono un codice
+   intero. Passano al foglio di volo (save) e, se scritti prima del meteo,
+   arrivano con i loro METAR e TAF. */
+function alternatiImport(){
+  const c=(id)=>{ const v=String(($(id)||{}).value||'').trim().toUpperCase(); return /^[A-Z]{4}$/.test(v) ? v : ''; };
+  return {altn:c('impAltn'), enrt:c('impEnrt')};
+}
+['impAltn','impEnrt'].forEach(id=>{
+  const el=$(id); if(!el) return;
+  el.addEventListener('input', ()=>{
+    el.value=el.value.toUpperCase();
+    const a=alternatiImport();
+    /* il meteo letto non ha l'aeroporto nuovo: lo si dice, e il pulsante lo richiede */
+    if(State.wx && State.wxAlt && (a.altn!==State.wxAlt.altn || a.enrt!==State.wxAlt.enrt))
+      say('wxStatus','busy','Alternates changed: press Update weather to get their METAR and TAF.');
+    refresh();
+  });
+});
 async function meteoRotta(){
   const nav=State.nav; if(!nav) return;
   const btn=$('wxSkyBtn'); btn.disabled=true;
   say('wxStatus','busy','Getting the weather for the route…');
   try{
     const tng=(State.std && State.std.tng) || '';
+    const {altn, enrt}=alternatiImport();
     const m=await meteoSkybrief({
-      fissi:[nav.dep, nav.arr, tng],
+      fissi:[nav.dep, nav.arr, tng, altn, enrt],
       rotta:String(nav.route||'').split(/[\s,]+/).concat((nav.legs||[]).map(l=>l && l.wpt)),
-      codes:{dep:nav.dep||'', dest:nav.arr||'', altn:'', tng}
+      codes:{dep:nav.dep||'', dest:nav.arr||'', altn, tng, enrt}
     });
+    State.wxAlt={altn, enrt};
     State.wx={printedAt:m.printedAt, result:m.r, vicini:m.vicini, fonte:'skybrief'};
     State.charts=[];
     const found=Object.keys(m.r.byIcao||{}), conTaf=found.filter(c=>m.r.byIcao[c].taf).length;
@@ -304,6 +333,9 @@ function wxPreviewTable(r){
     if(c===nav.dep) return 'DEP';
     if(c===nav.arr) return 'ARR';
     if(State.std && c===State.std.tng) return 'T&G';
+    const a=State.wxAlt||{};
+    if(c===a.altn) return 'ALTN';
+    if(c===a.enrt) return 'ENRT ALTN';
     return '';
   };
   const rows = list.map(c=>{
@@ -363,7 +395,7 @@ function refresh(){
    import per colpa di un allegato. */
 function save(manual){
   const payload={v:HANDOFF_V, ts:Date.now(), manual:!!manual,
-                 nav:State.nav, std:State.std, wx:State.wx, charts:State.charts||[]};
+                 nav:State.nav, std:State.std, wx:State.wx, charts:State.charts||[], ...alternatiImport()};
   try{
     sessionStorage.setItem(HANDOFF_KEY, JSON.stringify(payload));
     return true;
