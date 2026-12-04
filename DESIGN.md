@@ -331,6 +331,14 @@ Etichetta Small sopra il campo; campo 36px (44px al tocco), bordo control,
 valore in Figure, unita' in Small faint allineata a destra dentro il campo.
 Calcolati e in sola lettura: fondo raised, bordo border, testo muted.
 
+### File da caricare (Step 6, carte degli aeroporti)
+Tre gruppi sorelle in tre colonne (una sola quando la colonna e' stretta):
+etichetta Small, zona tratteggiata che dice quante carte mancano ("2 of 2
+charts" a solid e faint quando e' piena, senza hover ne' pressione), riga di
+stato, poi una riga per carta: miniatura 48x36, nome del file in Body, cestino
+(`btn icona pericolo`). Un file lasciato fuori e' un avviso ambra col punto
+(`mb-status avviso`), un file illeggibile un errore: mai scartato in silenzio.
+
 ### Navigation
 - **Rail:** icone outline 18px in faint; quella attiva in text con la riga
   d'accento di 1px sul bordo della rail. Nella pagina della Dashboard la riga e'

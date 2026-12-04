@@ -337,7 +337,7 @@ html[data-tema="chiaro"] .group{border-color:var(--panel-line)}
 .drop{border:1px dashed var(--control);border-radius:var(--r-sm);padding:18px 16px;text-align:center;cursor:pointer;
   font-size:13px;color:var(--txt-dim);background:transparent;min-height:var(--tap);
   transition:border-color var(--t-fast) ease,color var(--t-fast) ease,background-color var(--t-fast) ease,transform var(--t-press) var(--ease-out)}
-.drop:active{transform:scale(.99)}
+.drop:active:not(.piena){transform:scale(.99)}
 .drop.sopra{border-color:var(--accent-2);color:var(--txt);background:var(--panel-2)}
 /* Righe di stato (letture dei file, salvataggi): parole, con un punto colorato */
 .mb-status{font-size:13px;margin-top:8px;line-height:18px;color:var(--txt-dim)}
@@ -348,9 +348,30 @@ html[data-tema="chiaro"] .group{border-color:var(--panel-line)}
 .mb-status.err{color:var(--err)}
 .mb-status.err::before{background:var(--err)}
 .mb-status.busy{color:var(--warn)}
+/* avviso che non e' un'attesa (un file lasciato fuori): ambra, col punto e non la rotellina */
+.mb-status.avviso{color:var(--warn)}
+.mb-status.avviso::before{content:"";width:6px;height:6px;border-radius:50%;flex:none;transform:translateY(-1px);background:var(--warn)}
 .mb-thumb{margin-top:10px;max-width:100%;border:1px solid var(--panel-line);border-radius:var(--r-sm);display:none}
 .thumb-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .thumb-row img{max-width:120px;max-height:90px;border:1px solid var(--panel-line);border-radius:var(--r-sm)}
+/* Carte dello Step 6: tre gruppi affiancati (schede sorelle), uno solo quando
+   la colonna e' stretta (telefono, anteprima aperta). Ogni carta caricata e'
+   una riga: miniatura, nome del file, cestino. */
+.carte-grid{container-type:inline-size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@container (max-width:620px){ .carte-grid>.carta-slot{grid-column:1/-1} }
+@supports not (container-type:inline-size){ @media (max-width:760px){ .carte-grid{grid-template-columns:minmax(0,1fr)} } }
+.carta-slot{min-width:0}
+.carta-slot>.et{font-size:12px;line-height:16px;color:var(--txt-dim);margin-bottom:6px}
+.carta-slot>.drop{display:flex;align-items:center;justify-content:center;min-height:72px}
+.drop.piena{cursor:default;color:var(--txt-faint);border-style:solid;border-color:var(--panel-line)}
+.drop:focus-visible{outline:none;box-shadow:var(--ring)}
+.carte-lista{list-style:none;margin:8px 0 0;padding:0}
+.carte-lista li{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:4px 0;border-top:1px solid var(--panel-line)}
+.carte-lista li:first-child{border-top:0}
+.carte-lista img{width:48px;height:36px;object-fit:cover;object-position:top left;flex:none;
+  border:1px solid var(--panel-line);border-radius:var(--r-xs);background:#fff}
+.carte-lista .nome{flex:1;min-width:0;font-size:14px;line-height:20px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carte-lista .btn.icona{margin-left:auto}
 
 /* Le fasi: cambiando fase il contenuto arriva dal lato verso cui si va.
    Si cambia fase decine di volte per foglio: 180 ms, 8 px. Da tastiera
@@ -1007,7 +1028,7 @@ html[data-tema="chiaro"] .totale{border-color:var(--panel-line)}
   .btn.testo:hover{border-color:transparent;color:var(--txt)}
   .btn.icona:hover:not(:disabled){border-color:transparent;color:var(--txt);background:var(--panel-2)}
   .btn.icona.pericolo:hover:not(:disabled){color:var(--err);background:var(--err-bg)}
-  .drop:hover{border-color:var(--hover-line);color:var(--txt)}
+  .drop:hover:not(.piena){border-color:var(--hover-line);color:var(--txt)}
   .rail a:hover,.rail .rail-btn:hover,.hamburger:hover,.tema-btn:hover{color:var(--txt)}
   .rail [data-nome]:hover::after{opacity:1;visibility:visible;transition-delay:300ms,0s}
   .menu button:hover{background:var(--bg)}

@@ -982,7 +982,7 @@ function sigmetAirmetText(result){
 function mapBriefing(byIcao, codes, enroute){
   codes=codes||{}; byIcao=byIcao||{};
   const up=(v)=>String(v||'').trim().toUpperCase();
-  const dep=up(codes.dep), dest=up(codes.dest), altn=up(codes.altn), tng=up(codes.tng);
+  const dep=up(codes.dep), dest=up(codes.dest), altn=up(codes.altn), tng=up(codes.tng), enrt=up(codes.enrt);
   const blank=()=>({name:null, metar:null, metars:[], speci:null, taf:null, notam:[], notamDeclared:null, metarNa:false, tafNa:false});
   const pick=(c)=>{
     const b = c && byIcao[c];
@@ -991,10 +991,11 @@ function mapBriefing(byIcao, codes, enroute){
   };
   // Il Touch & Go, quando c'e', ha il suo slot: e' un aeroporto dove si atterra,
   // non uno di quelli "fuori rotta" da mettere in coda al documento.
-  const result={dep:pick(dep), dest:pick(dest), altn:pick(altn), tng:pick(tng),
+  // Lo stesso per l'alternato in rotta, se il pilota l'ha scritto.
+  const result={dep:pick(dep), dest:pick(dest), altn:pick(altn), tng:pick(tng), enrt:pick(enrt),
                 other:{}, enroute:(enroute||[]).slice(), byIcao};
   Object.keys(byIcao).forEach(c=>{
-    if(c!==dep && c!==dest && c!==altn && c!==tng) result.other[c]=byIcao[c];
+    if(c!==dep && c!==dest && c!==altn && c!==tng && c!==enrt) result.other[c]=byIcao[c];
   });
   return result;
 }
@@ -1021,7 +1022,8 @@ function parseBriefingText(weatherText, notamText, codes){
    ============================================================================
    Condiviso dal foglio di volo (Step 8, "Get weather for this route" /
    "Update weather") e dalla pagina di import. Si chiedono METAR, TAF e NOTAM
-   degli aeroporti fissi (partenza, arrivo, Touch & Go, alternato) e dei codici
+   degli aeroporti fissi (partenza, arrivo, Touch & Go, alternato, alternato in
+   rotta) e dei codici
    ICAO nominati nella rotta; le risposte diventano lo stesso briefing che si
    legge dal PDF di Skybrief (mapBriefing), con data e ora della richiesta.
    - Un METAR che Skybrief marca come non ufficiale (stazione automatica del
@@ -1052,7 +1054,7 @@ async function meteoChiedi(codici){
   return dati;
 }
 const meteoHaMetar=(a)=>!!(a && a.metar && !a.metar.errore && (a.metar.observations||[]).length);
-/* o: {fissi:[ICAO...], rotta:[parole della rotta e del NavLog], codes:{dep,dest,altn,tng}} */
+/* o: {fissi:[ICAO...], rotta:[parole della rotta e del NavLog], codes:{dep,dest,altn,tng,enrt}} */
 async function meteoSkybrief(o){
   const codici=[], add=(v)=>{ v=String(v||'').trim().toUpperCase(); if(/^[A-Z]{4}$/.test(v) && !codici.includes(v)) codici.push(v); };
   (o.fissi||[]).forEach(add);

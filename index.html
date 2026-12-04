@@ -175,6 +175,10 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
             <div class="fld apt-code"><label>ALTN</label><input id="altn" value="" placeholder="ICAO" maxlength="4" autocapitalize="characters" spellcheck="false"></div>
             <div class="apt-info" id="oaInfoAltn"></div>
           </div>
+          <div class="apt-row">
+            <div class="fld apt-code"><label for="enrtAltn">ENRT ALTN</label><input id="enrtAltn" value="" placeholder="ICAO, optional" maxlength="4" autocapitalize="characters" spellcheck="false"></div>
+            <div class="apt-info" id="oaInfoEnrt"></div>
+          </div>
           <!-- Aeroporto intermedio: compare da solo quando la rotta ne attraversa uno. -->
           <div class="tng-row" id="tngRow" style="display:none">
             <label class="tng-check"><input type="checkbox" id="tngOn"> <span>Touch &amp; Go</span></label>
@@ -543,23 +547,33 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
       <!-- STEP 6 -->
       <div class="panel" data-step="6">
         <h1 class="step-title">Charts</h1>
+        <!-- Tre gruppi di carte, uno per pagina dell'OFP (DEPARTURE, DESTINATION,
+             OTHER AIRPORT CHARTS): fino a 2 immagini o PDF ciascuno. -->
         <div class="group">
-          <h3>Departure charts</h3>
-          <div class="drop" id="chartDepDrop">Click or drag up to 2 images or PDFs</div>
-          <input type="file" id="chartDepFile" accept="image/*,application/pdf" multiple hidden>
-          <div class="thumb-row" id="chartDepThumbs"></div>
-        </div>
-        <div class="group">
-          <h3>Destination charts</h3>
-          <div class="drop" id="chartDrop">Click or drag up to 2 images or PDFs</div>
-          <input type="file" id="chartFile" accept="image/*,application/pdf" multiple hidden>
-          <div class="thumb-row" id="chartThumbs"></div>
-        </div>
-        <div class="group">
-          <h3>Other airport charts</h3>
-          <div class="drop" id="chartOtherDrop">Click or drag up to 2 images or PDFs</div>
-          <input type="file" id="chartOtherFile" accept="image/*,application/pdf" multiple hidden>
-          <div class="thumb-row" id="chartOtherThumbs"></div>
+          <h3>Airport charts</h3>
+          <div class="carte-grid">
+            <div class="carta-slot">
+              <div class="et" id="chartDepEt">Departure</div>
+              <div class="drop" id="chartDepDrop" role="button" tabindex="0" aria-labelledby="chartDepEt chartDepDrop"></div>
+              <input type="file" id="chartDepFile" accept="image/*,application/pdf" multiple hidden>
+              <div class="mb-status" id="chartDepStatus" role="status"></div>
+              <ul class="carte-lista" id="chartDepThumbs" aria-label="Departure charts"></ul>
+            </div>
+            <div class="carta-slot">
+              <div class="et" id="chartEt">Destination</div>
+              <div class="drop" id="chartDrop" role="button" tabindex="0" aria-labelledby="chartEt chartDrop"></div>
+              <input type="file" id="chartFile" accept="image/*,application/pdf" multiple hidden>
+              <div class="mb-status" id="chartStatus" role="status"></div>
+              <ul class="carte-lista" id="chartThumbs" aria-label="Destination charts"></ul>
+            </div>
+            <div class="carta-slot">
+              <div class="et" id="chartOtherEt">Other airports</div>
+              <div class="drop" id="chartOtherDrop" role="button" tabindex="0" aria-labelledby="chartOtherEt chartOtherDrop"></div>
+              <input type="file" id="chartOtherFile" accept="image/*,application/pdf" multiple hidden>
+              <div class="mb-status" id="chartOtherStatus" role="status"></div>
+              <ul class="carte-lista" id="chartOtherThumbs" aria-label="Other airport charts"></ul>
+            </div>
+          </div>
         </div>
         <div class="group">
           <h3>Operational notes</h3>
@@ -664,6 +678,13 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
           <div class="fld" style="margin-top:6px"><label>SPECI</label><textarea id="altnSpeci"></textarea></div>
           <div class="fld" style="margin-top:6px"><label>TAF</label><textarea id="altnTaf"></textarea></div>
           <div class="fld" style="margin-top:6px"><label>NOTAM</label><textarea id="altnNotam" style="min-height:80px"></textarea></div>
+        </div>
+        <div class="group" id="enrtWxGroup" hidden>
+          <h3>Enroute alternate <span class="filled" id="wxEnrtIcao"></span></h3>
+          <div class="fld"><label>METAR</label><textarea id="enrtMetar"></textarea></div>
+          <div class="fld" style="margin-top:6px"><label>SPECI</label><textarea id="enrtSpeci"></textarea></div>
+          <div class="fld" style="margin-top:6px"><label>TAF</label><textarea id="enrtTaf"></textarea></div>
+          <div class="fld" style="margin-top:6px"><label>NOTAM</label><textarea id="enrtNotam" style="min-height:80px"></textarea></div>
         </div>
         <div class="group">
           <h3>Enroute NOTAMs</h3>
@@ -2599,7 +2620,7 @@ function navlogComputed(f){
 /* ============================ OFP: ANTEPRIMA E PDF ============================ */
 /* Numero totale di pagine dell'anteprima: serve al pie' di pagina "X di Y".
    Lo tiene buildPreviewHTML, che le costruisce tutte e sa quante sono. */
-let PREVIEW_PAGES = 14;
+let PREVIEW_PAGES = 13;
 /* Il blocco effemeridi in fondo alla pagina OFP. Senza dati non sparisce:
    dice cosa manca, cosi' il foglio stampato non sembra aver passato un
    controllo che non ha fatto. */
@@ -2620,8 +2641,9 @@ function withDepFallback(altnVal, depVal){ const v=(altnVal||'').trim(); return 
 /* ============================================================================
    OFP — IL DOCUMENTO "RIQUADRO"
    ============================================================================
-   Il riferimento e' il modello OFP_riquadro_ordinato.pdf (14 pagine A4): ogni
-   misura qui sotto viene da li', in millimetri dal bordo alto del foglio.
+   Il riferimento e' il modello OFP_riquadro_ordinato.pdf (14 pagine A4; la
+   quattordicesima, bianca, qui non c'e'): ogni misura qui sotto viene da li',
+   in millimetri dal bordo alto del foglio.
 
    UN SOLO IMPAGINATO. rqDocumento() descrive il documento una volta sola, come
    elenco di pagine fatte di istruzioni di disegno (testo, linea, rettangolo,
@@ -2900,6 +2922,13 @@ function rqPaginaOFP(doc, f, w, t){
   const xFuel=55.81+rqLarg('FUEL(L)'), xTime=81.08+rqLarg('TIME');
   rqT(p, 55.81, yF+6.89, 'FUEL(L)'); rqT(p, 81.08, yF+6.89, 'TIME');
   rqT(p, 100.48, yF+6.89, 'ENRT ALTN');
+  /* l'alternato in rotta (Step 1, facoltativo): codice e nome del campo */
+  const enrt=UP(txt('enrtAltn')).trim();
+  if(enrt){
+    const a=(window.__oa||{})[enrt] || (typeof OA!=='undefined' && OA.pack && OA.pack.aeroporti && OA.pack.aeroporti[enrt]);
+    const ad=rqAdatta(enrt+(a && a.name ? '  '+UP(a.name) : ''), RQ.X1-1.5-100.48, 3);
+    ad.righe.slice(0,3).forEach((r,i)=>rqT(p, 100.48, yF+14.59+i*RQ.P, r, ad.z));
+  }
   const tm=(v)=>v==null||v===''?'':String(v);
   const righe=[['TRIP',f.tripFuel,f.tripTime],['CONT',f.contFuel,f.contMin],
     [`ALTN (${UP(txt('altn'))||'APT'})`,f.altFuel,f.altTime],['FINAL RES',f.finFuel,f.finMin],
@@ -3096,6 +3125,7 @@ function rqSigmetAirmet(){
 function rqVicino(key){
   const da=(window.__perfWxDa||{})[key];
   if(!da || da.stessoAeroporto) return '';
+  if(da.per && da.per!==UP(txt('enrtAltn')).trim()) return '';
   const b=(((window.__wxResult||{}).byIcao||{})[da.icao]);
   const m=(b && b.metar) || da.metar || '';
   return `NEAREST ${da.icao} ${da.dist} NM${m ? ': '+m : ''}`;
@@ -3139,7 +3169,9 @@ function rqPaginaWeather(doc){
   sezione('DESTINATION ALTERNATE :', [UP(txt('altn'))].concat(bollettini(txt('altn'),
     withDepFallback(txt('altnMetar'),txt('depMetar')), withDepFallback(txt('altnSpeci'),txt('depSpeci')),
     withDepFallback(txt('altnTaf'),txt('depTaf')), 'Altn')));
-  sezione('ENROUTE ALTERNATE :', []);
+  /* l'alternato in rotta e' facoltativo: la sezione c'e' solo se scritto */
+  const enrt=UP(txt('enrtAltn')).trim();
+  if(enrt) sezione('ENROUTE ALTERNATE :', [enrt].concat(bollettini(enrt, txt('enrtMetar'), txt('enrtSpeci'), txt('enrtTaf'), 'Enrt')));
   p.y+=RQ.P;
   p=rqRiga(doc, p, RQ.L, 'AIRPORT LIST ENDED');
 }
@@ -3225,6 +3257,7 @@ function rqPagineNotam(doc){
   if(tngAttivo()) blocco(`T&G AIRPORT : ${tngIcaoVal()}`, txt('tngNotam'), i++);
   blocco(`DESTINATION AIRPORT : ${UP(txt('arr'))}`, txt('destNotam'), i++);
   blocco(`DESTINATION ALTERNATE : ${UP(txt('altn'))}`, withDepFallback(txt('altnNotam'),txt('depNotam')), i++);
+  if(txt('enrtAltn').trim()) blocco(`ENROUTE ALTERNATE : ${UP(txt('enrtAltn')).trim()}`, txt('enrtNotam'), i++);
   Object.keys(other).forEach(c=>blocco(`OTHER AIRPORT : ${c}`, (other[c].notam||[]).join('\n\n'), i++));
   blocco('ENROUTE :', txt('enrouteNotam'), i++);
 }
@@ -3334,7 +3367,6 @@ function rqDocumento(f, w, t){
   rqPaginaCarte(doc, 'OTHER AIRPORT CHARTS', (window.__otherChartImgs||[]).slice(0,2));
   rqPaginaReference(doc, f, w);
   rqPaginaMB(doc, w);
-  rqPagina(doc, '');                                // pagina libera per gli appunti, come nel modello
   return doc;
 }
 /* il pie' di pagina, come prima: "Page X of Y | C172 FR REG | OFP" e il PIC */
@@ -3862,6 +3894,10 @@ function render(){
   if($('wxDepIcao'))  $('wxDepIcao').textContent  = txt('dep')  ? `(${txt('dep')})`  : '';
   if($('wxDestIcao')) $('wxDestIcao').textContent = txt('arr')  ? `(${txt('arr')})`  : '';
   if($('wxAltnIcao')) $('wxAltnIcao').textContent = txt('altn') ? `(${txt('altn')})` : '';
+  /* l'alternato in rotta e' facoltativo: il suo riquadro meteo c'e' solo se scritto */
+  const enrt=UP(txt('enrtAltn'));
+  if($('enrtWxGroup')) $('enrtWxGroup').hidden = !enrt;
+  if($('wxEnrtIcao')) $('wxEnrtIcao').textContent = enrt ? `(${enrt})` : '';
   renderPreview(f,w,t);
 }
 
@@ -4080,7 +4116,7 @@ window.__oa = {};       // ICAO -> record OurAirports dell'ultima ricerca
 function oaStatus(cls,msg){ const el=$('oaStatus'); if(el){ el.className='mb-status '+cls; el.textContent=msg; } }
 
 async function lookupAirportsUI(){
-  const codes=[txt('dep'),txt('arr'),txt('altn'),tngIcaoVal()].map(c=>c.trim().toUpperCase()).filter(Boolean);
+  const codes=[txt('dep'),txt('arr'),txt('altn'),tngIcaoVal(),txt('enrtAltn')].map(c=>c.trim().toUpperCase()).filter(Boolean);
   const uniq=[...new Set(codes)];
   if(!uniq.length){ oaStatus('','' ); return; }
   oaStatus('busy','\u23f3 Looking up '+uniq.join(', ')+' on OurAirports\u2026');
@@ -4174,7 +4210,7 @@ function onRunwayChange(id){
 /* I dati di ogni aeroporto stanno accanto alla sua casella, non in un blocco
    unico sotto le tre: cosi' si vede a colpo d'occhio a quale codice si
    riferiscono, e la scheda resta corta. */
-const APT_BOXES = [['dep','oaInfoDep'],['arr','oaInfoArr'],['altn','oaInfoAltn'],['tngIcao','oaInfoTng']];
+const APT_BOXES = [['dep','oaInfoDep'],['arr','oaInfoArr'],['altn','oaInfoAltn'],['tngIcao','oaInfoTng'],['enrtAltn','oaInfoEnrt']];
 function renderAirportInfo(){
   const rec=window.__oa||{};
   const missing=window.__oaMissing||{};
@@ -4202,7 +4238,7 @@ function renderAirportInfo(){
    digitare, e non si ripete per una combinazione di codici gia' cercata. */
 let oaTimer=null, oaLastKey='';
 function scheduleAirportLookup(){
-  const codes=[txt('dep'),txt('arr'),txt('altn'),tngIcaoVal()].map(c=>c.trim().toUpperCase());
+  const codes=[txt('dep'),txt('arr'),txt('altn'),tngIcaoVal(),txt('enrtAltn')].map(c=>c.trim().toUpperCase());
   const valid=codes.filter(c=>/^[A-Z]{4}$/.test(c));
   if(!valid.length) return;
   const key=valid.slice().sort().join(',');
@@ -4233,7 +4269,7 @@ function scheduleRemap(){
   remapTimer=setTimeout(()=>{ remapBriefing(); render(); }, 400);
 }
 
-['dep','arr','altn','tngIcao'].forEach(id=>{
+['dep','arr','altn','tngIcao','enrtAltn'].forEach(id=>{
   const el=$(id); if(!el) return;
   el.addEventListener('input', ()=>{ el.value=el.value.toUpperCase(); scheduleAirportLookup(); scheduleRemap(); });
   el.addEventListener('change', ()=>{ scheduleAirportLookup(); scheduleRemap(); });
@@ -4511,7 +4547,8 @@ function handleWxPdf(file){
   const reader=new FileReader();
   reader.onload=async ()=>{
     try{
-      const codes={dep:txt('dep').toUpperCase(), dest:txt('arr').toUpperCase(), altn:txt('altn').toUpperCase()};
+      const codes={dep:txt('dep').toUpperCase(), dest:txt('arr').toUpperCase(), altn:txt('altn').toUpperCase(),
+                   enrt:txt('enrtAltn').toUpperCase()};
       const wx=await readBriefingPdf(reader.result.slice(0), codes);
       window.__wxPrintedAt=wx.printedAt;
       let tenuta=null;
@@ -4558,9 +4595,9 @@ wxRetryBtn.addEventListener('click',()=>{ if(window.__wxLastFile) handleWxPdf(wi
    briefing si carica qui, e sovrascrive. */
 function meteoCodiciFoglio(){
   return {
-    fissi:[txt('dep'), txt('arr'), tngAttivo() ? tngIcaoVal() : '', txt('altn')],
+    fissi:[txt('dep'), txt('arr'), tngAttivo() ? tngIcaoVal() : '', txt('altn'), txt('enrtAltn')],
     rotta:String(txt('route')||'').split(/[\s,]+/).concat(navRowsRaw().map(r=>r && r.wpt)),
-    codes:{dep:txt('dep'), dest:txt('arr'), altn:txt('altn'), tng: tngAttivo() ? tngIcaoVal() : ''}
+    codes:{dep:txt('dep'), dest:txt('arr'), altn:txt('altn'), tng: tngAttivo() ? tngIcaoVal() : '', enrt:txt('enrtAltn')}
   };
 }
 /* i campi senza METAR prendono i valori del vicino, e resta scritto da dove */
@@ -4573,6 +4610,15 @@ function applicaVicini(vicini, r){
     const b=((r||window.__wxResult||{}).byIcao||{})[v.icao];
     if(b && b.metar) usaMetarVicino(L.key, {icao:v.icao, dist:v.dist, metar:b.metar});
   });
+  /* l'alternato in rotta non ha calcoli di pista: il vicino serve solo alla
+     pagina WEATHER, che lo scrive come NEAREST (rqVicino('Enrt')) */
+  const enrt=codicePronto(txt('enrtAltn')), v=(vicini||{})[enrt];
+  const proprio=txt('enrtMetar').trim();
+  if(enrt && v && (!proprio || proprio===WX_NA)){
+    const b=((r||window.__wxResult||{}).byIcao||{})[v.icao];
+    window.__perfWxDa = window.__perfWxDa || {};
+    if(b && b.metar) window.__perfWxDa.Enrt={icao:v.icao, dist:Math.round(v.dist), metar:b.metar, per:enrt};
+  }
 }
 function etichettaMeteo(){
   const b=$('wxSkyBtn'); if(!b || b.disabled) return;
@@ -4623,7 +4669,8 @@ const WX_SLOTS = [
   {slot:'dep',  pfx:'dep',  icao:'dep'},
   {slot:'dest', pfx:'dest', icao:'arr'},
   {slot:'tng',  pfx:'tng',  icao:'tngIcao'},
-  {slot:'altn', pfx:'altn', icao:'altn'}
+  {slot:'altn', pfx:'altn', icao:'altn'},
+  {slot:'enrt', pfx:'enrt', icao:'enrtAltn'}
 ];
 
 /* ============================================================================
@@ -4647,7 +4694,7 @@ function tngAttivo(){ return !!($('tngOn') && $('tngOn').checked && /^[A-Z]{4}$/
    memoria si tiene solo chi e' davvero un aeroporto, cosi' una sigla di quattro
    lettere non diventa uno scalo per sbaglio. */
 function tngCandidati(){
-  const esclusi=new Set([txt('dep'),txt('arr'),txt('altn')].map(c=>c.trim().toUpperCase()).filter(Boolean));
+  const esclusi=new Set([txt('dep'),txt('arr'),txt('altn'),txt('enrtAltn')].map(c=>c.trim().toUpperCase()).filter(Boolean));
   const visti=[];
   const aggiungi=(c)=>{
     c=String(c||'').trim().toUpperCase();
@@ -4794,12 +4841,13 @@ function remapBriefing(){
   const r = window.__wxResult;
   if(!r || !r.byIcao) return;
   const codes = {dep:codicePronto(txt('dep')), dest:codicePronto(txt('arr')),
-                 altn:codicePronto(txt('altn')), tng:(tngAttivo()?codicePronto(tngIcaoVal()):'')};
+                 altn:codicePronto(txt('altn')), tng:(tngAttivo()?codicePronto(tngIcaoVal()):''),
+                 enrt:codicePronto(txt('enrtAltn'))};
   const m = mapBriefing(r.byIcao, codes, r.enroute);
   m.sigmet = r.sigmet; m.airmet = r.airmet; m.source = r.source;
   applyBriefingResult(m, {onlyEmpty:true});
 }
-['dep','arr','altn','tngIcao'].forEach(id=>{
+['dep','arr','altn','tngIcao','enrtAltn'].forEach(id=>{
   const el=$(id);
   if(el) el.addEventListener('change', remapBriefing);
 });
@@ -5033,24 +5081,60 @@ function attivaTng(){
    pagina, rasterizzata), un clic sulla miniatura la toglie. Ogni gruppo ha la
    sua pagina nell'OFP (DEPARTURE / DESTINATION / OTHER AIRPORT CHARTS). Come
    prima restano nella pagina: non si salvano con il volo. */
+/* Le carte dello Step 6: tre gruppi, uno per pagina dell'OFP, fino a
+   CARTE_MAX immagini ciascuno (window.__depChartImgs, __chartImgs,
+   __otherChartImgs: le leggono rqDocumento e il PDF). Ogni carta caricata e'
+   una riga con la miniatura, il nome del file e il cestino; la zona di
+   caricamento dice quante se ne possono ancora aggiungere. */
+const CARTE_MAX = 2;
 const CARTE_SLOT = [
-  {chiave:'__depChartImgs',   drop:'chartDepDrop',   file:'chartDepFile',   thumbs:'chartDepThumbs'},
-  {chiave:'__chartImgs',      drop:'chartDrop',      file:'chartFile',      thumbs:'chartThumbs'},
-  {chiave:'__otherChartImgs', drop:'chartOtherDrop', file:'chartOtherFile', thumbs:'chartOtherThumbs'}
+  {chiave:'__depChartImgs',   drop:'chartDepDrop',   file:'chartDepFile',   thumbs:'chartDepThumbs',   stato:'chartDepStatus',   nome:'departure'},
+  {chiave:'__chartImgs',      drop:'chartDrop',      file:'chartFile',      thumbs:'chartThumbs',      stato:'chartStatus',      nome:'destination'},
+  {chiave:'__otherChartImgs', drop:'chartOtherDrop', file:'chartOtherFile', thumbs:'chartOtherThumbs', stato:'chartOtherStatus', nome:'other airport'}
 ];
+const CARTE_NOMI = new Map();          // immagine -> nome del file, solo per la riga
+const cartePiene = (sl)=>(window[sl.chiave]||[]).length>=CARTE_MAX;
+function carteStato(sl, cls, msg){ const el=$(sl.stato); if(el){ el.className='mb-status '+cls; el.textContent=msg; } }
 CARTE_SLOT.forEach(sl=>{
   window[sl.chiave]=[];
   const drop=$(sl.drop), file=$(sl.file); if(!drop || !file) return;
-  drop.addEventListener('click',()=>file.click());
-  drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--accent-2)'});
-  drop.addEventListener('dragleave',()=>drop.style.borderColor='');
-  drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';handleCharts(e.dataTransfer.files, sl)});
-  file.addEventListener('change',e=>{ handleCharts(e.target.files, sl); e.target.value=''; });
+  const apri=()=>{ if(!cartePiene(sl)) file.click(); };
+  drop.addEventListener('click', apri);
+  drop.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); apri(); } });
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); if(!cartePiene(sl)) drop.classList.add('sopra'); });
+  drop.addEventListener('dragleave', ()=>drop.classList.remove('sopra'));
+  drop.addEventListener('drop', e=>{ e.preventDefault(); drop.classList.remove('sopra'); handleCharts(e.dataTransfer.files, sl); });
+  file.addEventListener('change', e=>{ handleCharts(e.target.files, sl); e.target.value=''; });
 });
 function handleCharts(files, sl){
   sl=sl||CARTE_SLOT[1];
-  const aggiungi=(src)=>{ window[sl.chiave].push(src); window[sl.chiave]=window[sl.chiave].slice(-2); renderChartThumbs(); render(); };
-  [...files].slice(0,2-window[sl.chiave].length).forEach(async file=>{
+  files=[...files];
+  const posto=CARTE_MAX-window[sl.chiave].length;
+  const presi=files.slice(0, Math.max(0, posto)), lasciati=files.slice(presi.length);
+  const errori=[];
+  carteStato(sl, '', '');
+  const fine=()=>{
+    const note=[];
+    if(errori.length) note.push(`${errori.join(', ')}: not readable`);
+    if(lasciati.length) note.push(`only ${CARTE_MAX} charts here: ${lasciati.map(f=>f.name).join(', ')} not added`);
+    if(note.length) carteStato(sl, errori.length ? 'err' : 'avviso', note.join(' · '));
+  };
+  let attesi=presi.length;
+  if(!attesi){ fine(); return; }
+  /* i file si leggono in parallelo ma entrano nell'ordine in cui sono stati
+     scelti: e' l'ordine delle carte sulla pagina dell'OFP */
+  const letti=new Array(presi.length);
+  const aggiungi=(i, src, nome)=>{
+    letti[i]={src, nome};
+    if(--attesi) return;
+    letti.forEach(({src, nome})=>{
+      if(src){ CARTE_NOMI.set(src, nome); window[sl.chiave].push(src); }
+      else errori.push(nome);
+    });
+    window[sl.chiave]=window[sl.chiave].slice(-CARTE_MAX);
+    renderChartThumbs(); render(); fine();
+  };
+  presi.forEach(async (file, i)=>{
     if(file.type==='application/pdf'){
       try{
         const buf = await file.arrayBuffer();
@@ -5060,24 +5144,43 @@ function handleCharts(files, sl){
         const canvas = document.createElement('canvas');
         canvas.width=viewport.width; canvas.height=viewport.height;
         await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
-        aggiungi(canvas.toDataURL('image/png'));
-      }catch(e){ /* PDF non leggibile: lo ignoriamo */ }
+        aggiungi(i, canvas.toDataURL('image/png'), file.name);
+      }catch(e){ console.warn('Chart PDF not readable', e); aggiungi(i, null, file.name); }
       return;
     }
+    if(!/^image\//.test(file.type)){ aggiungi(i, null, file.name); return; }
     const reader=new FileReader();
-    reader.onload=()=>aggiungi(reader.result);
+    reader.onload=()=>aggiungi(i, reader.result, file.name);
+    reader.onerror=()=>aggiungi(i, null, file.name);
     reader.readAsDataURL(file);
   });
 }
+const ICONA_CESTINO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v5.5M13.5 10.5v5.5"/></svg>';
 function renderChartThumbs(){
   CARTE_SLOT.forEach(sl=>{
+    const lista=window[sl.chiave]||[], n=lista.length;
+    const drop=$(sl.drop);
+    if(drop){
+      drop.textContent = n>=CARTE_MAX ? `${CARTE_MAX} of ${CARTE_MAX} charts · remove one to add another`
+        : n ? `Click or drag 1 more image or PDF` : `Click or drag up to ${CARTE_MAX} images or PDFs`;
+      drop.classList.toggle('piena', n>=CARTE_MAX);
+      drop.setAttribute('aria-disabled', n>=CARTE_MAX ? 'true' : 'false');
+    }
     const box=$(sl.thumbs); if(!box) return;
-    box.innerHTML = (window[sl.chiave]||[]).map((src,i)=>`<img src="${src}" title="click to remove" data-i="${i}">`).join('');
-    box.querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{
-      window[sl.chiave].splice(parseInt(im.dataset.i),1); renderChartThumbs(); render();
+    box.innerHTML = lista.map((src,i)=>{
+      const nome=CARTE_NOMI.get(src) || `Chart ${i+1}`;
+      return `<li><img src="${src}" alt=""><span class="nome">${escHtml(nome)}</span>`
+        + `<button type="button" class="btn icona pericolo" data-i="${i}" aria-label="Remove ${escHtml(sl.nome)} chart ${escHtml(nome)}" title="Remove">${ICONA_CESTINO}</button></li>`;
+    }).join('');
+    box.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{
+      window[sl.chiave].splice(parseInt(b.dataset.i),1);
+      carteStato(sl, '', '');
+      renderChartThumbs(); render();
+      const d=$(sl.drop); if(d) d.focus({preventScroll:true});
     }));
   });
 }
+renderChartThumbs();
 
 /* ============================ PDF vettoriale ============================ */
 /* corpo di partenza del grafico di centraggio (drawCgChart) */
@@ -6281,7 +6384,7 @@ $('btnPreview').addEventListener('click',togglePreview);
 
 /* ==================== Dashboard / Flight Manager ==================== */
 // Campi della bozza rotta salvati/ripristinati (tutto tranne WX/NOTAM, che arrivano dal PDF)
-const FLIGHT_FIELDS = ['mission','dep','arr','altn','reg','route',
+const FLIGHT_FIELDS = ['mission','dep','arr','altn','enrtAltn','reg','route',
   'tOFF','tTO','tLDG','tON','tONman','picName','tngIcao',
   'pwrAlt','pwrRpm','pwrMap','tripDist','tripGS','tripFF','navRows','navMtRound','navGs','navFF','altDist','altGS','altFF','flightRule','taxiMin','taxiFuel','extraMin','extraFuel','fob',
   'acSelect','bew','bewMoment','paxFront','paxRear','baggage','pob','mzfw','mtow','mldw','mbRemarks',
@@ -6298,6 +6401,7 @@ const FLIGHT_FIELDS = ['mission','dep','arr','altn','reg','route',
 // Campi meteo/NOTAM (weather_data)
 const WX_FIELDS = ['depMetar','depSpeci','depTaf','depNotam','destMetar','destSpeci','destTaf','destNotam',
   'altnMetar','altnSpeci','altnTaf','altnNotam','tngMetar','tngSpeci','tngTaf','tngNotam',
+  'enrtMetar','enrtSpeci','enrtTaf','enrtNotam',
   'enrouteNotam','sigmetAirmet','wxValid'];
 
 /* ==================== PERSISTENZA ====================
@@ -6502,7 +6606,7 @@ function collectWeatherData(){
   /* i METAR presi dal campo piu' vicino (usaMetarVicino): con il volo, perche'
      riaprendolo l'OFP scriva ancora da dove vengono QNH, temperatura e vento */
   const da=window.__perfWxDa||{}, vicini={};
-  Object.keys(da).forEach(k=>{ if(da[k] && !da[k].stessoAeroporto && da[k].metar) vicini[k]={icao:da[k].icao, dist:da[k].dist, metar:da[k].metar}; });
+  Object.keys(da).forEach(k=>{ if(da[k] && !da[k].stessoAeroporto && da[k].metar) vicini[k]=Object.assign({icao:da[k].icao, dist:da[k].dist, metar:da[k].metar}, da[k].per ? {per:da[k].per} : {}); });
   if(Object.keys(vicini).length) w.vicini=vicini;
   return w;
 }
@@ -6511,7 +6615,8 @@ function applyFlightData(d){
   Object.keys(d).forEach(id=>{ if(document.getElementById(id)) $(id).value=d[id]; });
   // I campi caricati valgono per gli ICAO del foglio salvato: si registra quali,
   // cosi' una rimappatura successiva non li scambia ne' li cancella per sbaglio.
-  window.__wxFilled = {dep:txt('dep').toUpperCase(), dest:txt('arr').toUpperCase(), altn:txt('altn').toUpperCase()};
+  window.__wxFilled = {dep:txt('dep').toUpperCase(), dest:txt('arr').toUpperCase(), altn:txt('altn').toUpperCase(),
+                       enrt:txt('enrtAltn').toUpperCase()};
   syncTimeSelects();   // le tendine degli orari seguono i campi appena caricati
   NAV_ALT_LAST=null; navApplyCruiseAlt();   // quota di crociera nelle tratte senza quota
 }
@@ -6592,7 +6697,7 @@ function svuotaFoglio(){
   // ...poi ripristina SOLO i default previsti
   Object.keys(NEW_FLIGHT_DEFAULTS).forEach(id=>{ if($(id)) $(id).value=NEW_FLIGHT_DEFAULTS[id]; });
   // reset anteprime/stati
-  if(typeof CARTE_SLOT!=='undefined'){ CARTE_SLOT.forEach(sl=>{ window[sl.chiave]=[]; }); renderChartThumbs(); }
+  if(typeof CARTE_SLOT!=='undefined'){ CARTE_SLOT.forEach(sl=>{ window[sl.chiave]=[]; carteStato(sl,'',''); }); renderChartThumbs(); }
   if($('chartThumbs')) $('chartThumbs').innerHTML='';
   if($('wxStatus')) $('wxStatus').textContent='';
 }
