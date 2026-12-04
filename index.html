@@ -6784,13 +6784,19 @@ function salvaVoloAperto(pronto){
    Don't save va senza salvare, Cancel resta. Chiudendo o ricaricando la
    scheda il browser fa la sua domanda (non si puo' offrire Save li'). */
 let VOLO_SPORCO=false;
+/* Il pulsante dice sempre lo stato del volo: Save col puntino blu se ci sono
+   modifiche da salvare, Saved col puntino verde se il volo e' salvato e non e'
+   cambiato (anche appena aperto dalla Dashboard, o dopo Proceed e Documents),
+   Save senza puntino solo per un foglio mai salvato e ancora intatto. */
 function segnaSporco(v){
   VOLO_SPORCO=!!v;
-  const b=$('btnSalva');
-  if(b && VOLO_SPORCO && b.classList.contains('fatto')){
-    clearTimeout(b._t); b.classList.remove('fatto','goccia'); b.querySelector('.etichetta').textContent='Save'; }
-  if(b){ b.classList.toggle('sporco',VOLO_SPORCO);
-    b.title = VOLO_SPORCO ? 'Save the changes to this flight' : 'Save the flight to your account'; }
+  const b=$('btnSalva'); if(!b) return;
+  const salvato = !VOLO_SPORCO && !!window.__editingFlightId;
+  if(!salvato){ clearTimeout(b._t); b.classList.remove('goccia'); }
+  b.classList.toggle('fatto', salvato);
+  b.classList.toggle('sporco', VOLO_SPORCO);
+  b.querySelector('.etichetta').textContent = salvato ? 'Saved' : 'Save';
+  b.title = VOLO_SPORCO ? 'Save the changes to this flight' : salvato ? 'Saved — save again' : 'Save the flight to your account';
 }
 /* Saved resta finche' il volo non cambia di nuovo: e' segnaSporco(true), alla
    prossima modifica, a riportarlo a Save (prima tornava Save dopo 1,6 s, e
