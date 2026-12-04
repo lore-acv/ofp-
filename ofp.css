@@ -169,8 +169,7 @@ html.vt-tema .rail-segno{view-transition-name:none}
 }
 @media (prefers-reduced-motion:reduce){
   /* il puntino diventa verde e basta: niente caduta ne' onda */
-  .btn.salva.fatto.goccia .punto,.btn.salva.fatto.goccia .punto::before,
-  .btn.salva.fatto.goccia .punto::after{animation:none}
+  .btn.salva.fatto.goccia,.btn.salva.fatto.goccia::before{animation:none}
 }
 @media (prefers-reduced-motion:reduce){
   .rail,.rail .marchio,.rail svg{transition:none}
@@ -200,23 +199,21 @@ html.vt-tema .rail-segno{view-transition-name:none}
   transition:transform var(--t-fast) var(--ease-out),opacity var(--t-fast) ease,background-color var(--t-fast) ease}
 .btn.salva.sporco .punto{transform:none;opacity:1}
 .btn.salva.fatto{color:var(--ok);border-color:var(--ok)}
-/* Saved: il puntino resta, verde. Salvando ci cade sopra una goccia verde:
-   scende, si schiaccia toccando e torna tonda (::before, 220 ms), e nel
-   momento in cui tocca sotto si apre un'onda dello stesso verde, tenue, che
-   svanisce (::after, 280 ms). Succede a ogni salvataggio, poche volte per
-   volo; con "riduci movimento" il puntino cambia solo colore. */
+/* Saved: il puntino resta fermo e diventa verde; dal puntino un'onda verde
+   molto tenue (--ok-bg) si allarga fino a riempire tutto il pulsante, e
+   quando arriva ai bordi questi si accendono di verde (--ok). Resta cosi'
+   finche' il volo non cambia. L'onda si vede solo salvando (.goccia, 420 ms); un volo riaperto gia' salvato e' verde e basta; con "riduci
+   movimento" niente onda. */
+.btn.salva{position:relative;overflow:hidden;isolation:isolate}
+.btn.salva::before{content:"";position:absolute;z-index:-1;left:var(--onda-x,19px);top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;
+  border-radius:50%;background:var(--ok-bg);transform:scale(0);opacity:0;pointer-events:none;
+  transition:opacity var(--t-fast) ease}
+.btn.salva.fatto::before{transform:none;opacity:1}
 .btn.salva.fatto .punto{transform:none;opacity:1;background:var(--ok)}
-.btn.salva .punto::before,.btn.salva .punto::after{content:"";position:absolute;inset:0;border-radius:50%;
-  pointer-events:none;opacity:0;background:var(--ok)}
-.btn.salva.fatto.goccia .punto{animation:salva-blu 220ms linear both}
-.btn.salva.fatto.goccia .punto::before{animation:salva-goccia 220ms var(--ease-out) both}
-.btn.salva.fatto.goccia .punto::after{animation:salva-onda 280ms var(--ease-out) 90ms}
-@keyframes salva-blu{0%,99%{background:var(--accent-2)}100%{background:var(--ok)}}
-@keyframes salva-goccia{
-  0%{opacity:1;transform:translateY(-5px) scale(.45,.7)}
-  45%{opacity:1;transform:translateY(0) scale(1.3,.75)}
-  100%{opacity:1;transform:none}}
-@keyframes salva-onda{from{opacity:.45;transform:scale(1)}to{opacity:0;transform:scale(3.6)}}
+.btn.salva.fatto.goccia::before{animation:salva-onda 420ms cubic-bezier(.4,0,.2,1) both}
+.btn.salva.fatto.goccia{animation:salva-bordo 420ms ease both}
+@keyframes salva-onda{from{transform:scale(0);opacity:1}to{transform:none;opacity:1}}
+@keyframes salva-bordo{0%,60%{border-color:var(--control)}100%{border-color:var(--ok)}}
 .topbar .steps::-webkit-scrollbar{display:none}
 .step-pill{display:flex;align-items:center;gap:6px;padding:10px 0;flex:0 0 auto;background:transparent;border:0;cursor:pointer;
   font-size:13px;line-height:20px;color:var(--txt-faint);position:relative;font-weight:400;
@@ -1054,6 +1051,7 @@ html[data-tema="chiaro"] .totale{border-color:var(--panel-line)}
 @media (hover:hover) and (pointer:fine){
   .step-pill:hover{color:var(--txt)}
   .btn:hover:not(:disabled){border-color:var(--hover-line)}
+  .btn.salva.fatto:hover{border-color:var(--ok)}
   .btn.primary:hover:not(:disabled){background:var(--primary-hi);border-color:var(--primary-hi)}
   .btn.testo:hover{border-color:transparent;color:var(--txt)}
   .btn.icona:hover:not(:disabled){border-color:transparent;color:var(--txt);background:var(--panel-2)}

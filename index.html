@@ -6801,16 +6801,18 @@ function segnaSporco(v){
 }
 /* Saved resta finche' il volo non cambia di nuovo: e' segnaSporco(true), alla
    prossima modifica, a riportarlo a Save (prima tornava Save dopo 1,6 s, e
-   sembrava che il salvataggio non ci fosse piu'). Il puntino resta, verde:
-   ci arriva con la goccia e l'onda (.goccia, ofp.css), rifatte a ogni
-   salvataggio. */
+   sembrava che il salvataggio non ci fosse piu'). Il puntino resta fermo e
+   diventa verde, e un'onda verde tenue riempie il pulsante fino ai bordi
+   (.goccia, ofp.css), rifatta a ogni salvataggio. */
 function saveFlightDraft(){
   salvaVoloAperto(false);
   const b=$('btnSalva'); if(!b) return;
   clearTimeout(b._t);
   b.classList.remove('goccia'); void b.offsetWidth;          // per ripartire da capo
   b.classList.add('fatto','goccia'); b.querySelector('.etichetta').textContent='Saved';
-  b._t=setTimeout(()=>b.classList.remove('goccia'), 400);
+  const pt=b.querySelector('.punto');                        // l'onda parte dal puntino
+  if(pt) b.style.setProperty('--onda-x', (pt.offsetLeft+pt.offsetWidth/2)+'px');
+  b._t=setTimeout(()=>b.classList.remove('goccia'), 450);
 }
 const DENTRO_FOGLIO=(t)=>t && t.closest && t.closest('#scrollArea');
 ['input','change'].forEach(tipo=>document.addEventListener(tipo,e=>{
