@@ -691,8 +691,9 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
           <div class="fld"><textarea id="enrouteNotam" style="min-height:80px"></textarea></div>
         </div>
         <div class="group">
-          <h3>SIGMET / AIRMET</h3>
-          <div class="fld"><textarea id="sigmetAirmet" style="min-height:70px"></textarea></div>
+          <h3>AIRMET / SIGMET</h3>
+          <div class="fld"><label for="wxAirmet">AIRMET</label><textarea id="wxAirmet" style="min-height:70px"></textarea></div>
+          <div class="fld" style="margin-top:6px"><label for="wxSigmet">SIGMET</label><textarea id="wxSigmet" style="min-height:70px"></textarea></div>
         </div>
         <div class="group">
           <h3>PIC</h3>
@@ -3114,13 +3115,18 @@ function rqPaginaBriefing(doc){
 }
 
 /* ---------------------------------------------------------- pagina 5: WEATHER */
-/* SIGMET e AIRMET stanno nello stesso campo (sigmetAirmet): si dividono per
-   paragrafo, secondo come comincia. Quello che non dice di essere un AIRMET
-   va sotto SIG MET. */
+/* AIRMET e SIGMET hanno ciascuno la sua casella nello Step 8 (wxAirmet,
+   wxSigmet): ognuna va nella sua sezione, cosi' come e' scritta. */
 function rqSigmetAirmet(){
-  const par=String(txt('sigmetAirmet')||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-  return { airmet: par.filter(x=>/^AIRMET\b/i.test(x)).join('\n'),
-           sigmet: par.filter(x=>!/^AIRMET\b/i.test(x)).join('\n') };
+  return { airmet: String(txt('wxAirmet')||'').trim(), sigmet: String(txt('wxSigmet')||'').trim() };
+}
+/* I voli salvati prima avevano una casella sola (sigmetAirmet): riaprendoli il
+   testo si divide per paragrafo, secondo come comincia; quello che non dice di
+   essere un AIRMET va sotto SIGMET. */
+function dividiSigmetAirmet(testo){
+  const par=String(testo||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  return { airmet: par.filter(x=>/^AIRMET\b/i.test(x)).join('\n\n'),
+           sigmet: par.filter(x=>!/^AIRMET\b/i.test(x)).join('\n\n') };
 }
 function rqVicino(key){
   const da=(window.__perfWxDa||{})[key];
@@ -3376,7 +3382,7 @@ function rqPiede(n, tot){
 }
 
 /* ---------------------------------------------------------- disegno: SVG */
-const RQ_FAM={C:'"Courier New",Courier,monospace', H:'Helvetica,Arial,sans-serif', HB:'Helvetica,Arial,sans-serif'};
+const RQ_FAM={C:'Courier,"Courier New",monospace', H:'Helvetica,Arial,sans-serif', HB:'Helvetica,Arial,sans-serif'};
 const rqAttr=(v)=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 function rqSVGTesto(o){
   const anc=o.a==='center'?' text-anchor="middle"':o.a==='right'?' text-anchor="end"':'';
@@ -4780,10 +4786,10 @@ function applyBriefingResult(r, opts){
   if((r.enroute||[]).length && (!opts.onlyEmpty || !txt('enrouteNotam').trim())){
     $('enrouteNotam').value = r.enroute.join('\n\n'); found++;
   }
-  const sa = sigmetAirmetText(r);
-  if(sa && $('sigmetAirmet') && (!opts.onlyEmpty || !txt('sigmetAirmet').trim())){
-    $('sigmetAirmet').value = sa; found++;
-  }
+  [['wxAirmet','AIRMET',r.airmet],['wxSigmet','SIGMET',r.sigmet]].forEach(([id,lbl,o])=>{
+    const t = bollettinoSaText(lbl, o);
+    if(t && $(id) && (!opts.onlyEmpty || !txt(id).trim())){ $(id).value = t; found++; }
+  });
 
   // aeroporti del briefing che non sono DEP/DEST/ALTN: non hanno un campo nel
   // form, li teniamo qui e il documento li stampa comunque
@@ -6402,7 +6408,7 @@ const FLIGHT_FIELDS = ['mission','dep','arr','altn','enrtAltn','reg','route',
 const WX_FIELDS = ['depMetar','depSpeci','depTaf','depNotam','destMetar','destSpeci','destTaf','destNotam',
   'altnMetar','altnSpeci','altnTaf','altnNotam','tngMetar','tngSpeci','tngTaf','tngNotam',
   'enrtMetar','enrtSpeci','enrtTaf','enrtNotam',
-  'enrouteNotam','sigmetAirmet','wxValid'];
+  'enrouteNotam','wxAirmet','wxSigmet','wxValid'];
 
 /* ==================== PERSISTENZA ====================
    Tre backend, scelti da soli in base a dove gira la pagina:
@@ -6628,6 +6634,11 @@ function applyWeatherData(w){
   if(w.valid && $('wxValid')) $('wxValid').value=w.valid;
   window.__wxDataBriefing = w.issued || null;
   window.__perfWxDa = Object.assign({}, w.vicini || {});
+  if(w.sigmetAirmet && w.wxAirmet===undefined && w.wxSigmet===undefined){
+    const d=dividiSigmetAirmet(w.sigmetAirmet);
+    if($('wxAirmet')) $('wxAirmet').value=d.airmet;
+    if($('wxSigmet')) $('wxSigmet').value=d.sigmet;
+  }
 }
 
 /* ==================== Nuovo foglio / reset ==================== */

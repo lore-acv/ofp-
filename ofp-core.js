@@ -963,15 +963,16 @@ function extractSigmetAirmet(text){
   return {airmet:grab('AIRMET'), sigmet:grab('SIGMET')};
 }
 
-/* Riga pronta da scrivere nel campo del wizard e nel documento. */
+/* Il testo di un bollettino (AIRMET o SIGMET) per la sua casella del wizard. */
+function bollettinoSaText(lbl, o){
+  if(!o) return '';
+  const where = o.fir ? ` — ${o.fir}` : '';
+  return o.none ? `${lbl}${where}: no active ${lbl}.` : o.text;
+}
+/* I due insieme, per l'anteprima della pagina di import. */
 function sigmetAirmetText(result){
-  const out=[];
-  [['SIGMET', result && result.sigmet], ['AIRMET', result && result.airmet]].forEach(([lbl,o])=>{
-    if(!o) return;
-    const where = o.fir ? ` — ${o.fir}` : '';
-    out.push(o.none ? `${lbl}${where}: no active ${lbl}.` : o.text);
-  });
-  return out.join('\n\n');
+  return [['SIGMET', result && result.sigmet], ['AIRMET', result && result.airmet]]
+    .map(([lbl,o])=>bollettinoSaText(lbl, o)).filter(Boolean).join('\n\n');
 }
 
 /* ---------------------------------------------------------------------------
