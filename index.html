@@ -373,13 +373,14 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
           <div class="mb-status" id="toldMetarStatus"></div>
         </div>
         <!-- Le quattro fasi non stanno piu' in colonna: se ne apre una alla volta.
-             ENR e' il Touch & Go, e la sua scheda compare solo quando c'e'. -->
+             ENR T&G e' il Touch & Go ed ENR ALT l'alternato in rotta: le loro
+             schede compaiono solo quando ci sono. -->
         <div class="perf-tabs" id="perfTabs" role="tablist" aria-label="Phase of flight">
           <button type="button" class="perf-tab on" role="tab" data-perf="Dep"  id="perfTabDep"  aria-controls="perfPanelDep"  aria-selected="true">DEP<span class="avviso"></span></button>
           <button type="button" class="perf-tab"    role="tab" data-perf="Dest" id="perfTabDest" aria-controls="perfPanelDest" aria-selected="false" tabindex="-1">ARR<span class="avviso"></span></button>
           <button type="button" class="perf-tab"    role="tab" data-perf="Altn" id="perfTabAltn" aria-controls="perfPanelAltn" aria-selected="false" tabindex="-1">ALT<span class="avviso"></span></button>
-          <button type="button" class="perf-tab"    role="tab" data-perf="Tng"  id="perfTabTng"  aria-controls="tngPerfGroup"  aria-selected="false" tabindex="-1" style="display:none">ENR<span class="avviso"></span></button>
-          <button type="button" class="perf-tab"    role="tab" data-perf="Enrt" id="perfTabEnrt" aria-controls="perfPanelEnrt" aria-selected="false" tabindex="-1" style="display:none">ENRT ALTN<span class="avviso"></span></button>
+          <button type="button" class="perf-tab"    role="tab" data-perf="Tng"  id="perfTabTng"  aria-controls="tngPerfGroup"  aria-selected="false" tabindex="-1" style="display:none">ENR T&amp;G<span class="avviso"></span></button>
+          <button type="button" class="perf-tab"    role="tab" data-perf="Enrt" id="perfTabEnrt" aria-controls="perfPanelEnrt" aria-selected="false" tabindex="-1" style="display:none">ENR ALT<span class="avviso"></span></button>
         </div>
         <div class="group perf-panel" id="perfPanelDep" role="tabpanel" aria-labelledby="perfTabDep">
           <h3>Departure &mdash; takeoff</h3>
