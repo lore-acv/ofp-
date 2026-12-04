@@ -542,11 +542,24 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
 
       <!-- STEP 6 -->
       <div class="panel" data-step="6">
-        <h1 class="step-title">Destination charts</h1>
+        <h1 class="step-title">Charts</h1>
         <div class="group">
+          <h3>Departure charts</h3>
+          <div class="drop" id="chartDepDrop">Click or drag up to 2 images or PDFs</div>
+          <input type="file" id="chartDepFile" accept="image/*,application/pdf" multiple hidden>
+          <div class="thumb-row" id="chartDepThumbs"></div>
+        </div>
+        <div class="group">
+          <h3>Destination charts</h3>
           <div class="drop" id="chartDrop">Click or drag up to 2 images or PDFs</div>
           <input type="file" id="chartFile" accept="image/*,application/pdf" multiple hidden>
           <div class="thumb-row" id="chartThumbs"></div>
+        </div>
+        <div class="group">
+          <h3>Other airport charts</h3>
+          <div class="drop" id="chartOtherDrop">Click or drag up to 2 images or PDFs</div>
+          <input type="file" id="chartOtherFile" accept="image/*,application/pdf" multiple hidden>
+          <div class="thumb-row" id="chartOtherThumbs"></div>
         </div>
         <div class="group">
           <h3>Operational notes</h3>
@@ -2583,35 +2596,10 @@ function navlogComputed(f){
   return {rows:out, gsMph, ff, totDist:cumD, totTime:cumT, totFuel:cumF};
 }
 
-/* ============================ HTML PREVIEW ============================ */
-function titleText(){ return `${txt('dep')||"A/P"}-${txt('arr')||"A/P"} CESSNA C172 FR ${txt('reg')||"Reg:"}`; }
+/* ============================ OFP: ANTEPRIMA E PDF ============================ */
 /* Numero totale di pagine dell'anteprima: serve al pie' di pagina "X di Y".
    Lo tiene buildPreviewHTML, che le costruisce tutte e sa quante sono. */
-let PREVIEW_PAGES = 7;
-function footerText(pageNo){
-  const reg = (txt('reg')||'').trim().toUpperCase();
-  return `Page ${pageNo} of ${PREVIEW_PAGES} | C172 FR${reg?' '+reg:''} | OFP`;
-}
-/* `flow` marca le pagine il cui contenuto ha lunghezza imprevedibile — briefing,
-   METAR/TAF, NOTAM. Quelle pagine non hanno altezza fissa: crescono, e in stampa
-   il browser le spezza su piu' fogli. Con l'altezza bloccata a 297 mm il testo in
-   eccesso finiva sotto il bordo e veniva ritagliato via: spariva dal documento
-   senza che niente lo segnalasse, che su un OFP e' il modo peggiore di perdere
-   un NOTAM. */
-function pageShell(sectionLabel, bodyHTML, pageNo, extraStyle, flow){
-  return `<div class="page${flow?' flow':''}" data-page="${pageNo}">
-    <div class="frame" style="display:flex;flex-direction:column">
-      <div class="titlebar">${titleText()}</div>
-      <div class="pbody" style="${extraStyle||''}">
-        <div class="sec-head-label">${sectionLabel}</div>
-        <div class="sec-rule"></div>
-        <div style="flex:1;display:flex;flex-direction:column;min-height:0">${bodyHTML}</div>
-      </div>
-    </div>
-    <div class="footer"><span>${esc(footerText(pageNo))}</span><span>${esc(txt('picName')||'PIC')}</span></div>
-  </div>`;
-}
-
+let PREVIEW_PAGES = 14;
 /* Il blocco effemeridi in fondo alla pagina OFP. Senza dati non sparisce:
    dice cosa manca, cosi' il foglio stampato non sembra aver passato un
    controllo che non ha fatto. */
@@ -2620,301 +2608,6 @@ function daylightPrintLines(f){
   if(dc.missing.length) return [`DAYLIGHT: not computed - missing ${dc.missing.join(', ')}`];
   return daylightLines(dc).map((l,i)=> i && /NIGHT|AFTER SUNSET|BEFORE SUNRISE|not computed/.test(l) ? `${l} ***` : l);
 }
-function daylightHTML(f){
-  return `<div style="border-top:1px dotted #000;margin-top:14px;padding-top:8px;font-size:10px;white-space:pre;line-height:1.6">${
-    daylightPrintLines(f).map((l,i)=>i===0?`<b>${esc(l)}</b>`:esc(l)).join('\n')}</div>`;
-}
-
-function pageOFP(f,t){
-  const est=(l,v)=>`<tr><td style="padding:5px 14px 5px 0">${pad(l,7)}</td><td style="text-align:right;padding:5px 20px 5px 0">${padL(v,4)}</td><td style="padding:5px 0">.....Z</td></tr>`;
-  const timesRows=[['OFF',t.off],['TO',t.to],['LDG',t.ldg],['ON',t.on],['BLOCK',t.block],['FLT',t.flt]];
-  const timesTable=`<table class="times2">
-    <tr><td></td><td style="text-align:right;padding-right:20px;padding-bottom:6px">ESTIMATED</td><td style="padding-bottom:6px">ACTUAL</td></tr>
-    ${timesRows.map(([l,v])=>est(l,v)).join('')}
-  </table>`;
-
-  const topBlock=`<div style="display:flex">
-    <div style="width:40%">
-      <div class="kv" style="line-height:1.9">FLT MISSION: <span class="filled">${esc(txt('mission'))}</span>
-DEP: <span class="filled">${esc(txt('dep'))}</span>
-${tngAttivo()?`T&amp;G: <span class="filled">${esc(tngIcaoVal())}</span>
-`:''}ARR: <span class="filled">${esc(txt('arr'))}</span>
-ALTN: <span class="filled">${esc(txt('altn'))}</span></div>
-    </div>
-    <div style="width:1px;background:#000;margin:0 18px"></div>
-    <div style="flex:1;padding-top:2px">${timesTable}</div>
-  </div>
-  <div style="height:30px"></div>`;
-
-  const fuelRow=(l,fuel,time)=>`<tr><td style="width:110px;padding:3px 0">${l}</td><td class="filled" style="width:110px;text-align:right;padding:3px 22px 3px 0">${fuel}</td><td class="filled" style="width:50px;text-align:right;padding:3px 0">${time}</td></tr>`;
-  const fuelTable=`
-    <div style="display:flex;font-size:10.5px;margin-bottom:6px"><span style="width:110px"></span><span style="width:110px;text-align:right;padding-right:22px">FUEL(L)</span><span style="width:50px;text-align:right">TIME</span></div>
-    <table style="border-collapse:collapse;font-size:10.5px">
-      ${fuelRow('TRIP',fmt(f.tripFuel),f.tripTime)}
-      ${fuelRow('CONT',fmt(f.contFuel),f.contMin)}
-      ${fuelRow('ALTN',fmt(f.altFuel),f.altTime)}
-      ${fuelRow('FINAL RES',fmt(f.finFuel),f.finMin)}
-      <tr><td colspan="3" style="height:7px"></td></tr>
-      ${fuelRow('MIN BLOCK',fmt(f.minBlockFuel),f.minBlockTime)}
-      ${fuelRow('EXTRA',fmt(f.exFuel),f.exMin)}
-      ${fuelRow('TAXI',fmt(f.taxiFuel),f.taxiMin)}
-      <tr><td colspan="3" style="height:7px"></td></tr>
-      ${fuelRow('PLAN BLOCK',fmt(f.blockFuel),f.blockTime)}
-    </table>
-    <div style="border-top:1px dotted #000;padding-top:6px;margin-top:5px;max-width:220px">BLOCK = .....</div>
-    <div style="border-top:1px dotted #000;padding-top:6px;margin-top:5px;max-width:220px">ACT USD= .....</div>
-    <div style="border-top:1px dotted #000;margin-top:5px;max-width:220px"></div>`;
-
-  const altsum=`<div style="display:flex;font-size:10.5px;text-align:center;margin-top:auto;padding-top:18px">
-    <div style="flex:1"><div style="font-weight:700;margin-bottom:7px">ALTERNATE</div><div class="filled">${esc(txt('altn'))}</div></div>
-    <div style="flex:1"><div style="font-weight:700;margin-bottom:7px">DIST</div><div class="filled">${num('altDist')}</div></div>
-    <div style="flex:1"><div style="font-weight:700;margin-bottom:7px">TIME</div><div class="filled">${num('altTblTime')}</div></div>
-    <div style="flex:1"><div style="font-weight:700;margin-bottom:7px">ALTITUDE</div><div class="filled">${esc(txt('altAlt'))}</div></div>
-  </div>`;
-
-  const body=`
-    ${topBlock}
-    <div style="border-top:1px dotted #000;margin:8px 0 14px"></div>
-    <div class="kv-wrap">ROUTE: <span class="filled">${esc(txt('route'))}</span></div>
-    <div style="height:24px"></div>
-    <div>CRUISE ALTITUDE: <span class="filled">${esc(txt('pwrAlt'))} ft</span></div>
-    <div style="border-top:1px dotted #000;margin:12px 0"></div>
-    ${fuelTable}
-    ${altsum}
-    ${daylightHTML(f)}`;
-  return pageShell('OFP', body, 1);
-}
-
-/* La pagina NAV-FLIGHTPLAN del documento, sul modello del navplan
-   dell'aeroclub: intestazione, una riga per checkpoint, la riga dell'alternato
-   e il riquadro carburante. Le righe sono blocchi separati, cosi' su una rotta
-   lunga la tabella si spezza fra le pagine senza tagliare una tratta a meta'. */
-function pageMB(f,w){
-  const sh=mbSheetRows(w);
-  const tRow=(l,wt,arm,mom,cls)=>`<tr${cls||''}>
-    <td style="text-align:left;padding:1px 6px 1px 2px">${l}</td>
-    <td style="text-align:right;padding:1px 8px">${fmt(wt)}</td>
-    <td style="text-align:right;padding:1px 8px">${wt>0?arm.toFixed(3):'--'}</td>
-    <td style="text-align:right;padding:1px 2px">${fmt(mom)}</td></tr>`;
-  const head=(l)=>`<tr><td colspan="4" style="font-weight:700;padding:4px 2px 1px;border-bottom:1px solid #000">${l}</td></tr>`;
-  const cols=`<tr style="font-size:9px"><td></td><td style="text-align:right;padding:0 8px">WEIGHT kg</td>
-    <td style="text-align:right;padding:0 8px">ARM m</td><td style="text-align:right">MOMENT kg&middot;m</td></tr>`;
-  const towChk=cgCheck(w.tow.w,w.tow.arm,'normal');
-  const lim=cgLimits(w.tow.w,'normal');
-  const table=`<table class="zebra" style="width:100%;border-collapse:collapse;font-size:10px">
-    ${head('WEIGHT CALCULATION')}${cols}
-    ${sh.load.map(r=>tRow(...r)).join('')}
-    ${tRow(...sh.zfw,' style="font-weight:700;border-top:1px solid #000"')}
-    ${head('FUEL CALCULATION')}
-    ${sh.fuel.map(r=>tRow(...r)).join('')}
-    ${head('RESULT')}
-    ${sh.out.map(r=>tRow(...r,' style="font-weight:700"')).join('')}
-  </table>
-  <div style="font-size:9px;margin-top:3px">
-    LIMITS: MTOW/MLW ${num('mtow')} kg &middot; baggage ${MAX_BAGGAGE_KG} kg &middot; fuel ${USABLE_FUEL_L} L (${USABLE_FUEL_USG} USG)<br>
-    CG at takeoff <b>${w.tow.arm.toFixed(3)} m</b> &mdash; NORMAL envelope ${lim.fwd}&ndash;${lim.aft} m &mdash;
-    <b>${towChk.ok?'WITHIN LIMITS':'OUT OF LIMITS'}</b> &middot; VA at ${w.towKg} kg = ${spdVal(vaFor(w.towKg))} ${spdLabel()}
-  </div>`;
-  const rem = txt('mbRemarks').trim();
-  const body=`
-    <div style="font-size:10px;margin-bottom:4px">A/C <span class="filled">${esc(txt('acSelect')==='CUSTOM'?txt('reg'):txt('acSelect'))}</span>
-      &middot; POB <span class="filled">${num('pob')}</span></div>
-    ${table}
-    <div style="margin:6px 0;display:flex;justify-content:center">${cgChartSVG(w,{w:560,h:340})}</div>
-    <div style="font-weight:700;font-size:11px">REMARKS:</div>
-    <div class="kv filled" style="min-height:14px;font-size:10px">${esc(rem)}</div>
-    <div style="margin-top:auto">
-      <div style="border-top:1px dotted #000;margin:4px 0"></div>
-      <div style="margin-top:10px;font-size:11px">PIC: ${esc(txt('picName'))}</div>
-      <div style="font-size:11px">..........</div>
-    </div>`;
-  return pageShell('MASS AND BALANCE', body, 2);
-}
-
-function pagePerf(f,w){
-  const u=spdLabel();
-  const vDep=vspeedsFor(w.towKg,0), vDest=vspeedsFor(w.ldwKg,0), vAltn=vspeedsFor(w.altwKg,0);
-  // Righe compilate solo dove hanno senso: VR e VY riguardano il decollo, la Vref
-  // l'atterraggio. Un VR in colonna DEST non vuol dire niente.
-  const vRow=(lbl,d,de,a)=>`<tr><td style="text-align:left;padding-left:4px">${lbl}</td><td>${d??'&mdash;'}</td><td>${de??'&mdash;'}</td><td>${a??'&mdash;'}</td></tr>`;
-  const vTable=`<table class="refTable" style="max-width:400px">
-    <tr><th>${u}</th><th>DEP (T/O)</th><th>DEST (LDG)</th><th>ALTN (LDG)</th></tr>
-    ${vRow('VR &mdash; 15 m',        spdVal(vDep.vrMph), null, null)}
-    ${vRow('VX best angle',          spdVal(vDep.vxMph), null, null)}
-    ${vRow('VY best rate',           spdVal(vDep.vyMph), null, null)}
-    ${vRow('V best glide',           spdVal(vDep.glideMph), spdVal(vDest.glideMph), spdVal(vAltn.glideMph))}
-    ${vRow('Vref flap 40',           null, spdVal(vDest.vrefMph), spdVal(vAltn.vrefMph))}
-    ${vRow('Approach flaps down', null, spdRange(vDest.approachDown), spdRange(vAltn.approachDown))}
-  </table>`;
-  const S=AFM_SPEEDS;
-  const pohTable=`<table class="refTable pohTable">
-    <tr><th>AFM &mdash; published values (${u})</th><th>850 kg</th><th>1000 kg</th><th>1157 kg</th></tr>
-    <tr><td>VR / speed at 15 m</td>${S.vr.mph.map(v=>`<td>${spdVal(v)}</td>`).join('')}</tr>
-    <tr><td>VY at sea level</td>${S.vy.mph.map(r=>`<td>${spdVal(r[0])}</td>`).join('')}</tr>
-    <tr><td>Rate of climb SL (ft/min)</td>${S.vy.roc.map(r=>`<td>${r[0]}</td>`).join('')}</tr>
-    <tr><td>VX best angle (club)</td><td colspan="3">${spdVal(S.vx.mph)} ${u}</td></tr>
-    <tr><td>V best glide</td><td colspan="3">${spdVal(S.glide.mph)} ${u}</td></tr>
-    <tr><td>Approach flaps 40</td><td colspan="3">${spdVal(S.vrefLdg.mph)} ${u}</td></tr>
-    <tr><td>Stall UP / 20&deg; / 40&deg;</td><td colspan="3">${spdVal(S.stall.up)} / ${spdVal(S.stall.f20)} / ${spdVal(S.stall.f40)} ${u}</td></tr>
-  </table>`;
-  // DEPARTURE e DESTINATION su due righe distinte: i campi del form sono separati
-  // (depAirport/depRunway e destAirport/destRunway) e le distanze di decollo
-  // riguardano il primo, quelle di atterraggio il secondo.
-  const told = window.__told || computeTold();
-  const margP=(m,code)=>{
-    if(!m) return `${code} &mdash;`;
-    const pct=Math.round(m.req/m.avail*100);
-    return m.margin<0
-      ? `<b>${code} ${m.avail}</b> req ${m.req} <b>EXCEEDED BY ${Math.round(-m.margin)} m</b>`
-      : `<b>${code} ${m.avail}</b> req ${m.req} (${pct}%) margin ${Math.round(m.margin)} m`;
-  };
-  const toldLegs = toldLegList(told);
-  const rwyTable = told.ok ? `<table class="refTable" style="max-width:100%">
-    <tr><th></th><th>Airport / RWY</th><th>Mass kg</th><th>QNH hPa</th><th>OAT &deg;C</th><th>Wind</th><th>PA ft</th><th>DA ft</th><th>Head kt</th><th>Xwind kt</th></tr>
-    ${toldLegs.map(([g])=>`<tr>
-      <td style="text-align:left;padding-left:4px"><b>${esc(g.label)}</b></td>
-      <td class="filled">${esc(g.icao||'----')} ${esc(g.rwy||'--')}</td>
-      <td class="filled">${g.mass}</td>
-      <td class="filled">${g.qnh}</td>
-      <td class="filled">${g.oat}</td>
-      <td class="filled">${ventoTold(g)}</td>
-      <td class="filled">${g.pa}</td>
-      <td class="filled">${g.da}</td>
-      <td class="filled">${componenteTold(g.head,true)}</td>
-      <td class="filled">${traversoTold(g)}</td></tr>`).join('')}
-  </table>
-  <table class="refTable" style="max-width:100%;margin-top:6px">
-    <tr><th>Phase</th><th>Distance</th><th>Available</th><th>Required</th><th>Used</th><th>Margin</th></tr>
-    ${toldLegs.map(([g,ms])=>ms.map(([code,m])=>{
-      if(!m) return `<tr><td style="text-align:left;padding-left:4px">${esc(g.label)}</td><td class="crit">${code}</td><td colspan="4">&mdash;</td></tr>`;
-      const pct=Math.round(m.req/m.avail*100);
-      const over=m.margin<0;
-      return `<tr>
-        <td style="text-align:left;padding-left:4px">${esc(g.label)}</td>
-        <td class="crit">${code}</td>
-        <td class="crit">${m.avail} m</td>
-        <td class="filled">${m.req} m</td>
-        <td class="${over?'bad':'filled'}">${pct}%</td>
-        <td class="${over?'bad':'crit'}">${over?'SUPERATA di '+Math.round(-m.margin)+' m':Math.round(m.margin)+' m'}</td></tr>`;
-    }).join('')).join('')}
-  </table>
-`
-  : `<div style="font-size:9.5px">${esc(told.reason||'Insufficient takeoff and landing data.')}</div>`;
-  const cAlt=num('pwrAlt');
-  const sel=currentPowerRow();
-  const rows=cruiseRowsAt(cAlt);
-  // Tabella POH della quota pianificata: tutte le combinazioni MAP/RPM pubblicate,
-  // raggruppate per RPM, con evidenziato il settaggio scelto.
-  const byRpm={}; rows.forEach(r=>{ (byRpm[r.rpm]=byRpm[r.rpm]||[]).push(r); });
-  const rpmList=Object.keys(byRpm).map(Number).sort((a,b)=>a-b);
-  const maxRows=Math.max(1,...rpmList.map(r=>byRpm[r].length));
-  /* Il settaggio scelto, l'alternato e la salita erano tre righe di prosa con i
-     valori annegati dentro. Gli stessi numeri in tabella si leggono a colpo
-     d'occhio e si confrontano fra loro. */
-  const altnRow=altnSettingAt(num('altAlt')).row;
-  const cpsCell=(v)=>v==null?'&mdash;':v;
-  const cpsTable=`<table class="refTable" style="max-width:100%">
-    <tr><th>Phase</th><th>Altitude</th><th>MAP</th><th>RPM</th><th>Power</th><th>TAS</th><th>Fuel flow</th><th>Time</th><th>Fuel</th></tr>
-    <tr>
-      <td style="text-align:left;padding-left:4px"><b>Climb</b></td>
-      <td class="filled">${f.climbFrom>0 ? Math.round(f.climbFrom) : 'SL'} &rarr; ${cAlt} ft</td>
-      <td colspan="4" class="filled">full power</td>
-      <td class="filled">&mdash;</td>
-      <td class="filled">${f.climbMin} min</td>
-      <td class="filled">${fmt(f.climbFuel)} L</td>
-    </tr>
-    <tr>
-      <td style="text-align:left;padding-left:4px"><b>Cruise</b></td>
-      <td class="filled">${cAlt} ft</td>
-      ${sel ? `<td class="crit">${sel.mp}&quot;</td><td class="crit">${sel.rpm}</td>
-               <td class="filled">${sel.bhp}%</td><td class="filled">${sel.mph} MPH</td>
-               <td class="filled">${sel.lph} L/h</td>`
-            : `<td colspan="5" class="bad">setting not published by the POH at this altitude</td>`}
-      <td class="filled">&mdash;</td><td class="filled">&mdash;</td>
-    </tr>
-    <tr>
-      <td style="text-align:left;padding-left:4px"><b>Alternate</b></td>
-      <td class="filled">${num('altAlt')} ft</td>
-      ${altnRow ? `<td class="filled">${altnRow.mp}&quot;</td><td class="filled">${altnRow.rpm}</td>
-                   <td class="filled">${altnRow.bhp}%</td><td class="filled">${altnRow.mph} MPH</td>
-                   <td class="filled">${altnRow.lph} L/h</td>`
-                : `<td colspan="5" class="bad">${ALTN_SETTING.mp}&quot; / ${ALTN_SETTING.rpm} RPM not obtainable at this altitude</td>`}
-      <td class="filled">${num('altTblTime')} min</td><td class="filled">${fmt(f.altFuel)} L</td>
-    </tr>
-  </table>`;
-
-  const cruiseTable=`<table class="refTable cruiseTable">
-    <tr><th colspan="${rpmList.length*4}">POH CRUISE &mdash; ${cAlt} ft${rows.length&&!rows[0].exact?` (interpolated ${rows[0].loAlt}&ndash;${rows[0].hiAlt} ft)`:''}</th></tr>
-    <tr>${rpmList.map(r=>`<th colspan="4">${r} RPM</th>`).join('')}</tr>
-    <tr>${rpmList.map(()=>'<th>MP</th><th>%</th><th>MPH</th><th>L/h</th>').join('')}</tr>
-    ${Array.from({length:maxRows},(_,i)=>`<tr>${rpmList.map(rp=>{
-      const r=byRpm[rp][i];
-      if(!r) return '<td></td><td></td><td></td><td></td>';
-      const hl = sel && r.mp===sel.mp && r.rpm===sel.rpm ? ' class="hlCell"' : '';
-      return `<td${hl}>${r.mp}</td><td${hl}>${r.bhp}</td><td${hl}>${r.mph}</td><td${hl}>${r.lph.toFixed(1)}</td>`;
-    }).join('')}</tr>`).join('')}
-  </table>`;
-  const body=`
-    <div class="kv">ETOW <span class="filled">${w.towKg}</span> kg&nbsp;&nbsp;&nbsp;ELDW <span class="filled">${w.ldwKg}</span> kg&nbsp;&nbsp;&nbsp;ALTN <span class="filled">${w.altwKg}</span> kg</div>
-    <div style="font-size:9.5px;margin:4px 0 2px">*ADD +5 KTS AT VREF SPEEDS &middot; VNE ${AC_LIMITS.vne} &middot; VNO ${AC_LIMITS.vno} &middot; VFE ${AC_LIMITS.vfe} KIAS &middot; XWIND T/O ${AC_LIMITS.xwindTO} kt &middot; LDG ${AC_LIMITS.xwindLDG} kt</div>
-    <div style="font-size:9.5px;margin:0 0 8px">VA ${spdVal(AFM_SPEEDS.vaMph)} ${u} at ${AC_LIMITS.mtowNormal} kg &rarr; <b>${spdVal(vaFor(w.towKg))} ${u}</b> at ${w.towKg} kg (TOW)</div>
-    ${vTable}
-    ${pohTable}
-    <div style="font-weight:700;margin-top:10px">TAKEOFF AND LANDING DISTANCES</div>
-    ${rwyTable}
-    <div style="font-weight:700;margin-top:10px">CRUISE POWER SETTING &mdash; ${cAlt} ft</div>
-    ${cpsTable}
-    ${tocLabel(f) ? `<div style="font-size:9.5px;font-weight:700;margin:5px 0 8px">${esc(tocLabel(f))}</div>` : ''}
-    ${cruiseTable}`;
-  return pageShell('PERFORMANCE', `<div class="compatto">${body}</div>`, 3, 'font-size:9.5px');
-}
-
-function pageCharts(){
-  const imgs=(window.__chartImgs||[]).slice(0,2);
-  const imgsHTML = imgs.length
-    ? `<div style="display:flex;gap:8px;height:130mm">${imgs.map(src=>`<div style="flex:1;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="${src}" style="max-width:100%;max-height:100%"></div>`).join('')}</div>`
-    : `<div style="border:1px solid #ccc;height:130mm;display:flex;align-items:center;justify-content:center;color:#999;font-size:10.5px">Destination charts</div>`;
-  const rows=[['Track',txt('noteTrack')],['Runway',txt('noteRunway')],['Altitudes',txt('noteAlt')],['Clearance',txt('noteClear')],
-    ['Timing',txt('noteTiming')],['On ground',txt('noteGround')],['Radios',txt('noteRadios')],['Specials',txt('noteSpecials')]];
-  const notesHTML=rows.map(([l,v])=>`<div>${l}: <span class="filled">${esc(v)}</span></div>`).join('');
-  const body=`${imgsHTML}<div class="kv" style="margin-top:10px">${notesHTML}</div>`;
-  return pageShell('DEST CHARTS', body, 4);
-}
-
-/* Le tre sezioni di testo libero ora forniscono BLOCCHI, non pagine: a
-   distribuirli sui fogli ci pensa paginateBlocks(). Un blocco e' l'unita' che
-   non ha senso spezzare — una procedura, il bollettino di un aeroporto, un
-   singolo NOTAM. */
-/* Le fasi del briefing, nell'ordine del volo. Il Touch & Go c'e' solo quando e'
-   segnato; ogni titolo porta il codice dell'aeroporto. Un elenco solo, per
-   l'anteprima e per il PDF. */
-function briefPhases(){
-  const c=(id)=>{ const v=txt(id).trim().toUpperCase(); return v?` (${v})`:''; };
-  return [
-    ['DEP PROCEDURE'+c('dep')+':', 'dep'],
-    ['ENROUTE PROCEDURE:', 'enr'],
-    ...(tngAttivo() ? [[`T&G PROCEDURE (${tngIcaoVal()}):`, 'tng']] : []),
-    ['DEST PROCEDURE'+c('arr')+':', 'dest'],
-    ['ALTN PROCEDURE'+c('altn')+':', 'altn']
-  ];
-}
-function briefingSection(){
-  const block=(title,proc,thr,mit)=>`<div class="kv-wrap filled" style="font-size:10px;line-height:1.6;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid">
-    <div style="font-weight:700;color:#000">${esc(title)}</div>
-    <div>${esc(proc)}</div>
-    <div style="margin-top:6px;color:#000">POSS.THREATS:</div><div>${esc(thr)}</div>
-    <div style="margin-top:6px;color:#000">MITIGATION:</div><div>${esc(mit)}</div>
-  </div>`;
-  const plain=(title,body)=>`<div class="kv-wrap" style="font-size:10px;line-height:1.6;margin-bottom:10px">
-    <div style="border-top:1px dotted #000;margin:6px 0 6px"></div>
-    <div style="font-weight:700">${title}</div><div class="filled">${esc(body)}</div></div>`;
-  return {label:'BRIEFING', blocks:[
-    ...briefPhases().map(([t,p])=>block(t,txt(p+'Proc'),txt(p+'Threats'),txt(p+'Mit'))),
-    plain('AIRCRAFT STATUS', txt('acStatus')),
-    plain('REMARKS', txt('briefRemarks'))
-  ]};
-}
-
 /* NIL al posto del vuoto: un riquadro bianco su un OFP non dice se il bollettino
    manca o se e' stato dimenticato. */
 function orNil(v){ const t=(v||'').trim(); return t||'NIL'; }
@@ -2923,82 +2616,791 @@ function orNil(v){ const t=(v||'').trim(); return t||'NIL'; }
 function altnEqualsDep(){ const a=txt('altn').trim().toUpperCase(), d=txt('dep').trim().toUpperCase(); return !!a && a===d; }
 function withDepFallback(altnVal, depVal){ const v=(altnVal||'').trim(); return v || (altnEqualsDep() ? (depVal||'').trim() : ''); }
 
-function weatherSection(){
-  const other=window.__briefingOther||{};
-  /* un aeroporto senza METAR che ha preso i valori dal campo piu' vicino (usaMetarVicino): lo si dice qui */
-  const vicino=(key)=>{
-    const da=(window.__perfWxDa||{})[key], b=da && !da.stessoAeroporto && (((window.__wxResult||{}).byIcao||{})[da.icao]);
-    const metar=(b && b.metar) || (da && da.metar);
-    return da && !da.stessoAeroporto ? `<div><span class="wx-lbl">NEAREST </span><span class="filled">${esc(da.icao)}, ${esc(String(da.dist))} NM${metar ? ': '+esc(metar) : ''}</span></div>` : '';
-  };
-  const wxBlock=(hdr,icao,metar,speci,taf,key)=>`
-    <div class="wx-box kv-wrap" style="font-size:9.5px;line-height:1.5">
-      <div class="wx-title">${hdr}${icao?` &mdash; ${esc(icao)}`:''}</div>
-      <div><span class="wx-lbl">METAR </span><span class="filled">${esc(orNil(metar))}</span></div>${key && !String(metar||'').trim().replace(WX_NA,'') ? vicino(key) : ''}
-      <div><span class="wx-lbl">SPECI </span><span class="filled">${esc(orNil(speci))}</span></div>
-      <div><span class="wx-lbl">TAF   </span><span class="filled">${esc(orNil(taf))}</span></div>
-    </div>`;
-  const head=`<div style="margin-bottom:6px">
-    <div style="font-weight:700">WEATHER</div>
-    <div style="border-bottom:1px dotted #000;margin-bottom:6px"></div>
-    <div style="text-align:center" class="kv">DATE: <span class="filled">${esc(txt('wxDate'))}</span></div>
-    <div style="text-align:center" class="kv">TIME: <span class="filled">${esc(txt('wxTime'))}</span> UTC</div>
-    ${txt('wxValid').trim()?`<div style="text-align:center" class="kv">VALID: <span class="filled">${esc(txt('wxValid'))}</span></div>`:''}
-  </div>`;
-  const blocks=[head,
-    wxBlock('DEPARTURE AIRPORT', txt('dep'), txt('depMetar'), txt('depSpeci'), txt('depTaf'), 'Dep'),
-    tngAttivo() ? wxBlock('TOUCH &amp; GO', tngIcaoVal(), txt('tngMetar'), txt('tngSpeci'), txt('tngTaf'), 'Tng') : '',
-    wxBlock('DESTINATION AIRPORT', txt('arr'), txt('destMetar'), txt('destSpeci'), txt('destTaf'), 'Dest'),
-    wxBlock('ALTERNATE AIRPORT', txt('altn'),
-      withDepFallback(txt('altnMetar'),txt('depMetar')),
-      withDepFallback(txt('altnSpeci'),txt('depSpeci')),
-      withDepFallback(txt('altnTaf'),txt('depTaf')), 'Altn')
-  ];
-  Object.keys(other).forEach(c=>blocks.push(wxBlock('OTHER AIRPORTS', c, other[c].metar, other[c].speci, other[c].taf)));
-  blocks.push(`<div class="wx-box kv-wrap" style="font-size:9.5px">
-      <div class="wx-title">SIGMET / AIRMET &mdash; FIR</div>
-      <div class="filled">${esc(orNil(txt('sigmetAirmet')))}</div>
-    </div>`);
-  blocks.push(`<div style="margin-top:10px">
-      <div>PIC SIGNATURE: <span class="filled">${esc(txt('picName'))}</span></div>
-      <div>....................</div></div>`);
-  return {label:'AIRCRAFT STATUS &amp; WEATHER', blocks};
+
+/* ============================================================================
+   OFP — IL DOCUMENTO "RIQUADRO"
+   ============================================================================
+   Il riferimento e' il modello OFP_riquadro_ordinato.pdf (14 pagine A4): ogni
+   misura qui sotto viene da li', in millimetri dal bordo alto del foglio.
+
+   UN SOLO IMPAGINATO. rqDocumento() descrive il documento una volta sola, come
+   elenco di pagine fatte di istruzioni di disegno (testo, linea, rettangolo,
+   immagine, grafico di centraggio) in mm. L'anteprima le disegna in SVG
+   (rqSVGPagina), il PDF con jsPDF (rqPDF): righe, a capo e interruzioni di
+   pagina sono decisi una volta e i due non possono divergere.
+
+   LE REGOLE DEL MODELLO
+   - cornice 13-196 mm x 15-282 mm; banda grigia 15-24 mm (grigio 0.824) con
+     DEP - DEST, tipo e marche in Helvetica-Bold 15, ripetuta su ogni pagina;
+   - titolo di sezione Helvetica-Bold 10 a 14,08 mm, con un filetto pieno sotto;
+   - corpo Courier 11, tutto maiuscolo, righe ogni 7,7 mm (21,82 pt). Un campo
+     che non sta scende di mezzo punto alla volta fino a 9 pt e poi va a capo:
+     il testo non si taglia mai;
+   - separatori tratteggiati 3,6/3,6 pt, spessore 0,9 pt; linee piene nere;
+   - il codice dell'aeroporto a pedice in Courier 7,5 (DEP con LILN sotto);
+   - righe tabellari con quattro spazi fra le colonne, tutte sulla stessa
+     linea di base; da compilare a mano "....." senza spazi;
+   - dall'ultima riga al tratteggio 7,64 mm, dal tratteggio alla riga 6,9 mm.
+   Il testo libero (briefing, meteo, NOTAM) continua su pagine nuove con lo
+   stesso titolo, una riga alla volta. */
+const RQ = {
+  X0:13, X1:196, YB0:15, YB1:24, Y1:282,        // cornice e banda grigia
+  L:14.08, R:194.92, CX:104.5,                   // margini del testo, centro della cornice
+  P:7.7,                                         // passo delle righe a corpo 11
+  DOPO_RIGA:7.64, DOPO_TRATTO:6.9,               // riga -> tratteggio -> riga
+  FS:11, FSMIN:9, FSSUB:7.5, FSTIT:10, FSBANDA:15, FSWX:16, FSPIEDE:8,
+  LW:0.3175, LWC:0.201, TRATTO:1.27, GRIGIO:210, // 0,9 pt, 0,57 pt, 3,6 pt
+  Y_BANDA:21.33, Y_TIT:28.35, Y_RIGA_TIT:30.15, Y_CORPO:37.16,
+  Y_FONDO:277, Y_PIEDE:288,
+  SUB_DY:0.9, SUB_GAP:0.53                       // il pedice: piu' in basso e appena staccato
+};
+const RQ_PT = 25.4/72;                            // mm per punto tipografico
+const rqLarg = (s,z)=>String(s).length*(z||RQ.FS)*0.6*RQ_PT;   // Courier: ogni carattere 0,6 em
+const rqPasso = (z)=>RQ.P*(z||RQ.FS)/RQ.FS;
+const UP = (v)=>String(v==null?'':v).toUpperCase();
+
+/* A capo a parole su una larghezza in mm; una parola piu' lunga della riga si
+   spezza (un NOTAM con un URL non deve uscire dal foglio). Le righe vuote
+   restano: separano i paragrafi. */
+function rqSpezza(testo, w, z){
+  const max=Math.max(1, Math.floor(w/rqLarg('X',z)+1e-6));
+  const out=[];
+  String(testo==null?'':testo).split(/\r?\n/).forEach(par=>{
+    par=par.replace(/\s+$/,'');
+    if(!par.trim()){ out.push(''); return; }
+    let riga='';
+    par.trim().split(/ +/).forEach(p=>{
+      while(p.length>max){ if(riga){ out.push(riga); riga=''; } out.push(p.slice(0,max)); p=p.slice(max); }
+      if(!p) return;
+      if(!riga) riga=p;
+      else if(riga.length+1+p.length<=max) riga+=' '+p;
+      else { out.push(riga); riga=p; }
+    });
+    if(riga) out.push(riga);
+  });
+  return out;
+}
+/* Un testo in una larghezza e al massimo `maxRighe` righe: il corpo scende da 11
+   a 9 pt finche' ci sta; a 9 pt prende le righe che servono. */
+function rqAdatta(testo, w, maxRighe, z0){
+  for(let z=z0||RQ.FS; z>=RQ.FSMIN-1e-9; z-=0.5){
+    const r=rqSpezza(testo, w, z);
+    if(r.length<=(maxRighe||1)) return {z, righe:r};
+  }
+  return {z:RQ.FSMIN, righe:rqSpezza(testo, w, RQ.FSMIN)};
 }
 
-/* Anche qui: prima si usava un campo "notams" inesistente, quindi la pagina usciva
-   sempre vuota. Ora legge gli stessi campi che finiscono nel PDF. */
-function notamsSection(){
-  const other=window.__briefingOther||{};
-  /* Un NOTAM per blocco, con una riga di stacco fra l'uno e l'altro: incollati
-     sembrano un unico muro di maiuscole e non si capisce dove finisce il primo.
-     I NOTAM di un aeroporto sono raggruppati a quattro per riquadro, cosi'
-     nessun blocco diventa piu' alto di una pagina e l'intestazione
-     dell'aeroporto si ripete su ogni foglio invece di restare indietro. */
-  const CHUNK=4;
-  const boxes=(lbl,val)=>{
-    const list=String(val||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-    if(!list.length) return [`<div class="wx-box kv-wrap" style="font-size:9.5px;line-height:1.5">
-      <div class="wx-title">${lbl}</div><div class="filled">NIL</div></div>`];
-    const out=[];
-    for(let i=0;i<list.length;i+=CHUNK){
-      const part=list.slice(i,i+CHUNK);
-      out.push(`<div class="wx-box kv-wrap" style="font-size:9.5px;line-height:1.5">
-        <div class="wx-title">${lbl}${i?' &mdash; segue':''} <span style="font-weight:400">(${i+1}-${i+part.length} di ${list.length})</span></div>
-        ${part.map(e=>`<div class="filled notam-entry">${esc(e)}</div>`).join('')}
-      </div>`);
-    }
-    return out;
-  };
-  const blocks=[]
-    .concat(boxes(`DEPARTURE AIRPORT (${esc(txt('dep')||'----')})`, txt('depNotam')))
-    .concat(tngAttivo() ? boxes(`TOUCH &amp; GO (${esc(tngIcaoVal())})`, txt('tngNotam')) : [])
-    .concat(boxes(`DESTINATION AIRPORT (${esc(txt('arr')||'----')})`, txt('destNotam')))
-    .concat(boxes(`ALTERNATE AIRPORT (${esc(txt('altn')||'----')})`, withDepFallback(txt('altnNotam'),txt('depNotam'))));
-  Object.keys(other).forEach(c=>{
-    blocks.push(...boxes(`OTHER AIRPORTS (${esc(c)})`, (other[c].notam||[]).join('\n\n')));
+/* ---------------------------------------------------------- la pagina */
+function rqBanda(){
+  const reg=UP(txt('reg').trim());
+  const ac=AIRCRAFT[reg];
+  const tipo=(ac && ac.model) || (AFM_SPEEDS && AFM_SPEEDS.nome) || 'C172 FR';
+  return `${UP(txt('dep').trim())||'DEP'} - ${UP(txt('arr').trim())||'DEST'}    ${tipo}    ${reg||'REG'}`;
+}
+function rqPagina(doc, titolo){
+  const p={ops:[], titolo:titolo||'', y:RQ.Y_CORPO};
+  p.ops.push({t:'rect', x:RQ.X0, y:RQ.YB0, w:RQ.X1-RQ.X0, h:RQ.YB1-RQ.YB0, fill:RQ.GRIGIO});
+  p.ops.push({t:'rect', x:RQ.X0, y:RQ.YB1, w:RQ.X1-RQ.X0, h:RQ.Y1-RQ.YB1, fill:255});
+  /* la banda: si stringe se le marche o i codici non ci stanno */
+  const bz=Math.min(RQ.FSBANDA, RQ.FSBANDA*(RQ.X1-RQ.X0-6)/Math.max(1, doc.banda.length*RQ.FSBANDA*0.62*RQ_PT));
+  p.ops.push({t:'text', x:RQ.CX, y:RQ.Y_BANDA, s:doc.banda, f:'HB', z:bz, a:'center'});
+  if(titolo){
+    p.ops.push({t:'text', x:RQ.L, y:RQ.Y_TIT, s:UP(titolo), f:'HB', z:RQ.FSTIT});
+    rqLinea(p, RQ.X0, RQ.Y_RIGA_TIT, RQ.X1, RQ.Y_RIGA_TIT, false);
+  }
+  doc.pagine.push(p);
+  return p;
+}
+function rqT(p, x, y, s, z, o){
+  const t=UP(s); if(!t) return;
+  p.ops.push(Object.assign({t:'text', x, y, s:t, f:'C', z:z||RQ.FS}, o||{}));
+}
+function rqLinea(p, x1, y1, x2, y2, tratt){ p.ops.push({t:'line', x1, y1, x2, y2, tr:!!tratt}); }
+const rqTratto = (p, y)=>rqLinea(p, RQ.X0, y, RQ.X1, y, true);
+/* etichetta con il codice a pedice; ritorna la x dove finisce */
+function rqConPedice(p, x, y, et, sub, z, xSub){
+  z=z||RQ.FS; rqT(p, x, y, et, z);
+  const xs = xSub!=null ? xSub : x+rqLarg(et,z)+RQ.SUB_GAP;
+  if(sub) rqT(p, xs, y+RQ.SUB_DY, sub, RQ.FSSUB);
+  return xs+(sub?rqLarg(sub,RQ.FSSUB):0);
+}
+/* il tratteggio interrotto da un'etichetta centrata (DEP con il codice a pedice) */
+function rqDivisore(p, y, et, sub){
+  const w=rqLarg(et)+(sub?RQ.SUB_GAP+rqLarg(sub,RQ.FSSUB):0), x0=RQ.CX-w/2;
+  rqLinea(p, RQ.X0, y, x0-2.82, y, true);
+  rqLinea(p, x0+w+2.82, y, RQ.X1, y, true);
+  rqConPedice(p, x0, y+1.09, et, sub);
+}
+/* titoletto sottolineato a tratteggio (TAKEOFF DATA, LANDING DATA) */
+function rqSottolineato(p, y, s){
+  rqT(p, RQ.L, y, s);
+  rqLinea(p, RQ.L, y+1.49, RQ.L+rqLarg(s)+11, y+1.49, true);
+}
+/* Una riga di testo libero a y = p.y: se il foglio e' pieno, continua su una
+   pagina nuova con lo stesso titolo. Ritorna la pagina su cui ha scritto. */
+function rqRiga(doc, p, x, s, z){
+  if(p.y>RQ.Y_FONDO){ p=rqPagina(doc, p.titolo); }
+  rqT(p, x, p.y, s, z);
+  p.y+=rqPasso(z);
+  return p;
+}
+/* etichetta e testo: il testo comincia sulla stessa riga dopo l'etichetta e va
+   a capo allineato a se stesso. Etichetta e prima riga non si separano. */
+function rqVoce(doc, p, et, testo, o){
+  o=o||{};
+  const z=o.z||RQ.FS, xv=o.xv!=null ? o.xv : RQ.L+rqLarg(et+' ', z);
+  const righe=String(testo||'').trim() ? rqSpezza(UP(testo), RQ.R-xv, z) : [o.vuoto||''];
+  if(p.y+rqPasso(z)*Math.min(2,righe.length)>RQ.Y_FONDO+rqPasso(z)) p=rqPagina(doc, p.titolo);
+  rqT(p, RQ.L, p.y, et, z);
+  righe.forEach((r,i)=>{
+    if(i===0){ rqT(p, xv, p.y, r, z); p.y+=rqPasso(z); }
+    else p=rqRiga(doc, p, xv, r, z);
   });
-  blocks.push(...boxes('ENROUTE NOTAMS', txt('enrouteNotam')));
-  return {label:'NOTAMS', blocks};
+  return p;
+}
+/* Tabella a colonne allineate a sinistra (a destra con a:'r'), quattro spazi
+   fra le colonne, sulla larghezza del contenuto. Se non sta, il corpo scende
+   fino a 9 pt e poi lo spazio fra le colonne a due caratteri. */
+function rqColonne(intest, righe, x0, z0, opz){
+  opz=opz||{};
+  const n=intest.length, larg=intest.map((h,i)=>Math.max(String(h).length, ...righe.map(r=>String(r[i]==null?'':r[i]).length)));
+  const w=x0!=null?RQ.R-(x0):RQ.R-RQ.L;
+  let z=z0||RQ.FS, sep=4;
+  const tot=(z,s)=>rqLarg('X',z)*(larg.reduce((a,b)=>a+b,0)+s*(n-1));
+  while(tot(z,sep)>w && z>RQ.FSMIN) z-=0.5;
+  while(tot(z,sep)>w && sep>2) sep--;
+  const xs=[]; let c=0;
+  larg.forEach((l,i)=>{ xs.push(c); c+=l+sep; });
+  return {z, x:xs.map(v=>(x0!=null?x0:RQ.L)+v*rqLarg('X',z)), larg, a:opz.a||[]};
+}
+function rqRigaColonne(p, cols, y, valori){
+  valori.forEach((v,i)=>{
+    if(v==null || v==='') return;
+    if(cols.a[i]==='r') rqT(p, cols.x[i]+rqLarg('X',cols.z)*cols.larg[i], y, v, cols.z, {a:'right'});
+    else rqT(p, cols.x[i], y, v, cols.z);
+  });
+}
+/* Un blocco che non si divide (i dati di un aeroporto): si disegna su una
+   pagina di prova da y=0, si misura e si sposta dove c'e' posto. */
+function rqBlocco(disegna){
+  const v={ops:[], titolo:'', y:0};
+  const h=disegna(v);
+  return {ops:v.ops, h};
+}
+function rqPosa(doc, p, b, y){
+  if(y+b.h>RQ.Y_FONDO+2){ p=rqPagina(doc, p.titolo); y=p.titolo ? RQ.Y_RIGA_TIT+RQ.DOPO_RIGA : RQ.Y_RIGA_TIT; }
+  b.ops.forEach(o=>{
+    const c=Object.assign({}, o);
+    if('y' in c) c.y+=y;
+    if('y1' in c){ c.y1+=y; c.y2+=y; }
+    p.ops.push(c);
+  });
+  p.y=y+b.h;
+  return p;
+}
+
+/* ---------------------------------------------------------- dati comuni */
+/* Le velocita' di ogni fase, nell'ordine in cui si usano. La lista e' per
+   modello d'aeroplano (AFM_MODELLI[...].fasi), con questa come base: un
+   aeroplano con piu' velocita' (un bimotore: VMC, VYSE...) le aggiunge alla
+   sua lista, con il valore in AFM_MODELLI[...][chiave].mph e la sigla in
+   .sigla, e le righe del documento seguono da sole. VAPP diventa VIAPP e VFAPP
+   quando sottovento e finale hanno velocita' diverse. */
+const VEL_FASI = {
+  decollo:    ['vr','vx','vy','glide'],
+  atterraggio:['app','vx','vy','glide'],
+  tng:        ['vr','app','vx','vy','glide']
+};
+function rqVelocita(fase, v){
+  const M=AFM_SPEEDS, out=[], u=spdLabel();
+  const r=(nome,val)=>out.push({nome, val:`${val} ${u}`});
+  ((M.fasi && M.fasi[fase]) || VEL_FASI[fase]).forEach(k=>{
+    if(k==='vr') r('R', spdVal(v.vrMph));
+    else if(k==='vx') r('X', spdVal(v.vxMph));
+    else if(k==='vy') r('Y', spdVal(v.vyMph));
+    else if(k==='glide') r('BEST GLIDE', spdVal(v.glideMph));
+    else if(k==='app'){
+      const iu=v.approachUp, fd=v.approachDown;
+      if(iu && fd && (iu[0]!==fd[0] || iu[1]!==fd[1])){ r('IAPP', spdRange(iu)); r('FAPP', spdRange(fd)); }
+      else r('APP', spdRange(fd||iu));
+    }
+    else if(M[k] && M[k].mph!=null) r(M[k].sigla||k.toUpperCase(), spdVal(M[k].mph));
+  });
+  return out;
+}
+/* la x a cui stanno i valori delle velocita': dopo la V con il pedice piu' lungo */
+function rqXVelocita(liste){
+  const piu=Math.max(...liste.flat().map(x=>rqLarg(x.nome,RQ.FSSUB)), 0);
+  return RQ.L+rqLarg('V')+RQ.SUB_GAP+piu+rqLarg('    ');
+}
+const rqNum = (v)=> v==null || v==='' || !isFinite(v) ? '-' : String(Math.round(v));
+function rqMargine(ms){
+  const m=ms.filter(Boolean); if(!m.length) return '-';
+  const v=Math.min(...m.map(x=>x.margin));
+  return v<0 ? `${Math.round(v)} ***` : String(Math.round(v));
+}
+
+/* ---------------------------------------------------------- pagina 1: OFP */
+function rqPaginaOFP(doc, f, w, t){
+  const p=rqPagina(doc, 'OFP');
+  /* in alto: missione e data a sinistra, orari stimati a destra */
+  const xVal=RQ.L+rqLarg('FLT MISSION    ');
+  const mis=rqAdatta(UP(txt('mission')), 101.4-xVal, 1);
+  rqT(p, RQ.L, 37.16, 'FLT MISSION');
+  let yL=37.16;
+  mis.righe.forEach((r,i)=>{ rqT(p, xVal, yL, r, mis.z); if(i<mis.righe.length-1) yL+=rqPasso(mis.z); });
+  yL+=RQ.P;
+  rqT(p, RQ.L, yL, 'DATE'); rqT(p, xVal, yL, txt('wxDate'));
+  rqT(p, 135.96, 37.16, 'ESTD');
+  const ora=(v)=>{ v=String(v||'').trim(); return v && !/^[-:]+$/.test(v) ? v+'Z' : ''; };
+  rqConPedice(p, 103.67, 44.86, 'DEP', UP(txt('dep')), RQ.FS, 113.88);  rqT(p, 135.96, 44.86, ora(t.off));
+  rqConPedice(p, 103.67, 52.56, 'DEST', UP(txt('arr')), RQ.FS, 113.88); rqT(p, 135.96, 52.56, ora(t.on));
+  let s=Math.max(0, yL-44.86);                     // la missione su piu' righe sposta tutto in giu'
+  rqLinea(p, 102.46, RQ.Y_RIGA_TIT, 102.46, 61.25+s, false);
+  rqTratto(p, 61.25+s);
+
+  /* masse */
+  const colM=[52.75, 82.49, 112.22];
+  ['ZFW','TOW','LDW'].forEach((h,i)=>rqT(p, colM[i], 68.2+s, h));
+  const est=[w.zfw, w.tow.w, w.ldw.w], max=[num('mzfw'), num('mtow'), num('mldw')];
+  rqT(p, RQ.L, 75.9+s, 'ESTD'); rqT(p, RQ.L, 83.6+s, 'MAX');
+  est.forEach((v,i)=>rqT(p, colM[i], 75.9+s, Math.round(v)+(max[i]>0 && v>max[i]+0.5 ? ' ***' : '')));
+  max.forEach((v,i)=>rqT(p, colM[i], 83.6+s, v>0 ? Math.round(v) : '.....'));
+  rqT(p, RQ.L, 91.29+s, `POB: ${num('pob')>0 ? num('pob') : '.....'}`);
+  rqT(p, RQ.L, 98.99+s, 'ACT ZFW : .....');
+  rqT(p, RQ.L, 106.69+s, 'ACT TOW : .....');
+  rqTratto(p, 114.33+s);
+
+  /* Rotta e quota: tre righe di rotta a disposizione, poi si scende. Il blocco
+     del carburante deve restare dentro la cornice: la rotta che non ci sta
+     continua su una pagina OFP subito dopo questa, e lo si scrive. */
+  let cont=null;
+  const continua=()=>cont || (cont=rqPagina(doc, 'OFP'));
+  rqT(p, RQ.L, 121.22+s, 'ROUTE');
+  const rt=rqAdatta(UP(txt('route')), RQ.R-RQ.L, 3), pz=rqPasso(rt.z);
+  const sMax=RQ.Y_FONDO-252.95;                     // quanto puo' scendere il blocco del carburante
+  const spostaCon=(k)=>s+Math.max(0, 128.92+(k-1)*pz+RQ.P-152.01);
+  let k=rt.righe.length;
+  if(spostaCon(k)>sMax){
+    k=1; while(k<rt.righe.length && spostaCon(k+1)<=sMax) k++;
+    const resto=rt.righe.slice(k-1);
+    rt.righe=rt.righe.slice(0,k-1).concat(['(ROUTE CONTINUES ON THE NEXT PAGE)']);
+    const c=continua();
+    c.y=rqVoce(doc, c, 'ROUTE (CONT.) :', '').y;
+    resto.forEach(r=>{ rqT(c, RQ.L, c.y, r, rt.z); c.y+=pz; });
+  }
+  rt.righe.forEach((r,i)=>rqT(p, RQ.L, 128.92+s+i*pz, r, rt.z));
+  s=spostaCon(rt.righe.length);
+  rqT(p, RQ.L, 152.01+s, `ALT    ${txt('pwrAlt') ? txt('pwrAlt')+' FT' : '.....'}`);
+  rqTratto(p, 169.58+s);
+
+  /* carburante a sinistra, alternato in rotta e alternato a destra */
+  const yF=169.58+s;
+  rqLinea(p, 98.95, yF, 98.95, yF+83.37, false);
+  const xFuel=55.81+rqLarg('FUEL(L)'), xTime=81.08+rqLarg('TIME');
+  rqT(p, 55.81, yF+6.89, 'FUEL(L)'); rqT(p, 81.08, yF+6.89, 'TIME');
+  rqT(p, 100.48, yF+6.89, 'ENRT ALTN');
+  const tm=(v)=>v==null||v===''?'':String(v);
+  const righe=[['TRIP',f.tripFuel,f.tripTime],['CONT',f.contFuel,f.contMin],
+    [`ALTN (${UP(txt('altn'))||'APT'})`,f.altFuel,f.altTime],['FINAL RES',f.finFuel,f.finMin],
+    ['TAXI',f.taxiFuel,f.taxiMin],['MIN BLOCK',f.minBlockFuel,f.minBlockTime],['PLAN BLOCK',f.blockFuel,f.blockTime]];
+  righe.forEach(([l,fu,ti],i)=>{
+    const y=yF+14.59+i*RQ.P;
+    rqT(p, RQ.L, y, l);
+    rqT(p, xFuel, y, fmt(fu), RQ.FS, {a:'right'});
+    rqT(p, xTime, y, tm(ti), RQ.FS, {a:'right'});
+  });
+  const yPB=yF+14.59+6*RQ.P;
+  rqLinea(p, RQ.L, yPB+1.37, 48.54, yPB+1.37, true);
+  rqT(p, RQ.L, yPB+RQ.P, 'EXTRA'); rqT(p, 28.63, yPB+RQ.P, '.........');
+  rqLinea(p, RQ.L, yPB+RQ.P+1.37, 48.54, yPB+RQ.P+1.37, true);
+  rqT(p, RQ.L, yPB+2*RQ.P, 'BLOCK'); rqT(p, 28.63, yPB+2*RQ.P, '.........');
+  rqLinea(p, RQ.L, yPB+2*RQ.P+1.37, 48.54, yPB+2*RQ.P+1.37, true);
+  rqLinea(p, 98.95, yF+41.65, RQ.X1, yF+41.65, false);
+  const colA=[100.48, 122.81, 145.15, 167.48];
+  ['ALTN','DIST','TIME','ALT'].forEach((h,i)=>rqT(p, colA[i], yF+48.61, h));
+  [UP(txt('altn')), num('altDist')>0?num('altDist')+' NM':'', num('altTblTime')>0?num('altTblTime')+' MIN':'', txt('altAlt')?txt('altAlt')+' FT':'']
+    .forEach((v,i)=>rqT(p, colA[i], yF+56.31, v, RQ.FS*Math.min(1, 21.5/Math.max(1,rqLarg(v)))));
+  const yFine=yF+83.37;
+  rqTratto(p, yFine);
+
+  /* sotto: effemeridi e capacita' dei serbatoi. Non sono nel modello, ma un
+     volo che finisce dopo il tramonto o un blocco che non sta nei serbatoi non
+     possono restare fuori dal documento. */
+  const note=daylightPrintLines(f).slice();
+  if(f.blockFuel>USABLE_FUEL_L) note.push(`*** PLAN BLOCK ${fmt(f.blockFuel)} L EXCEEDS THE USABLE FUEL ${USABLE_FUEL_L} L ***`);
+  if(f.climbOverruns) note.push(tocLabel(f));
+  let y=yFine+RQ.DOPO_TRATTO, z=RQ.FSMIN;
+  const tutte=note.flatMap(l=>rqSpezza(UP(l), RQ.R-RQ.L, z));
+  /* in fondo alla pagina se ci stanno, altrimenti sulla pagina che continua l'OFP */
+  let dove=p, passo=Math.min(rqPasso(z), (RQ.Y1-2-y)/Math.max(1,tutte.length-1+0.6));
+  if(passo<4.2){
+    dove=continua(); y=dove.y+(dove.y>RQ.Y_CORPO ? RQ.P : 0); passo=rqPasso(z);
+  }
+  tutte.forEach(l=>{ rqT(dove, RQ.L, y, l, z); y+=passo; });
+  if(dove!==p) dove.y=y;
+}
+
+/* ---------------------------------------------------------- pagina 2: PERFORMANCE */
+function rqBloccoPista(v, y, tabelle){
+  tabelle.forEach((tb,i)=>{
+    if(i){ y+=RQ.DOPO_RIGA-RQ.P; rqTratto(v, y); y+=RQ.DOPO_TRATTO; }
+    const cols=rqColonne(tb.h, tb.r);
+    rqRigaColonne(v, cols, y, tb.h);
+    if(tb.nota) rqT(v, RQ.L, y+RQ.P, tb.nota, RQ.FSMIN);
+    else tb.r.forEach((r,k)=>rqRigaColonne(v, cols, y+RQ.P*(k+1), r));
+    y+=RQ.P*(1+Math.max(1, tb.nota?1:tb.r.length));
+  });
+  return y-RQ.P;                                   // la linea di base dell'ultima riga
+}
+/* un aeroporto: tratteggio con il nome, titoletto, velocita', analisi di pista */
+function rqBloccoAeroporto(o, xVel){
+  return rqBlocco(v=>{
+    rqDivisore(v, 0, o.et, o.icao);
+    rqSottolineato(v, 6.95, o.titolo);
+    let y=6.95+7.69;
+    o.vel.forEach((s,i)=>{
+      rqConPedice(v, RQ.L, y, 'V', s.nome);
+      v.ops[v.ops.length-1].y=y+0.99;             // il pedice delle V, come nel modello
+      rqT(v, xVel, y, s.val);
+      y+=RQ.P;
+    });
+    y=y-RQ.P+RQ.DOPO_RIGA; rqTratto(v, y);
+    rqT(v, RQ.L, y+4.16, 'RUNWAY ANALYSIS');
+    y+=6.46; rqTratto(v, y);
+    y=rqBloccoPista(v, y+RQ.DOPO_TRATTO, o.tabelle);
+    return y+RQ.DOPO_RIGA;
+  });
+}
+const RQ_APT=['APT','PQNH','POAT','PWIND','PA','DA'];
+const RQ_TO=['RWY','PTOW','PWC','TORA','TODA','TORR','TODR','MARGIN','ROC'];
+const RQ_LD=['RWY','PLDW','PWC','LDA','LDR','MARGIN','ROC'];
+function rqTabAPT(g){
+  return g ? {h:RQ_APT, r:[[UP(g.icao)||'-', rqNum(g.qnh), rqNum(g.oat), UP(ventoTold(g)), rqNum(g.pa), rqNum(g.da)]]}
+           : {h:RQ_APT, r:[], nota:'NOT COMPUTED: QNH AND OAT MISSING'};
+}
+function rqTabTO(g, tora, toda){
+  return g ? {h:RQ_TO, r:[[UP(g.rwy)||'-', rqNum(g.mass), g.haveWind?componenteTold(g.head,true):'-',
+      tora?tora.avail:'-', toda?toda.avail:'-', rqNum(g.ground), rqNum(g.total), rqMargine([tora,toda]), rqNum(g.v && g.v.roc)]]}
+           : {h:RQ_TO, r:[], nota:'NOT COMPUTED'};
+}
+function rqTabLD(g, lda){
+  return g ? {h:RQ_LD, r:[[UP(g.rwy)||'-', rqNum(g.mass), g.haveWind?componenteTold(g.head,true):'-',
+      lda?lda.avail:'-', rqNum(g.total), rqMargine([lda]), rqNum(g.v && g.v.roc)]]}
+           : {h:RQ_LD, r:[], nota:'NOT COMPUTED'};
+}
+function rqPaginePerformance(doc, f, w){
+  let p=rqPagina(doc, 'PERFORMANCE');
+  const told=window.__told || computeTold(), L=told.legs||{};
+  const vel=(g,m)=>(g && g.v) || vspeedsFor(m,0);
+  const vDep=rqVelocita('decollo', vel(L.dep, w.tow.w));
+  const vTng=tngAttivo() ? rqVelocita('tng', vel(L.tngTo||L.tngLdg, w.tow.w)) : [];
+  const xVel=rqXVelocita([vDep, vTng]);
+  /* le masse stimate accanto all'etichetta, i puntini sotto per quelle vere;
+     le colonne del modello (14,08 / 40,5 / 66,92 mm) si spostano solo se il
+     testo non lascia i quattro spazi */
+  let xm=RQ.L;
+  [['TOW',w.tow.w,14.08],['LAW',w.ldw.w,40.5],['ALTN',w.altw.w,66.92]].forEach(([l,m,x])=>{
+    x=Math.max(x, xm);
+    const s=`${l} ${Math.round(m)}`;
+    rqT(p, x, 37.16, s);
+    rqT(p, x, 44.86, '.....');
+    xm=x+rqLarg(s+'    ');
+  });
+  rqT(p, RQ.L, 52.56, '* +5 KTS FOR VREF');
+  let y=65.03;
+  p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEP', icao:UP(txt('dep')), titolo:'TAKEOFF DATA', vel:vDep,
+    tabelle:[rqTabAPT(L.dep), rqTabTO(L.dep, told.tora, told.toda)]}, xVel), y);
+  if(tngAttivo()){
+    p=rqPosa(doc, p, rqBloccoAeroporto({et:'T&G', icao:tngIcaoVal(), titolo:'TOUCH AND GO DATA', vel:vTng,
+      tabelle:[rqTabAPT(L.tngLdg||L.tngTo), rqTabLD(L.tngLdg, told.ldaTng), rqTabTO(L.tngTo, told.toraTng, told.todaTng)]}, xVel), p.y);
+  }
+  /* crociera: il settaggio scelto e quello dell'alternato, con i due di
+     riferimento della tabella POH a quella quota (minimo consumo, massima
+     velocita') come MAP/RPM */
+  const riga=(alt, sel)=>{
+    const tab=cruiseRowsAt(alt);
+    const eco=tab.length ? tab.reduce((a,b)=>b.lph<a.lph?b:a) : null;
+    const pwr=tab.length ? tab.reduce((a,b)=>b.mph>a.mph?b:a) : null;
+    const mr=(r)=>r ? `${r.mp}/${r.rpm}` : '.....';
+    return sel ? [String(alt), String(sel.mp), String(sel.rpm), String(sel.bhp), String(spdVal(sel.mph)), String(sel.lph), mr(eco), mr(pwr)]
+               : [String(alt), '.....', '.....', '.....', '.....', '.....', mr(eco), mr(pwr)];
+  };
+  const cAlt=num('pwrAlt'), altnA=num('altAlt');
+  const rows=[riga(cAlt, currentPowerRow())];
+  if(altnA>0) rows.push(riga(altnA, altnSettingAt(altnA).row));
+  const blocco=rqBlocco(v=>{
+    rqTratto(v, 0);
+    rqT(v, RQ.L, 6.14, 'CRUISE PWR SETTINGS');
+    rqTratto(v, 9.93);
+    const cols=rqColonne(['ALT','MAP','RPM','PWR %','TAS','F/F','BEST ECO','BEST PWR'], rows);
+    let y=16.94;
+    rqRigaColonne(v, cols, y, ['ALT','MAP','RPM','PWR %','TAS','F/F','BEST ECO','BEST PWR']);
+    rows.forEach(r=>{ y+=RQ.P; rqRigaColonne(v, cols, y, r); });
+    if(f.climbOverruns){ y+=RQ.P; rqT(v, RQ.L, y, tocLabel(f), RQ.FSMIN); }
+    return y+RQ.DOPO_RIGA;
+  });
+  p=rqPosa(doc, p, blocco, Math.max(p.y-RQ.DOPO_RIGA+RQ.DOPO_RIGA, p.y));
+}
+
+/* ---------------------------------------------------------- pagina 3: atterraggi */
+function rqPaginaAtterraggi(doc, w){
+  let p=rqPagina(doc, '');
+  const told=window.__told || computeTold(), L=told.legs||{};
+  const vel=(g,m)=>(g && g.v) || vspeedsFor(m,0);
+  const vDest=rqVelocita('atterraggio', vel(L.dest, w.ldw.w)), vAltn=rqVelocita('atterraggio', vel(L.altn, w.altw.w));
+  const xVel=rqXVelocita([vDest, vAltn]);
+  p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEST', icao:UP(txt('arr')), titolo:'LANDING DATA', vel:vDest,
+    tabelle:[rqTabAPT(L.dest), rqTabLD(L.dest, told.lda)]}, xVel), RQ.Y_RIGA_TIT);
+  p=rqPosa(doc, p, rqBloccoAeroporto({et:'ALTN', icao:UP(txt('altn')), titolo:'LANDING DATA', vel:vAltn,
+    tabelle:[rqTabAPT(L.altn), rqTabLD(L.altn, told.ldaAltn)]}, xVel), p.y);
+}
+
+/* ---------------------------------------------------------- pagina 4: BRIEFING */
+function rqPaginaBriefing(doc){
+  let p=rqPagina(doc, 'BRIEFING');
+  const fasi=[['DEP PROC :','dep'],['ENROUTE PROC:','enr']]
+    .concat(tngAttivo() ? [['T&G PROC :','tng']] : [])
+    .concat([['DEST PROC :','dest'],['ALTN PROC :','altn']]);
+  fasi.forEach(([et,k],i)=>{
+    if(i) p.y+=RQ.P;                                // una riga vuota fra le voci
+    p=rqVoce(doc, p, et, txt(k+'Proc'));
+    p.y+=RQ.P;
+    const thr=txt(k+'Threats').trim(), mit=txt(k+'Mit').trim();
+    p=rqVoce(doc, p, 'TEM :', [thr, mit ? 'MIT: '+mit : ''].filter(Boolean).join(' / '));
+  });
+  /* lo stato dell'aeroplano: titolo fra due linee piene */
+  if(p.y-RQ.P+6.83+3.85+1.3+RQ.P*3>RQ.Y_FONDO) p=rqPagina(doc, p.titolo), p.y+=RQ.P-6.83;
+  let y=p.y-RQ.P+6.83;
+  rqLinea(p, RQ.X0, y, RQ.X1, y, false);
+  p.ops.push({t:'text', x:RQ.L, y:y+3.85, s:'AIRCRAFT STATUS', f:'HB', z:RQ.FSTIT});
+  rqLinea(p, RQ.X0, y+5.15, RQ.X1, y+5.15, false);
+  p.y=y+5.15+RQ.DOPO_TRATTO;
+  const yLim=p.y;
+  p=rqVoce(doc, p, 'LIMITATIONS :', txt('acStatus'));
+  const yTr=Math.max(p.y-RQ.P+RQ.DOPO_RIGA, yLim+33.84);
+  if(yTr+RQ.DOPO_TRATTO>RQ.Y_FONDO) p=rqPagina(doc, p.titolo);
+  else { rqTratto(p, yTr); p.y=yTr+RQ.DOPO_TRATTO; }
+  p=rqVoce(doc, p, 'REMARKS :', txt('briefRemarks'));
+}
+
+/* ---------------------------------------------------------- pagina 5: WEATHER */
+/* SIGMET e AIRMET stanno nello stesso campo (sigmetAirmet): si dividono per
+   paragrafo, secondo come comincia. Quello che non dice di essere un AIRMET
+   va sotto SIG MET. */
+function rqSigmetAirmet(){
+  const par=String(txt('sigmetAirmet')||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  return { airmet: par.filter(x=>/^AIRMET\b/i.test(x)).join('\n'),
+           sigmet: par.filter(x=>!/^AIRMET\b/i.test(x)).join('\n') };
+}
+function rqVicino(key){
+  const da=(window.__perfWxDa||{})[key];
+  if(!da || da.stessoAeroporto) return '';
+  const b=(((window.__wxResult||{}).byIcao||{})[da.icao]);
+  const m=(b && b.metar) || da.metar || '';
+  return `NEAREST ${da.icao} ${da.dist} NM${m ? ': '+m : ''}`;
+}
+function rqPaginaWeather(doc){
+  let p=rqPagina(doc, 'WEATHER');
+  let x=rqConPedice(p, RQ.L, 37.16, 'DEP', UP(txt('dep')));
+  x=rqConPedice(p, x+rqLarg(' '), 37.16, '- DEST', UP(txt('arr')));
+  rqT(p, Math.max(82.61, x+rqLarg('  ')), 37.16, `DATE : ${txt('wxDate')}`);
+  rqT(p, Math.max(127.15, x+rqLarg('  ')+rqLarg('DATE : 00.00.0000  ')), 37.16, `TIME : ${txt('wxTime') ? txt('wxTime')+' UTC' : ''}`);
+  p.y=37.16+RQ.P;
+  const sezione=(et, righe)=>{
+    p.y+=RQ.P;                                      // una riga vuota fra le voci
+    const r=righe.filter(x=>x && String(x).trim());
+    if(!r.length){ p=rqVoce(doc, p, et, ''); return; }
+    p=rqVoce(doc, p, et, r[0]);
+    r.slice(1).forEach(l=>rqSpezza(UP(l), RQ.R-RQ.L-rqLarg('  '), RQ.FS).forEach((s,i)=>{ p=rqRiga(doc, p, RQ.L+(i?rqLarg('  '):0), s); }));
+  };
+  /* il bollettino con la sua sigla davanti una volta sola (i METAR del briefing
+     cominciano gia' con METAR, quelli delle stazioni automatiche no) */
+  const sigla=(tipo, v)=>{ v=String(v||'').trim(); return !v || v===WX_NA ? `${tipo} NIL` : (new RegExp('^'+tipo+'\\b','i').test(v) ? v : `${tipo} ${v}`); };
+  const bollettini=(icao, metar, speci, taf, key)=>{
+    const out=[sigla('METAR', metar)];
+    const v=key && !(String(metar||'').trim() && String(metar).trim()!==WX_NA) ? rqVicino(key) : '';
+    if(v) out.push(v);
+    if(String(speci||'').trim()) out.push(sigla('SPECI', speci));
+    out.push(sigla('TAF', taf));
+    return icao ? out : [];
+  };
+  const sa=rqSigmetAirmet();
+  sezione('AIRMET:', [sa.airmet || 'NIL']);
+  sezione('SIG MET :', [sa.sigmet || 'NIL']);
+  sezione('DEPARTURE AIRPORT :', [UP(txt('dep'))].concat(bollettini(txt('dep'), txt('depMetar'), txt('depSpeci'), txt('depTaf'), 'Dep')));
+  sezione('DESTINATION AIRPORT :', [UP(txt('arr'))].concat(bollettini(txt('arr'), txt('destMetar'), txt('destSpeci'), txt('destTaf'), 'Dest')));
+  /* gli altri aeroporti: il Touch & Go e quelli in piu' del briefing */
+  const altri=[];
+  if(tngAttivo()) altri.push(`${tngIcaoVal()} (T&G)`, ...bollettini(tngIcaoVal(), txt('tngMetar'), txt('tngSpeci'), txt('tngTaf'), 'Tng'));
+  const other=window.__briefingOther||{};
+  Object.keys(other).forEach(c=>altri.push(c, ...bollettini(c, other[c].metar, other[c].speci, other[c].taf)));
+  sezione('OTHER AIRPORT :', altri);
+  sezione('DESTINATION ALTERNATE :', [UP(txt('altn'))].concat(bollettini(txt('altn'),
+    withDepFallback(txt('altnMetar'),txt('depMetar')), withDepFallback(txt('altnSpeci'),txt('depSpeci')),
+    withDepFallback(txt('altnTaf'),txt('depTaf')), 'Altn')));
+  sezione('ENROUTE ALTERNATE :', []);
+  p.y+=RQ.P;
+  p=rqRiga(doc, p, RQ.L, 'AIRPORT LIST ENDED');
+}
+
+/* ---------------------------------------------------------- immagini */
+/* Larghezza e altezza di un'immagine dai suoi byte (PNG o JPEG): servono
+   all'impaginato, che si calcola prima di disegnare. */
+const RQ_DIM=new Map();
+function rqDimImg(src){
+  if(RQ_DIM.has(src)) return RQ_DIM.get(src);
+  let d=null;
+  try{
+    const i0=src.indexOf(',');
+    const bin=atob(src.slice(i0+1, i0+1+262144));
+    const u=(i)=>bin.charCodeAt(i);
+    if(u(0)===0x89 && bin.slice(1,4)==='PNG') d={w:((u(16)<<24)|(u(17)<<16)|(u(18)<<8)|u(19))>>>0, h:((u(20)<<24)|(u(21)<<16)|(u(22)<<8)|u(23))>>>0};
+    else if(u(0)===0xFF && u(1)===0xD8){
+      let i=2;
+      while(i+9<bin.length){
+        if(u(i)!==0xFF){ i++; continue; }
+        const m=u(i+1);
+        if(m>=0xC0 && m<=0xCF && m!==0xC4 && m!==0xC8 && m!==0xCC){ d={h:(u(i+5)<<8)|u(i+6), w:(u(i+7)<<8)|u(i+8)}; break; }
+        i+=2+((u(i+2)<<8)|u(i+3));
+      }
+    }
+  }catch(e){ d=null; }
+  if(!d || !(d.w>0 && d.h>0)) d={w:4, h:3};
+  RQ_DIM.set(src, d);
+  return d;
+}
+/* Una o due immagini in un riquadro: due si mettono affiancate o una sopra
+   l'altra, come vengono piu' grandi. */
+function rqImmagini(p, imgs, x, y, w, h){
+  const dims=imgs.map(im=>im.w ? {w:im.w, h:im.h} : rqDimImg(im.src));
+  const fit=(d, W, H)=>{ const k=Math.min(W/d.w, H/d.h); return {w:d.w*k, h:d.h*k}; };
+  const put=(im, d, bx, by, bw, bh)=>{ const g=fit(d,bw,bh); p.ops.push({t:'img', src:im.src, fmt:im.fmt, x:bx+(bw-g.w)/2, y:by+(bh-g.h)/2, w:g.w, h:g.h}); };
+  if(imgs.length===1) return put(imgs[0], dims[0], x, y, w, h);
+  const G=4;
+  const aff=Math.min(...dims.map(d=>fit(d,(w-G)/2,h).w*fit(d,(w-G)/2,h).h));
+  const pil=Math.min(...dims.map(d=>fit(d,w,(h-G)/2).w*fit(d,w,(h-G)/2).h));
+  if(aff>=pil){ put(imgs[0],dims[0],x,y,(w-G)/2,h); put(imgs[1],dims[1],x+(w+G)/2,y,(w-G)/2,h); }
+  else { put(imgs[0],dims[0],x,y,w,(h-G)/2); put(imgs[1],dims[1],x,y+(h+G)/2,w,(h-G)/2); }
+}
+const rqFmt=(src)=>/^data:image\/png/i.test(src) ? 'PNG' : 'JPEG';
+
+/* ---------------------------------------------------------- WX CHARTS */
+/* Le cartine del briefing (window.__wxCharts): una alta per pagina, due basse
+   insieme, come prima. Senza cartine resta una pagina con NIL. */
+function rqPagineWxCharts(doc){
+  const charts=(window.__wxCharts||[]).filter(c=>c && c.dataUrl);
+  const Y0=36, Y1=RQ.Y1-3, W=RQ.R-RQ.L, H=Y1-Y0, mezza=(H-6)/2;
+  const bassa=(c)=>W*c.h/c.w<=mezza+0.5;
+  const pagine=[];
+  for(let i=0;i<charts.length;){
+    if(bassa(charts[i]) && i+1<charts.length && bassa(charts[i+1])){ pagine.push([charts[i],charts[i+1]]); i+=2; }
+    else { pagine.push([charts[i]]); i+=1; }
+  }
+  if(!pagine.length) pagine.push([]);
+  pagine.forEach(gr=>{
+    const p=rqPagina(doc, '');
+    rqT(p, RQ.L, 31.6, 'WX CHARTS', RQ.FSWX);
+    if(!gr.length){ rqT(p, RQ.L, 31.6+RQ.P*1.6, 'NIL'); return; }
+    if(gr.length===1) rqImmagini(p, [{src:gr[0].dataUrl, w:gr[0].w, h:gr[0].h, fmt:'JPEG'}], RQ.L, Y0, W, H);
+    else gr.forEach((c,i)=>rqImmagini(p, [{src:c.dataUrl, w:c.w, h:c.h, fmt:'JPEG'}], RQ.L, Y0+i*(mezza+6), W, mezza));
+  });
+}
+
+/* ---------------------------------------------------------- NOTAM */
+function rqPagineNotam(doc){
+  let p=rqPagina(doc, 'NOTAM');
+  const blocco=(et, testo, i)=>{
+    if(i) p.y+=RQ.P;
+    const voci=String(testo||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    p=rqVoce(doc, p, et, voci.length ? '' : 'NIL');
+    voci.forEach((v,k)=>{
+      if(k) p.y+=RQ.P*0.5;
+      rqSpezza(UP(v), RQ.R-RQ.L, RQ.FS).forEach(s=>{ p=rqRiga(doc, p, RQ.L, s); });
+    });
+  };
+  const other=window.__briefingOther||{};
+  let i=0;
+  blocco(`DEPARTURE AIRPORT : ${UP(txt('dep'))}`, txt('depNotam'), i++);
+  if(tngAttivo()) blocco(`T&G AIRPORT : ${tngIcaoVal()}`, txt('tngNotam'), i++);
+  blocco(`DESTINATION AIRPORT : ${UP(txt('arr'))}`, txt('destNotam'), i++);
+  blocco(`DESTINATION ALTERNATE : ${UP(txt('altn'))}`, withDepFallback(txt('altnNotam'),txt('depNotam')), i++);
+  Object.keys(other).forEach(c=>blocco(`OTHER AIRPORT : ${c}`, (other[c].notam||[]).join('\n\n'), i++));
+  blocco('ENROUTE :', txt('enrouteNotam'), i++);
+}
+
+/* ---------------------------------------------------------- carte degli aeroporti */
+/* Fino a due immagini per pagina (window.__depChartImgs, __chartImgs,
+   __otherChartImgs, caricate allo Step 6). Le note operative della
+   destinazione stanno sotto le sue carte, solo quelle scritte. */
+function rqPaginaCarte(doc, titolo, imgs, note){
+  const p=rqPagina(doc, titolo);
+  const righe=(note||[]).filter(([,v])=>String(v||'').trim()).flatMap(([l,v])=>{
+    const xv=RQ.L+rqLarg(l+' : ');
+    return rqSpezza(UP(v), RQ.R-xv, RQ.FS).map((s,i)=>({l:i?'':l+' :', x:xv, s}));
+  });
+  const yNote=RQ.Y_FONDO-(righe.length-1)*RQ.P;
+  const fondo=righe.length ? yNote-RQ.P : RQ.Y1-3;
+  if(imgs.length) rqImmagini(p, imgs.slice(0,2).map(src=>({src, fmt:rqFmt(src)})), RQ.L, RQ.Y_CORPO-5.5, RQ.R-RQ.L, fondo-(RQ.Y_CORPO-5.5));
+  righe.forEach((r,i)=>{ const y=yNote+i*RQ.P; if(r.l) rqT(p, RQ.L, y, r.l); rqT(p, r.x, y, r.s); });
+}
+
+/* ---------------------------------------------------------- REFERENCE DATA */
+function rqPaginaReference(doc, f, w){
+  let p=rqPagina(doc, 'REFERENCE DATA');
+  const u=spdLabel(), S=AFM_SPEEDS;
+  p=rqVoce(doc, p, 'LIMITS :', `VNE ${AC_LIMITS.vne}    VNO ${AC_LIMITS.vno}    VFE ${AC_LIMITS.vfe} KIAS`);
+  p=rqRiga(doc, p, RQ.L+rqLarg('LIMITS : '), `MAX XWIND T/O ${AC_LIMITS.xwindTO} KT    LDG ${AC_LIMITS.xwindLDG} KT`);
+  p=rqRiga(doc, p, RQ.L+rqLarg('LIMITS : '), `VA ${spdVal(S.vaMph)} ${u} AT ${AC_LIMITS.mtowNormal} KG    ${spdVal(vaFor(w.towKg))} ${u} AT TOW ${w.towKg} KG`);
+  p.y+=RQ.P;
+  const tab=(intest, righe, a, z)=>{
+    const cols=rqColonne(intest, righe, null, z||RQ.FS, {a}), P=rqPasso(cols.z);
+    if(p.y+P*2>RQ.Y_FONDO) p=rqPagina(doc, p.titolo);
+    rqRigaColonne(p, cols, p.y, intest); p.y+=P;
+    righe.forEach(r=>{ if(p.y>RQ.Y_FONDO){ p=rqPagina(doc, p.titolo); rqRigaColonne(p, cols, p.y, intest); p.y+=P; } rqRigaColonne(p, cols, p.y, r); p.y+=P; });
+  };
+  p=rqRiga(doc, p, RQ.L, `AFM SPEEDS (${u}) - ${S.manuale}`);
+  tab(['', '850 KG', '1000 KG', '1157 KG'], [
+    ['VR / 15 M', ...S.vr.mph.map(spdVal)],
+    ['VY SL', ...S.vy.mph.map(r=>spdVal(r[0]))],
+    ['ROC SL FT/MIN', ...S.vy.roc.map(r=>r[0])]
+  ].map(r=>r.map(String)), ['', 'r', 'r', 'r']);
+  [['VX', `${spdVal(S.vx.mph)} ${u}`], ['BEST GLIDE', `${spdVal(S.glide.mph)} ${u}`],
+   ['APPROACH FLAP UP', `${spdRange(S.approach.up)} ${u}`], ['APPROACH FLAP DOWN', `${spdRange(S.approach.down)} ${u}`],
+   ['VREF FLAP 40', `${spdVal(S.vrefLdg.mph)} ${u}`],
+   ['STALL UP/20/40', `${spdVal(S.stall.up)} / ${spdVal(S.stall.f20)} / ${spdVal(S.stall.f40)} ${u}`]]
+   .forEach(([l,v])=>{ p=rqRiga(doc, p, RQ.L, `${l}    ${v}`); });
+  /* la tabella di crociera del POH alla quota pianificata: le combinazioni
+     MAP/RPM pubblicate, con quella scelta segnata */
+  const cAlt=num('pwrAlt'), righe=cruiseRowsAt(cAlt), sel=currentPowerRow();
+  if(righe.length){
+    p.y+=RQ.P;
+    p=rqRiga(doc, p, RQ.L, `POH CRUISE ${cAlt} FT${!righe[0].exact ? ` (INTERPOLATED ${righe[0].loAlt}-${righe[0].hiAlt} FT)` : ''}`);
+    tab(['RPM','MAP','PWR %',`TAS ${u}`,'F/F L/H',''], righe.map(r=>[r.rpm, r.mp, r.bhp, spdVal(r.mph), r.lph.toFixed(1),
+      sel && r.mp===sel.mp && r.rpm===sel.rpm ? '<- SELECTED' : ''].map(String)), ['r','r','r','r','r',''], RQ.FSMIN);
+  }
+}
+
+/* ---------------------------------------------------------- MASS AND BALANCE */
+function rqPaginaMB(doc, w){
+  const p=rqPagina(doc, 'MASS AND BALANCE');
+  const z=9, P9=rqPasso(z)*0.86;
+  const reg=txt('acSelect')==='CUSTOM' ? txt('reg') : txt('acSelect');
+  rqT(p, RQ.L, RQ.Y_CORPO, `A/C ${UP(reg)}    POB ${num('pob')}`);
+  const sh=mbSheetRows(w);
+  const riga=(r)=>[UP(r[0]), fmt(r[1]), r[1]>0 ? r[2].toFixed(3) : '--', fmt(r[3])];
+  const tutte=[...sh.load, sh.zfw, ...sh.fuel, ...sh.out].map(riga);
+  const cols=rqColonne(['ITEM','WEIGHT KG','ARM M','MOMENT KG M'], tutte, null, z, {a:['','r','r','r']});
+  let y=RQ.Y_CORPO+RQ.P;
+  rqRigaColonne(p, cols, y, ['','WEIGHT KG','ARM M','MOMENT KG M']);
+  const gruppo=(tit, righe)=>{
+    y+=P9; rqT(p, RQ.L, y, tit, z);
+    rqLinea(p, RQ.L, y+1.2, RQ.R, y+1.2, false);
+    righe.forEach(r=>{ y+=P9; rqRigaColonne(p, cols, y, riga(r)); });
+  };
+  gruppo('WEIGHT CALCULATION', [...sh.load, sh.zfw]);
+  gruppo('FUEL CALCULATION', sh.fuel);
+  gruppo('RESULT', sh.out);
+  const towChk=cgCheck(w.tow.w,w.tow.arm,'normal'), lim=cgLimits(w.tow.w,'normal'), util=cgCheck(w.tow.w,w.tow.arm,'utility');
+  y+=RQ.P;
+  [`LIMITS: MTOW/MLW ${num('mtow')} KG - BAGGAGE ${MAX_BAGGAGE_KG} KG - FUEL ${USABLE_FUEL_L} L (${USABLE_FUEL_USG} USG)`,
+   `CG T/O ${w.tow.arm.toFixed(3)} M - NORMAL ENVELOPE ${lim.fwd}-${lim.aft} M - ${towChk.ok ? 'WITHIN LIMITS' : '*** OUT OF LIMITS ***'}`,
+   `CATEGORY AVAILABLE: ${util.ok ? 'UTILITY AND NORMAL' : 'NORMAL'} - VA AT ${w.towKg} KG = ${spdVal(vaFor(w.towKg))} ${spdLabel()}`]
+   .forEach(l=>rqSpezza(l, RQ.R-RQ.L, z).forEach(s=>{ rqT(p, RQ.L, y, s, z); y+=P9; }));
+  const rem=UP(txt('mbRemarks').trim());
+  const remRighe=rem ? rqSpezza(rem, RQ.R-RQ.L-rqLarg('REMARKS : ',z), z) : [];
+  const yRem=RQ.Y_FONDO-Math.max(0,remRighe.length-1)*P9;
+  const chartTop=y+1, chartH=Math.max(40, yRem-RQ.P-chartTop);
+  p.ops.push({t:'text', x:RQ.L, y:chartTop+2, s:'CENTER OF GRAVITY MOMENT ENVELOPE', f:'C', z:z});
+  p.ops.push({t:'cg', x:RQ.L, y:chartTop+3, w:RQ.R-RQ.L, h:chartH-3});
+  rqT(p, RQ.L, yRem, 'REMARKS :', z);
+  remRighe.forEach((s,i)=>rqT(p, RQ.L+rqLarg('REMARKS : ',z), yRem+i*P9, s, z));
+}
+
+/* ---------------------------------------------------------- il documento */
+function rqDocumento(f, w, t){
+  const doc={pagine:[], banda:rqBanda()};
+  rqPaginaOFP(doc, f, w, t);
+  rqPaginePerformance(doc, f, w);
+  rqPaginaAtterraggi(doc, w);
+  rqPaginaBriefing(doc);
+  rqPaginaWeather(doc);
+  rqPagineWxCharts(doc);
+  rqPagineNotam(doc);
+  rqPaginaCarte(doc, 'DEPARTURE CHARTS', (window.__depChartImgs||[]).slice(0,2));
+  rqPaginaCarte(doc, 'DESTINATION CHARTS', (window.__chartImgs||[]).slice(0,2),
+    [['TRACK','noteTrack'],['RUNWAY','noteRunway'],['ALTITUDES','noteAlt'],['CLEARANCE','noteClear'],
+     ['TIMING','noteTiming'],['ON GROUND','noteGround'],['RADIOS','noteRadios'],['SPECIALS','noteSpecials']].map(([l,id])=>[l,txt(id)]));
+  rqPaginaCarte(doc, 'OTHER AIRPORT CHARTS', (window.__otherChartImgs||[]).slice(0,2));
+  rqPaginaReference(doc, f, w);
+  rqPaginaMB(doc, w);
+  rqPagina(doc, '');                                // pagina libera per gli appunti, come nel modello
+  return doc;
+}
+/* il pie' di pagina, come prima: "Page X of Y | C172 FR REG | OFP" e il PIC */
+function rqPiede(n, tot){
+  const reg=UP(txt('reg').trim());
+  return {sx:`Page ${n} of ${tot} | C172 FR${reg?' '+reg:''} | OFP`, dx:UP(txt('picName').trim())||'PIC'};
+}
+
+/* ---------------------------------------------------------- disegno: SVG */
+const RQ_FAM={C:'"Courier New",Courier,monospace', H:'Helvetica,Arial,sans-serif', HB:'Helvetica,Arial,sans-serif'};
+const rqAttr=(v)=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function rqSVGTesto(o){
+  const anc=o.a==='center'?' text-anchor="middle"':o.a==='right'?' text-anchor="end"':'';
+  return `<text x="${o.x.toFixed(2)}" y="${o.y.toFixed(2)}" font-family='${RQ_FAM[o.f]}' font-size="${(o.z*RQ_PT).toFixed(3)}"${o.f==='HB'?' font-weight="700"':''}${anc} xml:space="preserve">${esc(o.s).replace(/>/g,'&gt;')}</text>`;
+}
+function rqSVGPagina(p, n, tot, w){
+  const k=(v)=>Number(v).toFixed(2);
+  let s='';
+  p.ops.forEach(o=>{
+    if(o.t==='rect') s+=`<rect x="${k(o.x)}" y="${k(o.y)}" width="${k(o.w)}" height="${k(o.h)}" fill="rgb(${o.fill},${o.fill},${o.fill})" stroke="#000" stroke-width="${RQ.LWC}"/>`;
+    else if(o.t==='line') s+=`<line x1="${k(o.x1)}" y1="${k(o.y1)}" x2="${k(o.x2)}" y2="${k(o.y2)}" stroke="#000" stroke-width="${RQ.LW}"${o.tr?` stroke-dasharray="${RQ.TRATTO} ${RQ.TRATTO}"`:''}/>`;
+    else if(o.t==='text') s+=rqSVGTesto(o);
+    else if(o.t==='img') s+=`<image href="${rqAttr(o.src)}" x="${k(o.x)}" y="${k(o.y)}" width="${k(o.w)}" height="${k(o.h)}" preserveAspectRatio="xMidYMid meet"/>`;
+    else if(o.t==='cg'){
+      /* il grafico di centraggio dell'interfaccia, portato nel riquadro */
+      const px=4, inner=cgChartSVG(w, {w:Math.round(o.w*px), h:Math.round(o.h*px)});
+      s+=inner.replace(/^<svg[^>]*>/, `<svg x="${k(o.x)}" y="${k(o.y)}" width="${k(o.w)}" height="${k(o.h)}" viewBox="0 0 ${Math.round(o.w*px)} ${Math.round(o.h*px)}" font-family="Helvetica,Arial,sans-serif">`);
+    }
+  });
+  const pd=rqPiede(n, tot);
+  s+=rqSVGTesto({x:RQ.X0, y:RQ.Y_PIEDE, s:pd.sx, f:'C', z:RQ.FSPIEDE});
+  s+=rqSVGTesto({x:RQ.X1, y:RQ.Y_PIEDE, s:pd.dx, f:'C', z:RQ.FSPIEDE, a:'right'});
+  return `<div class="page riq" data-page="${n}"><svg class="riq-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OFP page ${n} of ${tot}">${s}</svg></div>`;
+}
+
+/* ---------------------------------------------------------- disegno: PDF */
+function rqPDF(doc, d, w){
+  const tot=d.pagine.length;
+  d.pagine.forEach((p,i)=>{
+    if(i) doc.addPage();
+    p.ops.forEach(o=>{
+      if(o.t==='rect'){
+        doc.setLineDash([],0); doc.setLineWidth(RQ.LWC); doc.setDrawColor(0); doc.setFillColor(o.fill,o.fill,o.fill);
+        doc.rect(o.x, o.y, o.w, o.h, 'FD');
+      }else if(o.t==='line'){
+        doc.setDrawColor(0); doc.setLineWidth(RQ.LW); doc.setLineDash(o.tr?[RQ.TRATTO,RQ.TRATTO]:[],0);
+        doc.line(o.x1, o.y1, o.x2, o.y2);
+        doc.setLineDash([],0);
+      }else if(o.t==='text'){
+        doc.setFont(o.f==='C'?'courier':'helvetica', o.f==='HB'?'bold':'normal');
+        doc.setFontSize(o.z); doc.setTextColor(0);
+        doc.text(o.s, o.x, o.y, o.a ? {align:o.a} : undefined);
+      }else if(o.t==='img'){
+        try{ doc.addImage(o.src, o.fmt||rqFmt(o.src), o.x, o.y, o.w, o.h); }catch(e){ /* immagine non valida: si salta */ }
+      }else if(o.t==='cg'){
+        doc.setFont('courier','normal');
+        drawCgChart(doc, w, o.x, o.y, o.w, o.h);
+        doc.setLineDash([],0);
+      }
+    });
+    const pd=rqPiede(i+1, tot);
+    doc.setFont('courier','normal'); doc.setFontSize(RQ.FSPIEDE); doc.setTextColor(0);
+    doc.text(pd.sx, RQ.X0, RQ.Y_PIEDE);
+    doc.text(pd.dx, RQ.X1, RQ.Y_PIEDE, {align:'right'});
+  });
+  return doc;
 }
 
 /* ===== Step 2: il totalizzatore del carburante =====
@@ -3483,61 +3885,11 @@ let previewOpen=false, previewQueued=false;
    pagina intera — un NOTAM lunghissimo — quella pagina cresce invece di
    tagliarlo: meglio un foglio piu' lungo che un'informazione mancante.
    ------------------------------------------------------------------------- */
-function paginateBlocks(label, blocks){
-  const probe=document.createElement('div');
-  probe.style.cssText='position:absolute;left:-10000px;top:0;width:210mm;visibility:hidden;pointer-events:none';
-  probe.innerHTML=pageShell(label,'<div id="__pb"></div>',1);
-  document.body.appendChild(probe);
-  const body=probe.querySelector('#__pb');
-  /* Quanto contenuto sta su un foglio. NON si misura sulla pagina da 297 mm
-     dell'anteprima: in stampa l'area utile e' sempre piu' piccola, e quanto piu'
-     piccola lo decide il browser. Safari su iOS si tiene i suoi margini piu' una
-     riga di intestazione e una di pie' di pagina, e non c'e' CSS che glieli
-     tolga. 215 mm di corpo e' la misura che sta dentro anche li': su Chrome, che
-     rispetta @page margin:0, si perde qualche centimetro di carta, ed e' un
-     prezzo molto piu' basso di una pagina spezzata in due. */
-  const PRINT_BODY_MM = 215;
-  const mmProbe=document.createElement('div');
-  mmProbe.style.cssText='position:absolute;visibility:hidden;height:100mm';
-  probe.appendChild(mmProbe);
-  const pxPerMm=mmProbe.getBoundingClientRect().height/100 || 3.78;
-  mmProbe.remove();
-  const avail=Math.min(probe.querySelector('.pbody').clientHeight - 24, PRINT_BODY_MM*pxPerMm);
-  /* Ogni blocco si misura UNA volta sola e poi si sommano le altezze. Rimisurare
-     l'intera pagina a ogni blocco aggiunto costerebbe n scritture del DOM per
-     ogni pagina, e questa funzione gira a ogni tasto premuto: su un iPad si
-     sentirebbe. Le altezze sommate possono discostarsi di qualche pixel per via
-     dei margini che collassano, ed e' il motivo del margine di sicurezza. */
-  const list=blocks.filter(Boolean);
-  body.innerHTML=list.map((h,i)=>`<div data-b="${i}">${h}</div>`).join('');
-  const hs=[...body.children].map(el=>el.getBoundingClientRect().height);
-  const pages=[]; let cur=[], curH=0;
-  const flush=(grow)=>{ if(cur.length) pages.push({body:cur.join(''), grow:!!grow}); cur=[]; curH=0; };
-  list.forEach((html,i)=>{
-    const h=hs[i]||0;
-    if(h>avail){                    // blocco indivisibile piu' alto di una pagina
-      flush(false); pages.push({body:html, grow:true}); return;
-    }
-    if(cur.length && curH+h>avail) flush(false);
-    cur.push(html); curH+=h;
-  });
-  flush(false);
-  probe.remove();
-  return pages.length?pages:[{body:'',grow:false}];
-}
-
+/* L'anteprima: le stesse pagine del PDF (rqDocumento), disegnate in SVG. */
 function buildPreviewHTML(f,w,t){
-  /* Prima si impaginano le sezioni a lunghezza variabile, perche' solo dopo si
-     sa quante pagine ha il documento — e il pie' di pagina "X di Y" serve gia'
-     alla prima. */
-  const flow=[];
-  [briefingSection(), weatherSection(), notamsSection()].forEach(sec=>{
-    paginateBlocks(sec.label, sec.blocks).forEach(pg=>flow.push({label:sec.label, ...pg}));
-  });
-  PREVIEW_PAGES = 4 + flow.length;
-  const out=[pageOFP(f,t), pageMB(f,w), pagePerf(f,w), pageCharts()];
-  flow.forEach((pg,i)=>out.push(pageShell(pg.label, pg.body, 5+i, null, pg.grow)));
-  return out.join('');
+  const d=rqDocumento(f,w,t);
+  PREVIEW_PAGES=d.pagine.length;
+  return d.pagine.map((p,i)=>rqSVGPagina(p, i+1, d.pagine.length, w)).join('');
 }
 function renderPreview(f,w,t){
   const stage=$('stage');
@@ -4676,15 +5028,29 @@ function attivaTng(){
 }
 
 
-const chartDrop=$('chartDrop'), chartFile=$('chartFile'), chartThumbs=$('chartThumbs');
-window.__chartImgs=[];
-chartDrop.addEventListener('click',()=>chartFile.click());
-chartDrop.addEventListener('dragover',e=>{e.preventDefault();chartDrop.style.borderColor='var(--accent-2)'});
-chartDrop.addEventListener('dragleave',()=>chartDrop.style.borderColor='');
-chartDrop.addEventListener('drop',e=>{e.preventDefault();chartDrop.style.borderColor='';handleCharts(e.dataTransfer.files)});
-chartFile.addEventListener('change',e=>handleCharts(e.target.files));
-function handleCharts(files){
-  [...files].slice(0,2-window.__chartImgs.length).forEach(async file=>{
+/* LE CARTE DEGLI AEROPORTI (Step 6): partenza, destinazione e altri aeroporti,
+   ognuna con lo stesso meccanismo — fino a due immagini o PDF (la prima
+   pagina, rasterizzata), un clic sulla miniatura la toglie. Ogni gruppo ha la
+   sua pagina nell'OFP (DEPARTURE / DESTINATION / OTHER AIRPORT CHARTS). Come
+   prima restano nella pagina: non si salvano con il volo. */
+const CARTE_SLOT = [
+  {chiave:'__depChartImgs',   drop:'chartDepDrop',   file:'chartDepFile',   thumbs:'chartDepThumbs'},
+  {chiave:'__chartImgs',      drop:'chartDrop',      file:'chartFile',      thumbs:'chartThumbs'},
+  {chiave:'__otherChartImgs', drop:'chartOtherDrop', file:'chartOtherFile', thumbs:'chartOtherThumbs'}
+];
+CARTE_SLOT.forEach(sl=>{
+  window[sl.chiave]=[];
+  const drop=$(sl.drop), file=$(sl.file); if(!drop || !file) return;
+  drop.addEventListener('click',()=>file.click());
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--accent-2)'});
+  drop.addEventListener('dragleave',()=>drop.style.borderColor='');
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';handleCharts(e.dataTransfer.files, sl)});
+  file.addEventListener('change',e=>{ handleCharts(e.target.files, sl); e.target.value=''; });
+});
+function handleCharts(files, sl){
+  sl=sl||CARTE_SLOT[1];
+  const aggiungi=(src)=>{ window[sl.chiave].push(src); window[sl.chiave]=window[sl.chiave].slice(-2); renderChartThumbs(); render(); };
+  [...files].slice(0,2-window[sl.chiave].length).forEach(async file=>{
     if(file.type==='application/pdf'){
       try{
         const buf = await file.arrayBuffer();
@@ -4694,68 +5060,28 @@ function handleCharts(files){
         const canvas = document.createElement('canvas');
         canvas.width=viewport.width; canvas.height=viewport.height;
         await page.render({canvasContext:canvas.getContext('2d'), viewport}).promise;
-        window.__chartImgs.push(canvas.toDataURL('image/png'));
-        window.__chartImgs=window.__chartImgs.slice(-2);
-        renderChartThumbs(); render();
+        aggiungi(canvas.toDataURL('image/png'));
       }catch(e){ /* PDF non leggibile: lo ignoriamo */ }
       return;
     }
     const reader=new FileReader();
-    reader.onload=()=>{
-      window.__chartImgs.push(reader.result);
-      window.__chartImgs=window.__chartImgs.slice(-2);
-      renderChartThumbs(); render();
-    };
+    reader.onload=()=>aggiungi(reader.result);
     reader.readAsDataURL(file);
   });
 }
 function renderChartThumbs(){
-  chartThumbs.innerHTML = window.__chartImgs.map((src,i)=>`<img src="${src}" title="click to remove" data-i="${i}">`).join('');
-  chartThumbs.querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{
-    window.__chartImgs.splice(parseInt(im.dataset.i),1); renderChartThumbs(); render();
-  }));
+  CARTE_SLOT.forEach(sl=>{
+    const box=$(sl.thumbs); if(!box) return;
+    box.innerHTML = (window[sl.chiave]||[]).map((src,i)=>`<img src="${src}" title="click to remove" data-i="${i}">`).join('');
+    box.querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{
+      window[sl.chiave].splice(parseInt(im.dataset.i),1); renderChartThumbs(); render();
+    }));
+  });
 }
 
 /* ============================ PDF vettoriale ============================ */
-const MM={A4W:210,A4H:297,ML:14,MR:14,MT:10};
-const FS_BODY=9, FS_TITLE=11, FS_SECT=9.5, FS_FOOT=9, LH=4.3;
-function drawFrame(doc, titleTxt, sectionLabel, pageNo){
-  doc.setPage(pageNo);
-  const frameTop=MM.MT, frameBot=MM.A4H-16;
-  doc.setDrawColor(0); doc.setLineWidth(0.25);
-  doc.rect(MM.ML, frameTop, MM.A4W-MM.ML-MM.MR, frameBot-frameTop);
-  const tbH=7.2;
-  doc.setFillColor(214,214,214);
-  doc.rect(MM.ML, frameTop, MM.A4W-MM.ML-MM.MR, tbH, 'F');
-  doc.setLineWidth(0.2);
-  doc.line(MM.ML, frameTop+tbH, MM.A4W-MM.MR, frameTop+tbH);
-  doc.setFont('helvetica','bold'); doc.setFontSize(FS_TITLE);
-  doc.text(titleTxt, MM.A4W/2, frameTop+tbH-2.4, {align:'center'});
-  const secY=frameTop+tbH+6;
-  doc.setFont('courier','normal'); doc.setFontSize(FS_SECT);
-  doc.text(sectionLabel, MM.ML+3, secY);
-  doc.setLineWidth(0.2);
-  doc.line(MM.ML+3, secY+1.6, MM.A4W-MM.MR-3, secY+1.6); // linea ESATTAMENTE sotto il testo, riga intera
-  doc.setDrawColor(180); doc.line(MM.ML, frameBot+3, MM.A4W-MM.MR, frameBot+3);
-  doc.setDrawColor(0);
-  return secY+7;
-}
-
-/* Il pie' di pagina si scrive alla fine, quando il numero totale di pagine e'
-   noto: "Pagina 3 di 7" non si puo' stampare mentre si costruisce la terza. */
-function stampFooters(doc){
-  const total=doc.getNumberOfPages();
-  const reg=(txt('reg')||'').trim().toUpperCase();
-  const left=`Page %d of ${total} | C172 FR${reg?' '+reg:''} | OFP`;
-  const frameBot=MM.A4H-16;
-  for(let p=1;p<=total;p++){
-    doc.setPage(p);
-    doc.setFont('courier','normal'); doc.setFontSize(FS_FOOT-1);
-    doc.setTextColor(0);
-    doc.text(left.replace('%d',String(p)), MM.ML, frameBot+7);
-    doc.text(txt('picName')||'PIC', MM.A4W-MM.MR, frameBot+7, {align:'right'});
-  }
-}
+/* corpo di partenza del grafico di centraggio (drawCgChart) */
+const FS_BODY=9;
 /* Traduce in Latin-1 i simboli che ricorrono nei briefing meteo e nelle note del
    pilota; quello che resta fuori dal set viene sostituito con '?' invece di
    corrompere la riga. Applicata a TUTTO il testo del PDF (vedi patchDocText). */
@@ -4844,8 +5170,6 @@ function drawCgChart(doc, w, x, y, boxW, boxH){
   doc.setFontSize(FS_BODY);
 }
 
-function monoLine(doc,x,y,s){ doc.text(s,x,y); return y+LH; }
-function dotted(doc,x1,x2,y){ doc.setLineDash([0.5,0.8],0); doc.setLineWidth(0.2); doc.line(x1,y,x2,y); doc.setLineDash([]); }
 
 /* ============================================================================
    NAV-FLIGHTPLAN — DOCUMENTO A SE'
@@ -5083,592 +5407,17 @@ function buildNavlogPDF(){
   return doc;
 }
 
+/* Il PDF dell'OFP: le stesse pagine dell'anteprima (rqDocumento), disegnate
+   con jsPDF da rqPDF. Orari di atterraggio e di rullaggio si completano prima,
+   come prima. */
 function buildPDF(){
   const {jsPDF}=window.jspdf;
   const doc=patchDocText(new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true}));
   let f=computeFuel();
   autoLandingTime(f); autoTaxiTime();
   f=computeFuel();
-  const w=weights(f);
-  const t=computeTimes();
-  const title=titleText();
-  const L=MM.ML+3, R=MM.A4W-MM.MR-3, MID=(L+R)/2;
-
-  /* PAGE 1 — OFP */
-  let y0=drawFrame(doc,title,'OFP',1);
-  doc.setFont('courier','normal'); doc.setFontSize(FS_BODY);
-
-  // colonna sinistra: mission info (compatta, in alto)
-  let yL=y0;
-  const LHmission=LH+1.2;
-  [`FLT MISSION: ${txt('mission')}`, `DEP: ${txt('dep')}`]
-    .concat(tngAttivo() ? [`T&G: ${tngIcaoVal()}`] : [])
-    .concat([`ARR: ${txt('arr')}`,`ALTN: ${txt('altn')}`])
-    .forEach(l=>{ doc.text(l,L,yL); yL+=LHmission; });
-
-  // linea verticale separatrice + tabella tempi a destra (colonne ESTIMATED/ACTUAL ravvicinate)
-  const rightX0=L+80;
-  const LHtimes=LH+1.8;
-  const timesH = LHtimes + 6*LHtimes;
-  const valX=rightX0+34, actX=valX+24;
-  doc.setDrawColor(0); doc.setLineWidth(0.2); doc.line(rightX0-8, y0-4, rightX0-8, y0+4+timesH);
-  let yR=y0;
-  doc.text('ESTIMATED', valX, yR, {align:'right'}); doc.text('ACTUAL', actX, yR, {align:'right'}); yR+=LHtimes;
-  const timeRows=[['OFF',t.off],['TO',t.to],['LDG',t.ldg],['ON',t.on],['BLOCK',t.block],['FLT',t.flt]];
-  timeRows.forEach(([l,v])=>{
-    doc.text(l, rightX0, yR);
-    doc.text(v, valX, yR, {align:'right'});
-    doc.text('.....Z', actX, yR, {align:'right'});
-    yR+=LHtimes;
-  });
-
-  let y=Math.max(yL,yR)+8;
-  dotted(doc,L,R,y); y+=8;
-  // I punti di rotta sono una lista lunga: senza andare a capo uscivano dal foglio.
-  doc.splitTextToSize(`ROUTE: ${txt('route')}`, R-L).forEach(l=>{ y=monoLine(doc,L,y,l); });
-  y+=6;
-  y=monoLine(doc,L,y,`CRUISE ALTITUDE: ${txt('pwrAlt')} ft`); y+=4;
-  dotted(doc,L,R,y); y+=8;
-
-  // tabella FUEL(USG)/TIME a SINISTRA (niente linea sopra "FUEL(USG)")
-  const fuelW=95;
-  doc.text('FUEL(L)', L+70, y, {align:'right'}); doc.text('TIME', L+92, y, {align:'right'}); y+=LH+1.6;
-  const frow=(lab,fuel,time)=>{ doc.text(lab,L,y); doc.text(fmt(fuel),L+70,y,{align:'right'}); doc.text(String(time),L+92,y,{align:'right'}); y+=LH+0.7; };
-  frow('TRIP',f.tripFuel,f.tripTime); frow('CONT',f.contFuel,f.contMin); frow('ALTN',f.altFuel,f.altTime); frow('FINAL RES',f.finFuel,f.finMin);
-  y+=2; dotted(doc,L,L+fuelW,y); y+=4;
-  frow('MIN BLOCK',f.minBlockFuel,f.minBlockTime);
-  dotted(doc,L,L+fuelW,y); y+=4;
-  frow('EXTRA',f.exFuel,f.exMin); frow('TAXI',f.taxiFuel,f.taxiMin);
-  y+=1; dotted(doc,L,L+fuelW,y); y+=4;
-  frow('PLAN BLOCK',f.blockFuel,f.blockTime);
-  dotted(doc,L,L+fuelW,y); y+=5;
-  y=monoLine(doc,L,y,'BLOCK = .....'); dotted(doc,L,L+fuelW,y-1.6); y+=4;
-  y=monoLine(doc,L,y,'ACT USD= .....'); dotted(doc,L,L+fuelW,y-1.6); y+=5;
-  // conversione AVGAS esplicita sull'OFP: il rifornimento e' in litri, le masse in
-  // kg (1 L = 0,72 kg, AFM fig. 6-4); i galloni restano come riferimento al manuale.
-  y=monoLine(doc,L,y,`PLAN BLOCK = ${fmt(f.blockFuel)} L = ${fmt(f.blockFuel*KG_PER_LITRE)} kg (${fmt(f.blockFuel/L_PER_USG)} USG)`);
-  y=monoLine(doc,L,y,`USABLE     = ${USABLE_FUEL_L} L (${USABLE_FUEL_USG} USG)${f.blockFuel>USABLE_FUEL_L?'   *** BLOCK EXCEEDS TANK CAPACITY ***':''}`);
-
-  // riga alternate summary, riavvicinata alla sezione fuel (non più in fondo pagina)
-  y+=14;
-  const cols=['ALTERNATE','DIST','TIME','ALTITUDE'];
-  const vals=[txt('altn'),String(num('altDist')),String(num('altTblTime')),txt('altAlt')];
-  const colW=(R-L)/4;
-  cols.forEach((c,i)=>doc.text(c,L+colW*i+colW/2,y,{align:'center'}));
-  vals.forEach((v,i)=>doc.text(v,L+colW*i+colW/2,y+6,{align:'center'}));
-  y+=14; dotted(doc,L,R,y); y+=6;
-  daylightPrintLines(f).forEach((l,i)=>{
-    if(i===0) doc.setFont('courier','bold');
-    y=monoLine(doc,L,y,l);
-    if(i===0){ doc.setFont('courier','normal'); y+=1; }
-  });
-
-  /* PAGE 2 — MASS AND BALANCE */
-  doc.addPage(); y=drawFrame(doc,title,'MASS AND BALANCE',2);
-  doc.setFontSize(9);
-  const LHmb=4.6;
-  // Prospetto identico al W. & B. Loading Form dell'aeroclub: peso, braccio e
-  // momento per ogni stazione, poi ZFW, carburante e i quattro pesi risultanti.
-  const sh=mbSheetRows(w);
-  const cW=[L+62, L+84, L+108];   // colonne allineate a destra: kg, braccio, momento
-  const mbLine=(lbl,wt,arm,mom,bold)=>{
-    doc.setFont('courier', bold?'bold':'normal');
-    doc.text(lbl,L,y);
-    doc.text(fmt(wt),cW[0],y,{align:'right'});
-    doc.text(wt>0?arm.toFixed(3):'--',cW[1],y,{align:'right'});
-    doc.text(fmt(mom),cW[2],y,{align:'right'});
-    doc.setFont('courier','normal');
-    y+=LHmb;
-  };
-  const mbHead=(lbl)=>{
-    doc.setFont('courier','bold'); doc.text(lbl,L,y); doc.setFont('courier','normal');
-    doc.setLineWidth(0.2); doc.line(L,y+1.1,cW[2],y+1.1); y+=LHmb+0.6;
-  };
-  doc.setFontSize(8);
-  doc.text(`A/C ${txt('acSelect')==='CUSTOM'?txt('reg'):txt('acSelect')}   POB ${num('pob')}`,L,y); y+=LHmb;
-  doc.text('WEIGHT kg',cW[0],y,{align:'right'});
-  doc.text('ARM m',cW[1],y,{align:'right'});
-  doc.text('MOMENT kg*m',cW[2],y,{align:'right'}); y+=LHmb;
-  mbHead('WEIGHT CALCULATION');
-  sh.load.forEach(r=>mbLine(...r));
-  mbLine(...sh.zfw,true);
-  mbHead('FUEL CALCULATION');
-  sh.fuel.forEach(r=>mbLine(...r));
-  mbHead('RESULT');
-  sh.out.forEach(r=>mbLine(...r,true));
-  y+=1.5;
-  // esito dei controlli: masse, inviluppo di centraggio e VA alla massa effettiva
-  const towChk=cgCheck(w.tow.w,w.tow.arm,'normal'), lim=cgLimits(w.tow.w,'normal');
-  const utilChk=cgCheck(w.tow.w,w.tow.arm,'utility');
-  doc.setFontSize(7.5);
-  doc.text(`LIMITS: MTOW/MLW ${num('mtow')} kg - BAGGAGE ${MAX_BAGGAGE_KG} kg - FUEL ${USABLE_FUEL_L} L (${USABLE_FUEL_USG} USG)`,L,y); y+=LHmb-0.6;
-  doc.text(`CG T/O ${w.tow.arm.toFixed(3)} m - NORMAL envelope ${lim.fwd}-${lim.aft} m - ${towChk.ok?'WITHIN LIMITS':'*** OUT OF LIMITS ***'}`,L,y); y+=LHmb-0.6;
-  doc.text(`CATEGORY AVAILABLE: ${utilChk.ok?'UTILITY and NORMAL':'NORMAL'} - VA at ${w.towKg} kg = ${spdVal(vaFor(w.towKg))} ${spdLabel()}`,L,y); y+=LHmb-0.6;
-  doc.setFontSize(9);
-  y+=2;
-
-  const chartTop=y, chartH=Math.max(48, MM.A4H-74-y), chartW=R-L;
-  doc.setFont('courier','bold'); doc.setFontSize(8);
-  doc.text('CENTER OF GRAVITY MOMENT ENVELOPE', L, chartTop+2);
-  doc.setFont('courier','normal');
-  drawCgChart(doc, w, L, chartTop+3, chartW, chartH-3);
-  y=chartTop+chartH+4;
-  doc.setFont('courier','bold'); y=monoLine(doc,L,y,'REMARKS:'); doc.setFont('courier','normal');
-  const rem=txt('mbRemarks').trim();
-  if(rem){
-    // la pagina M&B ha un layout fisso (griglia masse + immagine del foglio), quindi
-    // qui non si spezza su più pagine: si stampa quel che entra e si segnala il taglio.
-    const remLines=doc.splitTextToSize(rem,R-L);
-    const maxLines=Math.max(1, Math.floor((MM.A4H-44-y)/LH));
-    const shown=remLines.slice(0,maxLines);
-    if(remLines.length>maxLines) shown[maxLines-1]=shown[maxLines-1].slice(0,-4)+'[...]';
-    doc.text(shown,L,y); y+=shown.length*LH;
-  } else y+=LHmb;
-  y=Math.max(y+4, MM.A4H-34);
-  y=monoLine(doc,L,y,`PIC: ${txt('picName')}`); y=monoLine(doc,L,y,'..........');
-  doc.setFontSize(FS_BODY);
-
-  /* PAGE 3 — PERFORMANCE */
-  doc.addPage(); y=drawFrame(doc,title,'PERFORMANCE',3);
-  doc.setFontSize(8.5);
-  y=monoLine(doc,L,y,`TOW ${w.towKg} kg   LAW ${w.ldwKg} kg   ALTN ${w.altwKg} kg`);
-  y=monoLine(doc,L,y,'*ADD +5 KTS AT VREF SPEEDS');
-  y=monoLine(doc,L,y,`VNE ${AC_LIMITS.vne}  VNO ${AC_LIMITS.vno}  VFE ${AC_LIMITS.vfe} KIAS   XWIND T/O ${AC_LIMITS.xwindTO} kt  LDG ${AC_LIMITS.xwindLDG} kt`);
-  y=monoLine(doc,L,y,`VA ${spdVal(AFM_SPEEDS.vaMph)} ${spdLabel()} at ${AC_LIMITS.mtowNormal} kg -> ${spdVal(vaFor(w.towKg))} ${spdLabel()} at ${w.towKg} kg (TOW)`); y+=3;
-  const uSp=spdLabel();
-  const vDep=vspeedsFor(w.towKg,0), vDest=vspeedsFor(w.ldwKg,0), vAltn=vspeedsFor(w.altwKg,0);
-  const vColW=[52,20,20,20];
-  const cx=(i)=>L+vColW.slice(0,i+1).reduce((a,b)=>a+b,0);
-  doc.text(uSp,L,y);
-  doc.text('DEP',cx(1),y,{align:'right'}); doc.text('DEST',cx(2),y,{align:'right'}); doc.text('ALTN',cx(3),y,{align:'right'});
-  y+=LH;
-  [['VR - 15 m',      vDep.vrMph, null, null],
-   ['VX best angle',  vDep.vxMph, null, null],
-   ['VY best rate',   vDep.vyMph, null, null],
-   ['V best glide',   vDep.glideMph, vDest.glideMph, vAltn.glideMph],
-   ['Vref flap 40',   null, vDest.vrefMph, vAltn.vrefMph]
-  ].forEach(([lbl,a,b,c])=>{
-    doc.text(lbl,L,y);
-    doc.text(a==null?'-':String(spdVal(a)),cx(1),y,{align:'right'});
-    doc.text(b==null?'-':String(spdVal(b)),cx(2),y,{align:'right'});
-    doc.text(c==null?'-':String(spdVal(c)),cx(3),y,{align:'right'});
-    y+=LH;
-  });
-  y+=4; doc.setFont('courier','bold'); doc.text('AFM PUBLISHED SPEEDS ('+uSp+')',L,y); doc.setFont('courier','normal'); y+=LH+1;
-  const S=AFM_SPEEDS;
-  const pw=[52,22,22,22];
-  const colRight=(i)=>L+pw.slice(0,i+2).reduce((a,b)=>a+b,0);
-  const pohTblTop=y-3.2, pohTblW=pw.reduce((a,b)=>a+b,0);
-  doc.setFillColor(230,230,230); doc.rect(L-2,pohTblTop,pohTblW+4,LH+0.6,'F');
-  [850,1000,1157].forEach((ww,i)=>doc.text(ww+' kg',colRight(i),y,{align:'right'})); y+=LH+1;
-  const pohRows=[
-    ['VR - 15 m',  S.vr.mph.map(spdVal)],
-    ['VY at SL',    S.vy.mph.map(r=>spdVal(r[0]))],
-    ['ROC SL ft/min',        S.vy.roc.map(r=>r[0])]
-  ];
-  pohRows.forEach(([lbl,vals],ri)=>{
-    if(ri%2===1){ doc.setFillColor(245,245,245); doc.rect(L-2,y-3.2,pohTblW+4,LH+0.4,'F'); }
-    doc.text(lbl,L,y);
-    vals.forEach((v,i)=>doc.text(String(v),colRight(i),y,{align:'right'}));
-    y+=LH;
-  });
-  [['VX (club)',       spdVal(S.vx.mph)+' '+uSp],
-   ['V best glide',    spdVal(S.glide.mph)+' '+uSp],
-   ['Vref flap 40',    spdVal(S.vrefLdg.mph)+' '+uSp],
-   ['Stall UP/20/40',  spdVal(S.stall.up)+' / '+spdVal(S.stall.f20)+' / '+spdVal(S.stall.f40)+' '+uSp]
-  ].forEach(([lbl,v],i)=>{
-    if((pohRows.length+i)%2===1){ doc.setFillColor(245,245,245); doc.rect(L-2,y-3.2,pohTblW+4,LH+0.4,'F'); }
-    doc.text(lbl,L,y); doc.text(v,L+pw[0],y);
-    y+=LH;
-  });
-  doc.setDrawColor(150); doc.setLineWidth(0.15); doc.rect(L-2,pohTblTop,pohTblW+4,(y-pohTblTop)); doc.setDrawColor(0);
-  y+=4;
-  y+=2;
-  dotted(doc,L,R,y); y+=6;
-  doc.setFont('courier','bold'); y=monoLine(doc,L,y,'TAKE-OFF & LANDING DISTANCES'); doc.setFont('courier','normal');
-  dotted(doc,L,R,y); y+=5;
-  const told = window.__told || computeTold();
-  if(!told.ok){
-    y=monoLine(doc,L,y, told.reason||'Insufficient data for the distance calculation.'); y+=3;
-  }else{
-    const legs=toldLegList(told);
-
-    /* Prima queste informazioni stavano in tre colonne affiancate, una per
-       aeroporto, ognuna larga un terzo di pagina. Le righe dei margini — "TORA
-       3920 m: REQ 166 m (4%) MARGIN 3754 m" — sono piu' larghe di un terzo di
-       pagina e finivano le une sopra le altre, illeggibili. Due tabelle in
-       verticale: le condizioni, e poi le distanze. */
-    /* Colonne posizionate sulla larghezza reale del testo a corpo 6.8 (Courier:
-       ~1.44 mm per carattere), non a occhio: la stringa piu' lunga di ogni
-       colonna deve entrarci con un margine, altrimenti si torna a stampare un
-       valore sopra l'altro. */
-    const mm=(v)=>L+v*(R-L)/176;
-    const fase=(g)=>(g.isTakeoff?'T/O ':'LDG ')+(g.label.match(/DEP|DEST|ALTN|T&G/)||[''])[0];
-    doc.setFontSize(6.8);
-    /* Ogni colonna dichiara il proprio bordo: `l` quelle di testo, allineate a
-       sinistra, `r` quelle numeriche, allineate a destra. Derivare l'inizio di
-       una colonna dalla fine della precedente non basta — le due si toccano
-       appena una stringa e' lunga quanto la colonna. */
-    /* Una grandezza per colonna, unita' nel titolo e numeri allineati a destra
-       sotto il titolo: prima "918 / 896 ft" e "HW0.7 / XW1.9" stavano in una
-       colonna sola e non si allineavano ne' fra loro ne' all'intestazione.
-       Corsa al suolo e distanza ai 15 m non si ripetono qui: sono il REQUIRED
-       della tabella sotto. */
-    const cols=[{l:22},{r:58},{r:76},{r:90},{r:108},{r:124},{r:140},{r:158},{r:176}];
-    const put=(v,i,bold)=>{
-      doc.setFont('courier', bold?'bold':'normal');
-      const c=cols[i];
-      if(c.l!=null) doc.text(String(v), mm(c.l), y);
-      else          doc.text(String(v), mm(c.r), y, {align:'right'});
-      doc.setFont('courier','normal');
-    };
-    doc.setFont('courier','bold');
-    doc.text('PHASE',L,y);
-    ['AIRPORT/RWY','MASS kg','QNH hPa','OAT C','WIND','PA ft','DA ft','HEAD kt','XWIND kt']
-      .forEach((h,i)=>put(h,i,true));
-    doc.setFont('courier','normal'); y+=1.2;
-    doc.setLineWidth(0.15); doc.line(L,y,R,y); y+=3.6;
-    legs.forEach((pair,ri)=>{
-      const g=pair[0];
-      if(ri%2===1){ doc.setFillColor(243,243,243); doc.rect(L-1,y-2.8,R-L+2,3.9,'F'); }
-      doc.setFont('courier','bold'); doc.text(fase(g),L,y); doc.setFont('courier','normal');
-      [`${g.icao||'----'} ${g.rwy||'--'}`, g.mass, g.qnh, g.oat, ventoTold(g),
-       g.pa, g.da, g.haveWind?componenteTold(g.head,true):'-', traversoTold(g)
-      ].forEach((v,i)=>put(v,i,false));
-      y+=3.9;
-    });
-    doc.line(L,y-2.6,R,y-2.6); y+=4;
-
-    /* Gli avvisi restano nella scheda Performance dell'app e non si stampano.
-       Su una pagina gia' fitta di tabelle quattro righe di prosa a capo
-       occupavano piu' spazio delle distanze a cui si riferivano. */
-
-    /* TORA, TODA e LDA sono i numeri che decidono se si parte: cella gialla,
-       grassetto e un corpo piu' grande del resto della riga. Se la distanza
-       richiesta supera quella disponibile la cella diventa rossa. */
-    const dc=[38,66,96,118,176].map(mm);
-    doc.setFontSize(6.8); doc.setFont('courier','bold');
-    doc.text('PHASE',L,y);
-    ['DIST','AVAILABLE','REQUIRED','USED','MARGIN'].forEach((h,i)=>doc.text(h,dc[i],y,{align:'right'}));
-    doc.setFont('courier','normal'); y+=1.2;
-    doc.line(L,y,R,y); y+=4.2;
-    legs.forEach(([g,ms])=>{
-      ms.forEach(([code,m])=>{
-        const over = !!(m && m.margin<0);
-        if(over) doc.setFillColor(255,217,217); else doc.setFillColor(255,243,176);
-        doc.rect(mm(28), y-3.1, mm(66)-mm(28), 4.4, 'F');            // DIST + DISPONIBILE
-        if(m){ doc.rect(mm(120), y-3.1, mm(176)-mm(120), 4.4, 'F'); } // MARGINE
-        doc.setFontSize(6.8); doc.setFont('courier','normal');
-        doc.text(fase(g),L,y);
-        doc.setFont('courier','bold'); doc.setFontSize(7.6);
-        doc.text(code,dc[0],y,{align:'right'});
-        doc.text(m?`${m.avail} m`:'--',dc[1],y,{align:'right'});
-        doc.setFont('courier','normal'); doc.setFontSize(6.8);
-        doc.text(m?`${m.req} m`:'--',dc[2],y,{align:'right'});
-        doc.text(m?`${Math.round(m.req/m.avail*100)}%`:'--',dc[3],y,{align:'right'});
-        doc.setFont('courier','bold'); doc.setFontSize(7.6);
-        doc.text(m ? (over?`SUPERATA ${Math.round(-m.margin)} m`:`${Math.round(m.margin)} m`) : '--',
-                 dc[4],y,{align:'right'});
-        doc.setFont('courier','normal'); doc.setFontSize(6.8);
-        y+=4.8;
-      });
-    });
-    doc.line(L,y-3.6,R,y-3.6); y+=1.5;
-
-    doc.setFontSize(8.5);
-    y+=2;
-  }
-  const cAlt=num('pwrAlt');
-  const sel=currentPowerRow();
-  const altnSet=altnSettingAt(num('altAlt'));
-  dotted(doc,L,R,y); y+=6;
-  doc.setFont('courier','bold');
-  y=monoLine(doc,L,y,`CRUISE POWER SETTING - ${cAlt} ft`);
-  doc.setFont('courier','normal'); y+=1;
-
-  /* Salita, crociera e alternato erano tre righe di prosa con i numeri annegati
-     dentro. In colonna si leggono a colpo d'occhio e si confrontano fra loro. */
-  const cp=[42,56,70,90,112,136,176].map(v=>L+v*(R-L)/176);
-  doc.setFontSize(7); doc.setFont('courier','bold');
-  doc.text('PHASE',L,y);
-  ['ALTITUDE','MAP','RPM','POWER','TAS','FUEL FLOW','TIME / L']
-    .forEach((h,i)=>doc.text(h,cp[i],y,{align:'right'}));
-  doc.setFont('courier','normal'); y+=1.2;
-  doc.setLineWidth(0.15); doc.line(L,y,R,y); y+=3.8;
-  const cpRow=(lab,vals,shade)=>{
-    if(shade){ doc.setFillColor(245,245,245); doc.rect(L-1,y-2.9,R-L+2,4,'F'); }
-    doc.setFont('courier','bold'); doc.text(lab,L,y); doc.setFont('courier','normal');
-    vals.forEach((v,i)=>doc.text(v==null?'-':String(v),cp[i],y,{align:'right'}));
-    y+=4;
-  };
-  cpRow('CLIMB', [`${f.climbFrom>0 ? Math.round(f.climbFrom) : 'SL'}-${cAlt} ft`, '-', '-', 'full', '-', '-',
-                   `${f.climbMin} min / ${fmt(f.climbFuel)} L`], false);
-  cpRow('CRUISE', sel
-    ? [`${cAlt} ft`, `${sel.mp}"`, sel.rpm, `${sel.bhp}%`, `${sel.mph} MPH`, `${sel.lph} L/h`, '-']
-    : [`${cAlt} ft`, '-', '-', '-', '-', '-', 'not published by the POH'], true);
-  cpRow('ALTERNATE', altnSet.row
-    ? [`${num('altAlt')} ft`, `${altnSet.row.mp}"`, altnSet.row.rpm, `${altnSet.row.bhp}%`,
-       `${altnSet.row.mph} MPH`, `${altnSet.row.lph} L/h`, `${num('altTblTime')} min / ${fmt(f.altFuel)} L`]
-    : [`${num('altAlt')} ft`, '-', '-', '-', '-', '-', `${ALTN_SETTING.mp}"/${ALTN_SETTING.rpm} not obtainable`], false);
-  doc.line(L,y-2.8,R,y-2.8);
-  doc.setFontSize(8.5); y+=5;
-  const toc=tocLabel(f);
-  if(toc){ doc.setFont('courier','bold'); y=monoLine(doc,L,y,toc); doc.setFont('courier','normal'); y+=2; }
-
-  // tabella cruise power pulita e allineata, con evidenziazione MIRATA (solo le 3 celle MP/RPM/TAS della % scelta)
-  // Tabella POH della quota pianificata, raggruppata per RPM: sono le combinazioni
-  // MAP/RPM che il manuale pubblica, cioe' le sole utilizzabili.
-  const cRows=cruiseRowsAt(cAlt);
-  const byRpm={}; cRows.forEach(r=>{ (byRpm[r.rpm]=byRpm[r.rpm]||[]).push(r); });
-  const rpmList=Object.keys(byRpm).map(Number).sort((a,b)=>a-b);
-  /* La larghezza dei gruppi si ricava dallo spazio disponibile invece di essere
-     fissa: cosi' la tabella e' centrata sotto il titolo e non resta spostata a
-     sinistra quando le colonne sono poche. */
-  const groupW=Math.min(38, (R-L)/Math.max(1,rpmList.length));
-  const pad=(groupW-33)/4;
-  const subW=[7+pad,7+pad,9+pad,10+pad];
-  const tblW=rpmList.length*groupW;
-  const tblL=L+((R-L)-tblW)/2;
-  const gx=(g)=>tblL+g*groupW;
-  const colX=(g,sIdx)=>gx(g)+subW.slice(0,sIdx+1).reduce((a,b)=>a+b,0);
-  const tblRight=tblL+tblW;
-  doc.setFontSize(7);
-  rpmList.forEach((rp,g)=>doc.text(rp+' RPM', gx(g)+groupW/2, y, {align:'center'})); y+=3.4;
-  ['MP','%','MPH','L/h'].forEach((h,sIdx)=>{ rpmList.forEach((_,g)=>doc.text(h,colX(g,sIdx),y,{align:'right'})); }); y+=3.6;
-  doc.setLineWidth(0.15); doc.line(tblL,y-2.6,tblRight,y-2.6);
-  const maxRows=Math.max(1,...rpmList.map(r=>byRpm[r].length));
-  for(let i=0;i<maxRows;i++){
-    /* Tutti i fondini PRIMA di qualunque testo della riga. Disegnandoli gruppo
-       per gruppo insieme al testo, il rettangolo giallo del gruppo successivo
-       copriva l'ultima cifra del consumo di quello precedente. */
-    if(i%2===1){ doc.setFillColor(245,245,245); doc.rect(tblL-1,y-3,tblW+2,3.8,'F'); }
-    rpmList.forEach((rp,g)=>{
-      const r=byRpm[rp][i];
-      if(r && sel && r.mp===sel.mp && r.rpm===sel.rpm){
-        doc.setFillColor(255,243,176);
-        doc.rect(gx(g)+0.6,y-3,groupW-1.2,3.8,'F');
-      }
-    });
-    rpmList.forEach((rp,g)=>{
-      const r=byRpm[rp][i]; if(!r) return;
-      const isSel = sel && r.mp===sel.mp && r.rpm===sel.rpm;
-      doc.setFont('courier', isSel?'bold':'normal');
-      doc.text(String(r.mp),   colX(g,0),y,{align:'right'});
-      doc.text(String(r.bhp),  colX(g,1),y,{align:'right'});
-      doc.text(String(r.mph),  colX(g,2),y,{align:'right'});
-      doc.text(r.lph.toFixed(1), colX(g,3),y,{align:'right'});
-      doc.setFont('courier','normal');
-    });
-    y+=3.8;
-  }
-  doc.setLineWidth(0.15); doc.line(tblL,y-2.6,tblRight,y-2.6);
-  y+=3;
-  doc.setFontSize(FS_BODY);
-
-  /* PAGE 4 — DEST CHARTS */
-  doc.addPage(); y=drawFrame(doc,title,'DEST CHARTS',4);
-  doc.setFontSize(FS_BODY);
-  const imgs=(window.__chartImgs||[]).slice(0,2);
-  const chartsTop=y, chartsH=120, chartsW=R-L;
-  if(imgs.length){
-    const gap2=4, iw=(chartsW-gap2*(imgs.length-1))/imgs.length;
-    imgs.forEach((src,i)=>{
-      const ix=L+i*(iw+gap2);
-      doc.rect(ix,chartsTop,iw,chartsH);
-      try{
-        const props=doc.getImageProperties(src);
-        let ww=iw-4, hh=ww*props.height/props.width;
-        if(hh>chartsH-4){ hh=chartsH-4; ww=hh*props.width/props.height; }
-        doc.addImage(src, ix+(iw-ww)/2, chartsTop+(chartsH-hh)/2, ww, hh);
-      }catch(e){}
-    });
-  }else{
-    doc.rect(L,chartsTop,chartsW,chartsH);
-    doc.text('Destination charts', L+chartsW/2, chartsTop+chartsH/2, {align:'center'});
-  }
-  y=chartsTop+chartsH+8;
-  [['Track','noteTrack'],['Runway','noteRunway'],['Altitudes','noteAlt'],['Clearance','noteClear'],
-   ['Timing','noteTiming'],['On ground','noteGround'],['Radios','noteRadios'],['Specials','noteSpecials']]
-   .forEach(([lbl,id])=>{ y=monoLine(doc,L,y,`${lbl}: ${txt(id)}`); });
-
-  /* ---- IMPAGINAZIONE DELLE SEZIONI DI TESTO -------------------------------------
-     Da qui in poi le pagine contengono testo libero di lunghezza imprevedibile
-     (briefing, METAR/TAF, NOTAM). Il contatore di pagina diventa quindi progressivo
-     e ogni riga viene stampata solo dopo aver verificato che ci sia spazio: se non
-     c'è si apre una pagina di continuazione con la STESSA intestazione di sezione.
-
-     Prima questo controllo esisteva solo per i NOTAM: le pagine BRIEFING e WEATHER
-     scrivevano dritte oltre il bordo inferiore del foglio, e con un briefing o dei
-     METAR lunghi il testo in eccesso semplicemente spariva dall'OFP stampato.
-     Su un documento operativo è il tipo di errore che non si nota finché non serve. */
-  let pageNo = 4;                 // le pagine 1-4 hanno struttura fissa
-  let section = '';               // intestazione da ripetere sulle continuazioni
-  function newPage(label){
-    pageNo++; doc.addPage(); section = label;
-    y = drawFrame(doc,title,label,pageNo);
-    doc.setFontSize(FS_BODY);
-  }
-  function ensureRoom(neededH){
-    if(y+neededH > MM.A4H-24) newPage(section);
-  }
-  function printLinesWithBreak(text){
-    const lines = doc.splitTextToSize(text||'', R-L);
-    lines.forEach(line=>{ ensureRoom(LH); doc.text(line,L,y); y+=LH; });
-  }
-  function printLabelled(label, text){
-    ensureRoom(LH*2);             // etichetta e prima riga non si separano
-    y=monoLine(doc,L,y,label);
-    printLinesWithBreak(text);
-  }
-  function sectionHeading(label){
-    ensureRoom(LH*2);             // mai un'intestazione orfana a fondo pagina
-    doc.setFont('courier','bold'); y=monoLine(doc,L,y,label); doc.setFont('courier','normal');
-  }
-  /* Intestazione su fondo grigio per i blocchi di un singolo aeroporto: METAR,
-     TAF e NOTAM di DEP, ARR e ALTN sono paragrafi di testo tutti uguali, e a
-     colpo d'occhio non si capisce dove finisce uno e comincia l'altro. */
-  function sectionBar(label){
-    ensureRoom(LH*3);
-    y+=1.5;
-    doc.setFillColor(236,236,236);
-    doc.rect(L-2, y-3.4, R-L+4, LH+1, 'F');
-    doc.setDrawColor(150); doc.setLineWidth(0.15);
-    doc.rect(L-2, y-3.4, R-L+4, LH+1);
-    doc.setDrawColor(0);
-    doc.setFont('courier','bold'); y=monoLine(doc,L,y,label); doc.setFont('courier','normal');
-    y+=1.5;
-  }
-
-  /* PAGE 5 — BRIEFING (include Aircraft Status e Remarks) */
-  newPage('BRIEFING');
-  const briefBlock=(title2,proc,thr,mit)=>{
-    sectionHeading(title2);
-    printLinesWithBreak(proc); y+=2;
-    printLabelled('POSS.THREATS:', thr); y+=2;
-    printLabelled('MITIGATION:', mit); y+=6;
-  };
-  briefPhases().forEach(([t,p])=>briefBlock(t,txt(p+'Proc'),txt(p+'Threats'),txt(p+'Mit')));
-  ensureRoom(LH*3); dotted(doc,L,R,y); y+=5;
-  sectionHeading('AIRCRAFT STATUS');
-  printLinesWithBreak(txt('acStatus')); y+=5;
-  ensureRoom(LH*3); dotted(doc,L,R,y); y+=5;
-  sectionHeading('REMARKS');
-  printLinesWithBreak(txt('briefRemarks'));
-
-  /* PAGE 6 — WEATHER */
-  newPage('WEATHER');
-  // DATE e TIME (emissione/validità del briefing) su DUE righe centrate, subito sotto
-  // il titolo WEATHER e prima del primo METAR. Presi dai campi wxDate/wxTime, che sono
-  // compilati automaticamente dal PDF ma restano correggibili a mano.
-  // la data e' quella di emissione del briefing; senza, quella del volo
-  const wxD = (window.__wxDataBriefing || txt('wxDate')).trim(), wxT = txt('wxTime').trim();
-  if(wxD || wxT || txt('wxValid').trim()){
-    y+=1;
-    if(wxD){ doc.text(`DATE: ${wxD}`, MM.A4W/2, y, {align:'center'}); y+=LH; }
-    if(wxT){ doc.text(`TIME: ${wxT} UTC`, MM.A4W/2, y, {align:'center'}); y+=LH; }
-    const wxV = txt('wxValid').trim();
-    if(wxV){ doc.text(`VALID: ${wxV}`, MM.A4W/2, y, {align:'center'}); y+=LH; }
-    y+=2; dotted(doc,L,R,y); y+=5;
-  }
-  const wxBlock=(hdr,icao,metar,speci,taf)=>{
-    sectionBar(`${hdr}${icao?` - ${icao}`:''}`);
-    printLabelled('METAR:', orNil(metar)); y+=1.5;
-    printLabelled('SPECI:', orNil(speci)); y+=1.5;
-    printLabelled('TAF:',   orNil(taf));   y+=6;
-  };
-  wxBlock('DEPARTURE AIRPORT',  txt('dep'), txt('depMetar'),  txt('depSpeci'),  txt('depTaf'));
-  if(tngAttivo()) wxBlock('TOUCH & GO', tngIcaoVal(), txt('tngMetar'), txt('tngSpeci'), txt('tngTaf'));
-  wxBlock('DESTINATION AIRPORT',txt('arr'), txt('destMetar'), txt('destSpeci'), txt('destTaf'));
-  // ALTERNATE: se coincide col Departure e i campi sono vuoti, eredita gli stessi dati
-  // invece di mostrare NIL — non ha senso restare vuoti quando è letteralmente lo stesso aeroporto.
-  wxBlock('ALTERNATE AIRPORT', txt('altn'),
-    withDepFallback(txt('altnMetar'),txt('depMetar')),
-    withDepFallback(txt('altnSpeci'),txt('depSpeci')),
-    withDepFallback(txt('altnTaf'),  txt('depTaf')));
-
-  const otherWx = window.__briefingOther || {};
-  Object.keys(otherWx).forEach(code=>{
-    const o = otherWx[code];
-    wxBlock('OTHER AIRPORTS', code, o.metar, o.speci, o.taf);
-  });
-
-  // SIGMET e AIRMET riguardano la FIR, non il singolo aeroporto: vanno dopo i
-  // bollettini di aerodromo e prima delle cartine. Anche "nessuno attivo" si stampa.
-  sectionBar('SIGMET / AIRMET - FIR');
-  printLinesWithBreak(orNil(txt('sigmetAirmet'))); y+=6;
-
-  // Cartine meteo (GAFOR/SIGMET/SWC/Wind ecc.) estratte dal PDF sorgente: 2 per pagina,
-  // subito dopo METAR/TAF e PRIMA della sezione NOTAM, come richiesto.
-  /* Quante ne stanno in una pagina lo decide la forma della cartina, non un
-     numero fisso. Le pagine di Skybrief sono A4 verticali: costrette in mezza
-     pagina venivano rimpicciolite a un quarto di foglio — leggibili quanto un
-     francobollo — e l'altra meta' del foglio restava bianca. Ora una cartina
-     alta si prende la pagina tutta per se', e solo due cartine basse
-     continuano a dividersela. */
-  const charts = window.__wxCharts || [];
-  if(charts.length){
-    const GAP=6;
-    const areaW=R-L;
-    /* L'area utile e' quella di una pagina appena aperta, non la y a cui siamo
-       arrivati scrivendo i METAR: le cartine cominciano sempre da una pagina
-       nuova. Il 20.2 e' quanto drawFrame() consuma fra bordo, titolo e riga
-       della sezione. */
-    const areaTop = MM.MT+20.2, areaBot = MM.A4H-22;
-    const areaH   = areaBot-areaTop;
-    const halfH   = (areaH-GAP)/2;
-    const altezza = (c,maxH)=>{ const a=c.w/c.h; let w=areaW, h=w/a; if(h>maxH){ h=maxH; w=h*a; } return {w,h}; };
-    const bassa   = (c)=> areaW*c.h/c.w <= halfH+0.5;   // a piena larghezza ci sta in mezza pagina
-
-    const pages=[];
-    for(let i=0;i<charts.length;){
-      if(bassa(charts[i]) && i+1<charts.length && bassa(charts[i+1])){ pages.push([charts[i],charts[i+1]]); i+=2; }
-      else { pages.push([charts[i]]); i+=1; }
-    }
-    pages.forEach(pair=>{
-      newPage('WEATHER \u2014 CHARTS');
-      const maxH = pair.length>1 ? halfH : areaH;
-      let cy=y;
-      pair.forEach(c=>{
-        const g=altezza(c,maxH);
-        try{ doc.addImage(c.dataUrl,'JPEG',L+(areaW-g.w)/2,cy,g.w,g.h); }
-        catch(e){ /* immagine non valida: la saltiamo */ }
-        cy+=g.h+GAP;
-      });
-      y=cy;
-    });
-  }
-
-  /* INTERRUZIONE DI PAGINA prima della sezione NOTAM, come richiesto */
-  newPage('NOTAM');
-
-  function printNotamBlock(text){
-    const entries=(text||'').split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
-    if(!entries.length){ printLinesWithBreak('NIL'); return; }
-    entries.forEach((entry,i)=>{
-      printLinesWithBreak(entry);
-      if(i<entries.length-1) y+=5;
-    });
-  }
-  const notamSection=(headerLabel, notamText)=>{
-    sectionBar(headerLabel);
-    printNotamBlock(notamText); y+=7;
-  };
-  notamSection(`DEPARTURE AIRPORT (${txt('dep')||'----'})`, txt('depNotam'));
-  if(tngAttivo()) notamSection(`TOUCH & GO (${tngIcaoVal()})`, txt('tngNotam'));
-  notamSection(`DESTINATION AIRPORT (${txt('arr')||'----'})`, txt('destNotam'));
-  notamSection(`ALTERNATE AIRPORT (${txt('altn')||'----'})`, withDepFallback(txt('altnNotam'),txt('depNotam')));
-  Object.keys(otherWx).forEach(code=>{
-    notamSection(`OTHER AIRPORTS (${code})`, (otherWx[code].notam||[]).join('\n\n'));
-  });
-  sectionBar('ENROUTE NOTAMS');
-  printNotamBlock(txt('enrouteNotam'));
-
-  ensureRoom(20);
-  y=Math.max(y+8,MM.A4H-40);
-  y=monoLine(doc,L,y,`PIC SIGNATURE: ${txt('picName')}`); y=monoLine(doc,L,y,'....................');
-
-  stampFooters(doc);
-  return doc;
+  const w=weights(f), t=computeTimes();
+  return rqPDF(doc, rqDocumento(f,w,t), w);
 }
 function ofpFileName(){
   const d=(txt('wxDate')||'').replace(/\D/g,'') || new Date().toISOString().slice(0,10).replace(/-/g,'');
@@ -6843,7 +6592,7 @@ function svuotaFoglio(){
   // ...poi ripristina SOLO i default previsti
   Object.keys(NEW_FLIGHT_DEFAULTS).forEach(id=>{ if($(id)) $(id).value=NEW_FLIGHT_DEFAULTS[id]; });
   // reset anteprime/stati
-  if(typeof window.__chartImgs!=='undefined'){ window.__chartImgs=[]; if(typeof renderChartThumbs==='function') renderChartThumbs(); }
+  if(typeof CARTE_SLOT!=='undefined'){ CARTE_SLOT.forEach(sl=>{ window[sl.chiave]=[]; }); renderChartThumbs(); }
   if($('chartThumbs')) $('chartThumbs').innerHTML='';
   if($('wxStatus')) $('wxStatus').textContent='';
 }

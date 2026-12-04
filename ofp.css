@@ -401,6 +401,10 @@ html[data-tema="chiaro"] .group{border-color:var(--panel-line)}
 
   /* Pagine a contenuto variabile: crescono invece di tagliare. Sullo schermo si
      vedono lunghe quanto il testo, in stampa il browser le spezza su piu' fogli. */
+  /* L'OFP "riquadro": ogni pagina e' un SVG A4 in mm, disegnato da rqSVGPagina con le
+     stesse istruzioni del PDF. Cornice, banda e margini sono dentro il disegno. */
+  .page.riq{padding:0;overflow:hidden}
+  .page.riq .riq-svg{display:block;width:100%;height:100%}
   .page.flow{height:auto;min-height:297mm;overflow:visible}
   .page.flow .frame{height:auto;min-height:calc(297mm - 28mm)}
   .page.flow .pbody{height:auto}
@@ -464,6 +468,8 @@ html[data-tema="chiaro"] .group{border-color:var(--panel-line)}
     .page .pbody{height:auto}
     .page .footer{position:static;margin:6px 0 0;left:auto;right:auto;bottom:auto}
     .page:last-child{page-break-after:auto;break-after:auto}
+    .page.riq{padding:0;width:auto;height:auto;overflow:visible}
+    .page.riq .riq-svg{width:100%;height:auto;max-height:100vh}
   }
 
 /* ===== menu =====
