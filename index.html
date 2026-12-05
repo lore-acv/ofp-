@@ -3080,16 +3080,16 @@ function rqPaginePerformance(doc, f, w){
   const vDep=rqVelocita('decollo', vel(L.dep, w.tow.w));
   const vTng=tngAttivo() ? rqVelocita('tng', vel(L.tngTo||L.tngLdg, w.tow.w)) : [];
   const xVel=rqXVelocita([vDep, vTng]);
-  /* le masse stimate accanto all'etichetta, i puntini sotto per quelle vere;
-     le colonne del modello (14,08 / 40,5 / 66,92 mm) si spostano solo se il
-     testo non lascia i quattro spazi */
+  /* le etichette in riga e sotto le masse stimate, nelle colonne del modello
+     (14,08 / 40,5 / 66,92 mm), che si spostano solo se il testo non lascia i
+     quattro spazi */
   let xm=RQ.L;
   [['TOW',w.tow.w,14.08],['LAW',w.ldw.w,40.5],['ALTN',w.altw.w,66.92]].forEach(([l,m,x])=>{
     x=Math.max(x, xm);
-    const s=`${l} ${Math.round(m)}`;
-    rqT(p, x, 37.16, s);
-    rqT(p, x, 44.86, '.....');
-    xm=x+rqLarg(s+'    ');
+    const v=String(Math.round(m));
+    rqT(p, x, 37.16, l);
+    rqT(p, x, 44.86, v);
+    xm=x+rqLarg((l.length>=v.length ? l : v)+'    ');
   });
   rqT(p, RQ.L, 52.56, '* +5 KTS FOR VREF');
   let y=65.03;
