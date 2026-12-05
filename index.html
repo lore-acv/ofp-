@@ -3127,6 +3127,24 @@ function rqPaginePerformance(doc, f, w){
     return y+RQ.DOPO_RIGA;
   });
   p=rqPosa(doc, p, blocco, Math.max(p.y-RQ.DOPO_RIGA+RQ.DOPO_RIGA, p.y));
+  rqFirmaPic(doc, p);
+}
+/* In fondo a destra dell'ultima pagina PERFORMANCE: il nome del PIC e, una
+   riga vuota piu' sotto, i puntini su cui firmare. Le due righe partono dalla
+   stessa x e finiscono al margine destro; se la pagina e' piena fin li' vanno
+   su una pagina PERFORMANCE nuova. */
+function rqFirmaPic(doc, p){
+  const nome=UP(txt('picName')).trim();
+  const ySig=RQ.Y_FONDO, yPic=ySig-2*RQ.P;
+  let picRiga=`PIC : ${nome || '.'.repeat(24)}`, z=RQ.FS;
+  const largMax=RQ.R-RQ.L;
+  if(rqLarg(picRiga)>largMax){ const a=rqAdatta(picRiga, largMax, 1); picRiga=a.righe[0]; z=a.z; }
+  const car=Math.max(30, Math.ceil(rqLarg(picRiga, z)/rqLarg('X')));
+  const firma='SIGNATURE : '+'.'.repeat(car-12);
+  const x=RQ.R-Math.max(rqLarg(picRiga, z), rqLarg(firma));
+  if(p.y>yPic) p=rqPagina(doc, 'PERFORMANCE');
+  rqT(p, x, yPic, picRiga, z);
+  rqT(p, x, ySig, firma);
 }
 
 /* ---------------------------------------------------------- pagina 3: atterraggi */
