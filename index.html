@@ -4569,10 +4569,14 @@ function traversoTold(g){
   if(!g.haveWind) return '-';
   return g.cross.toFixed(1)+(g.crossGust!=null?' G'+g.crossGust.toFixed(1):'');
 }
+/* PWC dell'OFP: la componente di vento sulla pista in nodi interi
+   (arrotondata, mezzo nodo in su) con la lettera attaccata, H in prua e T in
+   coda (H2, T1); zero senza lettera. */
 function componenteTold(v, testa){
   if(v==null || !isFinite(v)) return '-';
-  const a=Math.abs(v).toFixed(1);
-  return testa ? (v>=0?'H ':'T ')+a : a;
+  const a=Math.round(Math.abs(v));
+  if(!testa) return String(a);
+  return a===0 ? '0' : (v>0?'H':'T')+a;
 }
 function toldLegList(t){
   if(!t || !t.ok) return [];
