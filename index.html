@@ -2929,8 +2929,9 @@ function rqPaginaOFP(doc, f, w, t){
   rqT(p, RQ.L, yL, 'DATE'); rqT(p, xVal, yL, txt('wxDate'));
   rqT(p, 135.96, 37.16, 'ESTD');
   const ora=(v)=>{ v=String(v||'').trim(); return v && !/^[-:]+$/.test(v) ? v+'Z' : ''; };
-  rqConPedice(p, 103.67, 44.86, 'DEP', UP(txt('dep')), RQ.FS, 113.88);  rqT(p, 135.96, 44.86, ora(t.off));
-  rqConPedice(p, 103.67, 52.56, 'DEST', UP(txt('arr')), RQ.FS, 113.88); rqT(p, 135.96, 52.56, ora(t.on));
+  /* gli orari stimati accanto al codice ICAO dell'aeroporto, senza DEP e DEST */
+  rqT(p, 103.67, 44.86, UP(txt('dep')).trim() || '.....');  rqT(p, 135.96, 44.86, ora(t.off));
+  rqT(p, 103.67, 52.56, UP(txt('arr')).trim() || '.....');  rqT(p, 135.96, 52.56, ora(t.on));
   let s=Math.max(0, yL-44.86);                     // la missione su piu' righe sposta tutto in giu'
   rqLinea(p, 102.46, RQ.Y_RIGA_TIT, 102.46, 61.25+s, false);
   rqTratto(p, 61.25+s);
