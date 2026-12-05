@@ -2784,7 +2784,7 @@ function rqConPedice(p, x, y, et, sub, z, xSub){
   if(sub) rqT(p, xs, y+RQ.SUB_DY, sub, RQ.FSSUB);
   return xs+(sub?rqLarg(sub,RQ.FSSUB):0);
 }
-/* il tratteggio interrotto da un'etichetta centrata (DEP con il codice a pedice) */
+/* il tratteggio interrotto da un'etichetta centrata (il codice ICAO del blocco) */
 function rqDivisore(p, y, et, sub){
   const w=rqLarg(et)+(sub?RQ.SUB_GAP+rqLarg(sub,RQ.FSSUB):0), x0=RQ.CX-w/2;
   rqLinea(p, RQ.X0, y, x0-2.82, y, true);
@@ -3040,7 +3040,7 @@ function rqBloccoPista(v, y, tabelle){
 /* un aeroporto: tratteggio con il nome, titoletto, velocita', analisi di pista */
 function rqBloccoAeroporto(o, xVel){
   return rqBlocco(v=>{
-    rqDivisore(v, 0, o.et, o.icao);
+    rqDivisore(v, 0, String(o.icao||'').trim() || o.et);    // il codice ICAO; il ruolo solo se manca
     rqSottolineato(v, 6.95, o.titolo);
     let y=6.95+7.69;
     o.vel.forEach((s,i)=>{
