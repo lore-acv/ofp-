@@ -2872,8 +2872,9 @@ const VEL_FASI = {
   tng:        ['vr','app','vx','vy','glide']
 };
 function rqVelocita(fase, v){
-  const M=AFM_SPEEDS, out=[], u=spdLabel();
-  const r=(nome,val)=>out.push({nome, val:`${val} ${u}`});
+  const M=AFM_SPEEDS, out=[];
+  /* i numeri senza unita': la dice la nota sotto i pesi (pagina PERFORMANCE) */
+  const r=(nome,val)=>out.push({nome, val:String(val)});
   ((M.fasi && M.fasi[fase]) || VEL_FASI[fase]).forEach(k=>{
     if(k==='vr') r('R', spdVal(v.vrMph));
     else if(k==='vx') r('X', spdVal(v.vxMph));
@@ -3092,7 +3093,8 @@ function rqPaginePerformance(doc, f, w){
     xm=x+rqLarg((l.length>=v.length ? l : v)+'    ');
   });
   rqT(p, RQ.L, 52.56, '* +5 KTS FOR VREF');
-  let y=65.03;
+  rqT(p, RQ.L, 52.56+RQ.P, `* SPEEDS IN ${spdUnit()==='kt' ? 'KIAS' : 'MPH IAS'}`);
+  let y=65.03+RQ.P;
   p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEP', icao:UP(txt('dep')), titolo:'TAKEOFF DATA', vel:vDep,
     tabelle:[rqTabAPT(L.dep), rqTabTO(L.dep, told.tora, told.toda)]}, xVel), y);
   if(tngAttivo()){
