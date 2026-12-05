@@ -3455,10 +3455,10 @@ function rqDocumento(f, w, t){
   rqPaginaMB(doc, w);
   return doc;
 }
-/* il pie' di pagina, come prima: "Page X of Y | C172 FR REG | OFP" e il PIC */
+/* il pie' di pagina, come prima: "Page X of Y | C172 FR REG | OFP" */
 function rqPiede(n, tot){
   const reg=UP(txt('reg').trim());
-  return {sx:`Page ${n} of ${tot} | C172 FR${reg?' '+reg:''} | OFP`, dx:UP(txt('picName').trim())||'PIC'};
+  return {sx:`Page ${n} of ${tot} | C172 FR${reg?' '+reg:''} | OFP`};   // il PIC sta nel riquadro della firma (rqFirmaPic)
 }
 
 /* ---------------------------------------------------------- disegno: SVG */
@@ -3512,7 +3512,6 @@ function rqSVGPagina(p, n, tot, w){
   });
   const pd=rqPiede(n, tot);
   s+=rqSVGTesto({x:RQ.X0, y:RQ.Y_PIEDE, s:pd.sx, f:'C', z:RQ.FSPIEDE});
-  s+=rqSVGTesto({x:RQ.X1, y:RQ.Y_PIEDE, s:pd.dx, f:'C', z:RQ.FSPIEDE, a:'right'});
   return `<div class="page riq" data-page="${n}"><svg class="riq-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OFP page ${n} of ${tot}">${s}</svg></div>`;
 }
 
@@ -3545,7 +3544,6 @@ function rqPDF(doc, d, w){
     const pd=rqPiede(i+1, tot);
     doc.setFont(...F.C); doc.setFontSize(RQ.FSPIEDE); doc.setTextColor(0);
     doc.text(pd.sx, RQ.X0, RQ.Y_PIEDE);
-    doc.text(pd.dx, RQ.X1, RQ.Y_PIEDE, {align:'right'});
   });
   return doc;
 }
