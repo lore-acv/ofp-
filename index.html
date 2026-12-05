@@ -373,14 +373,12 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
           <div class="mb-status" id="toldMetarStatus"></div>
         </div>
         <!-- Le quattro fasi non stanno piu' in colonna: se ne apre una alla volta.
-             ENR T&G e' il Touch & Go ed ENR ALT l'alternato in rotta: le loro
-             schede compaiono solo quando ci sono. -->
+             ENR T&G e' il Touch & Go, e la sua scheda compare solo quando c'e'. -->
         <div class="perf-tabs" id="perfTabs" role="tablist" aria-label="Phase of flight">
           <button type="button" class="perf-tab on" role="tab" data-perf="Dep"  id="perfTabDep"  aria-controls="perfPanelDep"  aria-selected="true">DEP<span class="avviso"></span></button>
           <button type="button" class="perf-tab"    role="tab" data-perf="Dest" id="perfTabDest" aria-controls="perfPanelDest" aria-selected="false" tabindex="-1">ARR<span class="avviso"></span></button>
           <button type="button" class="perf-tab"    role="tab" data-perf="Altn" id="perfTabAltn" aria-controls="perfPanelAltn" aria-selected="false" tabindex="-1">ALT<span class="avviso"></span></button>
           <button type="button" class="perf-tab"    role="tab" data-perf="Tng"  id="perfTabTng"  aria-controls="tngPerfGroup"  aria-selected="false" tabindex="-1" style="display:none">ENR T&amp;G<span class="avviso"></span></button>
-          <button type="button" class="perf-tab"    role="tab" data-perf="Enrt" id="perfTabEnrt" aria-controls="perfPanelEnrt" aria-selected="false" tabindex="-1" style="display:none">ENR ALT<span class="avviso"></span></button>
         </div>
         <div class="group perf-panel" id="perfPanelDep" role="tabpanel" aria-labelledby="perfTabDep">
           <h3>Departure &mdash; takeoff</h3>
@@ -499,35 +497,6 @@ document.documentElement.classList.add(/^#\/manuals\/?$/.test(location.hash) ? '
               <button type="button" class="btn ghost" id="btnWxVicinoAltn" style="display:none;margin-top:6px"></button>
             </div>
             <div class="perf-out" id="perfOutAltn"></div>
-          </div>
-        </div>
-        <!-- L'alternato in rotta (Step 1, facoltativo): la scheda c'e' solo se e' scritto. -->
-        <div class="group perf-panel" id="perfPanelEnrt" role="tabpanel" aria-labelledby="perfTabEnrt" style="display:none">
-          <h3>Enroute alternate &mdash; landing</h3>
-          <div class="perf-split">
-            <div class="perf-in">
-              <div class="row">
-                <div class="fld"><label>Airport</label><input id="toldEnrtIcao" value="" readonly style="opacity:.7"></div>
-                <div class="fld"><label>Runway</label><select id="toldRwyEnrt"><option value="">Select runway</option></select></div>
-                <div class="fld"><label>Runway (OFP)</label><input id="enrtRunway" value=""></div>
-              </div>
-              <div class="row">
-                <div class="fld"><label>Elevation (ft)</label><input id="toldElevEnrt" type="number" value="0"></div>
-                <div class="fld"><label>RWY heading (&deg;M)</label><input id="toldHdgEnrt" type="number" value=""></div>
-                <div class="fld"><label>LDA (m)</label><input id="ldaEnrt" type="number" value=""></div>
-              </div>
-              <div class="row">
-                <div class="fld"><label>QNH (hPa)</label><input id="toldQnhEnrt" type="number" value="1013"></div>
-                <div class="fld"><label>Temp (&deg;C)</label><input id="toldOatEnrt" type="number" value="15"></div>
-                <div class="fld"><label>Wind from (&deg;M)</label><input id="toldWindDirEnrt" type="number" min="0" max="360" value="" placeholder="VRB"></div>
-                <div class="fld"><label>Wind (kt)</label><input id="toldWindKtEnrt" type="number" min="0" value="0"></div>
-                <div class="fld"><label>Gust (kt)</label><input id="toldWindGustEnrt" type="number" min="0" value="" placeholder="none"></div>
-              </div>
-              <input type="hidden" id="toldEnrtRwyName" value="">
-              <div class="mb-status" id="wxNoteEnrt"></div>
-              <button type="button" class="btn ghost" id="btnWxVicinoEnrt" style="display:none;margin-top:6px"></button>
-            </div>
-            <div class="perf-out" id="perfOutEnrt"></div>
           </div>
         </div>
         <div class="group">
@@ -1988,14 +1957,9 @@ function computeTold(){
     out.legs.tngLdg = leg('Tng','T&G landing',         false, w.tow.w);
     out.legs.tngTo  = leg('Tng','T&G takeoff',         true,  w.tow.w);
   }
-  /* L'alternato in rotta: ci si dirotta prima della destinazione, quindi con
-     piu' carburante a bordo che all'arrivo. Come per il T&G si usa la massa al
-     DECOLLO, la piu' alta possibile: la distanza esce piu' lunga di quella
-     vera, mai piu' corta. */
-  if(enrtAttivo()) out.legs.enrt = leg('Enrt','ENRT ALTN landing', false, w.tow.w);
   out.to = out.legs.dep; out.ld = out.legs.dest;      // alias per il codice esistente
 
-  if(!out.legs.dep && !out.legs.dest && !out.legs.altn && !out.legs.tngLdg && !out.legs.enrt){
+  if(!out.legs.dep && !out.legs.dest && !out.legs.altn && !out.legs.tngLdg){
     out.reason='QNH and temperature are required for at least one airport (the weather briefing extracts them, or enter them by hand).';
     return out;
   }
@@ -2008,7 +1972,6 @@ function computeTold(){
   out.toda = (out.legs.dep && todaV) ? {avail:todaV, req:out.legs.dep.total, margin:todaV-out.legs.dep.total} : null;
   out.lda  = (out.legs.dest && g('lda')) ? {avail:g('lda'), req:out.legs.dest.total, margin:g('lda')-out.legs.dest.total} : null;
   out.ldaAltn = (out.legs.altn && g('ldaAltn')) ? {avail:g('ldaAltn'), req:out.legs.altn.total, margin:g('ldaAltn')-out.legs.altn.total} : null;
-  out.ldaEnrt = (out.legs.enrt && g('ldaEnrt')) ? {avail:g('ldaEnrt'), req:out.legs.enrt.total, margin:g('ldaEnrt')-out.legs.enrt.total} : null;
   out.ldaTng  = (out.legs.tngLdg && g('ldaTng'))  ? {avail:g('ldaTng'),  req:out.legs.tngLdg.total, margin:g('ldaTng')-out.legs.tngLdg.total} : null;
   out.toraTng = (out.legs.tngTo  && g('toraTng')) ? {avail:g('toraTng'), req:out.legs.tngTo.ground, margin:g('toraTng')-out.legs.tngTo.ground} : null;
   const todaTngV = g('todaTng')||g('toraTng');
@@ -3158,12 +3121,6 @@ function rqPaginaAtterraggi(doc, w){
     tabelle:[rqTabAPT(L.dest), rqTabLD(L.dest, told.lda)]}, xVel), RQ.Y_RIGA_TIT);
   p=rqPosa(doc, p, rqBloccoAeroporto({et:'ALTN', icao:UP(txt('altn')), titolo:'LANDING DATA', vel:vAltn,
     tabelle:[rqTabAPT(L.altn), rqTabLD(L.altn, told.ldaAltn)]}, xVel), p.y);
-  /* l'alternato in rotta, se scritto: massa al decollo (computeTold) */
-  if(enrtAttivo()){
-    const vEnrt=rqVelocita('atterraggio', vel(L.enrt, w.tow.w));
-    p=rqPosa(doc, p, rqBloccoAeroporto({et:'ENRT ALTN', icao:UP(txt('enrtAltn')).trim(), titolo:'LANDING DATA', vel:vEnrt,
-      tabelle:[rqTabAPT(L.enrt), rqTabLD(L.enrt, told.ldaEnrt)]}, xVel), p.y);
-  }
 }
 
 /* ---------------------------------------------------------- pagina 4: BRIEFING */
@@ -4011,10 +3968,6 @@ function render(){
   const enrt=UP(txt('enrtAltn'));
   if($('enrtWxGroup')) $('enrtWxGroup').hidden = !enrt;
   if($('wxEnrtIcao')) $('wxEnrtIcao').textContent = enrt ? `(${enrt})` : '';
-  if($('toldEnrtIcao')) $('toldEnrtIcao').value = enrtAttivo() ? enrt.trim() : '';
-  /* la linguetta ENRT ALTN di Performance compare e sparisce con il codice */
-  const tabE=$('perfTabEnrt');
-  if(tabE && (tabE.style.display==='none')===enrtAttivo()) renderPerfTabs();
   renderPreview(f,w,t);
 }
 
@@ -4261,7 +4214,6 @@ function applyAirportData(){
   const rec=window.__oa||{};
   const dep=rec[txt('dep').toUpperCase()], arr=rec[txt('arr').toUpperCase()], altn=rec[txt('altn').toUpperCase()];
   const tng=rec[tngIcaoVal()];
-  const enrt=rec[txt('enrtAltn').trim().toUpperCase()];
 
   /* La distanza del Trip NON si calcola piu' qui. La ortodromica DEP->ARR e' la
      linea retta fra due punti: la rotta vera ha virate, punti di riporto e
@@ -4277,7 +4229,7 @@ function applyAirportData(){
   // il tempo dell'alternato non si scrive qui: lo ricava render() da computeFuel()
 
   // elevazioni e piste per il calcolo prestazioni, per tutti e tre gli aeroporti
-  [['Dep',dep,'depAirport'],['Dest',arr,'destAirport'],['Altn',altn,null],['Tng',tng,null],['Enrt',enrt,null]].forEach(([k,rec,ofpId])=>{
+  [['Dep',dep,'depAirport'],['Dest',arr,'destAirport'],['Altn',altn,null],['Tng',tng,null]].forEach(([k,rec,ofpId])=>{
     if(rec){
       if(ofpId && $(ofpId)) $(ofpId).value = rec.icao;
       if($('told'+k+'Icao')) $('told'+k+'Icao').value = rec.icao;
@@ -4311,8 +4263,7 @@ const RWY_MAP={
   toldRwyDest: {icao:'arr',  hdg:'toldHdgDest', name:'toldDestRwyName', ofp:'destRunway',  dist:['lda']},
   toldRwyAltn: {icao:'altn', hdg:'toldHdgAltn', name:'toldAltnRwyName', ofp:'altnRunway',  dist:['ldaAltn']},
   // al T&G si atterra E si decolla: la stessa pista serve tutte e tre le distanze
-  toldRwyTng : {icao:'tngIcao', hdg:'toldHdgTng', name:'toldTngRwyName', ofp:'tngRunway', dist:['toraTng','todaTng','ldaTng']},
-  toldRwyEnrt: {icao:'enrtAltn', hdg:'toldHdgEnrt', name:'toldEnrtRwyName', ofp:'enrtRunway', dist:['ldaEnrt']}
+  toldRwyTng : {icao:'tngIcao', hdg:'toldHdgTng', name:'toldTngRwyName', ofp:'tngRunway', dist:['toraTng','todaTng','ldaTng']}
 };
 function onRunwayChange(id){
   const cfg=RWY_MAP[id], sel=$(id);
@@ -4403,18 +4354,17 @@ function scheduleRemap(){
    il decollo, destinazione e alternato per i rispettivi atterraggi. Usare il METAR
    sbagliato darebbe distanze semplicemente sbagliate. */
 /* Le schede di Performance per aeroporto: la casella del codice e quella
-   della pista per l'OFP. Touch & Go e alternato in rotta esistono solo quando
-   ci sono (spuntato, scritto). */
+   della pista per l'OFP. Il Touch & Go esiste solo quando e' spuntato.
+   L'alternato in rotta non ha calcoli di pista (Enrt sta qui solo per il
+   METAR del campo piu' vicino della pagina WEATHER, rqVicino). */
 const LEG_ICAO={Dep:'dep', Dest:'arr', Altn:'altn', Tng:'tngIcao', Enrt:'enrtAltn'};
-const LEG_PISTA={Dep:'depRunway', Dest:'destRunway', Altn:'altnRunway', Tng:'tngRunway', Enrt:'enrtRunway'};
-const enrtAttivo=()=>/^[A-Z]{4}$/.test(String(txt('enrtAltn')||'').trim().toUpperCase());
-const legAttivo=(k)=> k==='Tng' ? tngAttivo() : k==='Enrt' ? enrtAttivo() : true;
+const LEG_PISTA={Dep:'depRunway', Dest:'destRunway', Altn:'altnRunway', Tng:'tngRunway'};
+const legAttivo=(k)=> k==='Tng' ? tngAttivo() : true;
 const PERF_LEGS=[
   {key:'Dep',  metar:'depMetar',  icao:'dep',      label:'DEP'},
   {key:'Dest', metar:'destMetar', icao:'arr',      label:'DEST'},
   {key:'Tng',  metar:'tngMetar',  icao:'tngIcao',  label:'T&G', soloSeTng:true},
-  {key:'Altn', metar:'altnMetar', icao:'altn',     label:'ALTN'},
-  {key:'Enrt', metar:'enrtMetar', icao:'enrtAltn', label:'ENRT ALTN'}
+  {key:'Altn', metar:'altnMetar', icao:'altn',     label:'ALTN'}
 ];
 /* Chiamata dall'import del briefing e da ogni cambio di codice ICAO: non c'e'
    piu' un pulsante da premere. Quando gira a vuoto — nessun METAR ancora
@@ -4586,8 +4536,7 @@ function toldLegList(t){
           [t.legs.tngLdg, [['LDA',t.ldaTng]],                      'Tng' ],
           [t.legs.tngTo,  [['TORA',t.toraTng],['TODA',t.todaTng]], 'Tng' ],
           [t.legs.dest,   [['LDA',t.lda]],                         'Dest'],
-          [t.legs.altn,   [['LDA',t.ldaAltn]],                     'Altn'],
-          [t.legs.enrt,   [['LDA',t.ldaEnrt]],                     'Enrt']].filter(x=>x[0]);
+          [t.legs.altn,   [['LDA',t.ldaAltn]],                     'Altn']].filter(x=>x[0]);
 }
 
 /* Una scheda di risultati. Prima erano tutte in fila sotto ai campi; ora ne
@@ -4640,7 +4589,7 @@ function perfCardHTML(g, margins){
 /* Smista le schede sotto la linguetta giusta. ENR ne prende due, perche' un
    Touch & Go e' un atterraggio e un decollo sulla stessa pista. */
 function renderPerfCards(t){
-  const per = {Dep:[], Dest:[], Altn:[], Tng:[], Enrt:[]};
+  const per = {Dep:[], Dest:[], Altn:[], Tng:[]};
   if(t && t.ok) toldLegList(t).forEach(([g, margins, key]) => {
     if(per[key]) per[key].push(perfCardHTML(g, margins));
   });
@@ -4742,6 +4691,15 @@ function applicaVicini(vicini, r){
     const b=((r||window.__wxResult||{}).byIcao||{})[v.icao];
     if(b && b.metar) usaMetarVicino(L.key, {icao:v.icao, dist:v.dist, metar:b.metar});
   });
+  /* l'alternato in rotta non ha calcoli di pista: il vicino serve solo alla
+     pagina WEATHER, che lo scrive come NEAREST (rqVicino('Enrt')) */
+  const enrt=codicePronto(txt('enrtAltn')), v=(vicini||{})[enrt];
+  const proprio=txt('enrtMetar').trim();
+  if(enrt && v && (!proprio || proprio===WX_NA)){
+    const b=((r||window.__wxResult||{}).byIcao||{})[v.icao];
+    window.__perfWxDa = window.__perfWxDa || {};
+    if(b && b.metar) window.__perfWxDa.Enrt={icao:v.icao, dist:Math.round(v.dist), metar:b.metar, per:enrt};
+  }
 }
 function etichettaMeteo(){
   const b=$('wxSkyBtn'); if(!b || b.disabled) return;
@@ -5074,7 +5032,7 @@ function renderWxNote(key){
    con la scheda: quelli di sostanza finiscono comunque in Takeoff & Landing
    Data, che sta sotto le schede e si vede sempre, e sulla linguetta compare un
    punto quando quell'aeroporto ha qualcosa da dire. */
-const PERF_TAB_PANNELLO = {Dep:'perfPanelDep', Dest:'perfPanelDest', Altn:'perfPanelAltn', Tng:'tngPerfGroup', Enrt:'perfPanelEnrt'};
+const PERF_TAB_PANNELLO = {Dep:'perfPanelDep', Dest:'perfPanelDest', Altn:'perfPanelAltn', Tng:'tngPerfGroup'};
 let perfTab = 'Dep';
 
 const perfTabEsiste = (k) => legAttivo(k);
@@ -6518,7 +6476,6 @@ const FLIGHT_FIELDS = ['mission','dep','arr','altn','enrtAltn','reg','route',
   'toldQnhAltn','toldOatAltn','toldWindDirAltn','toldWindKtAltn','toldWindGustAltn','toldElevAltn','toldHdgAltn',
   'toldQnhTng','toldOatTng','toldWindDirTng','toldWindKtTng','toldWindGustTng','toldElevTng','toldHdgTng',
   'toraTng','todaTng','ldaTng','tngRunway',
-  'toldQnhEnrt','toldOatEnrt','toldWindDirEnrt','toldWindKtEnrt','toldWindGustEnrt','toldElevEnrt','toldHdgEnrt','ldaEnrt','enrtRunway',
   'noteTrack','noteRunway','noteAlt','noteClear','noteTiming','noteGround','noteRadios','noteSpecials',
   'depProc','depThreats','depMit','enrProc','enrThreats','enrMit','tngProc','tngThreats','tngMit','destProc','destThreats','destMit',
   'altnProc','altnThreats','altnMit','acStatus','briefRemarks'];
@@ -6784,7 +6741,6 @@ const NEW_FLIGHT_DEFAULTS = {
   toldQnhDep:'1013',  toldOatDep:'15',  toldWindDirDep:'',  toldWindKtDep:'0',  toldElevDep:'0',  toldHdgDep:'',
   toldQnhDest:'1013', toldOatDest:'15', toldWindDirDest:'', toldWindKtDest:'0', toldElevDest:'0', toldHdgDest:'',
   toldQnhAltn:'1013', toldOatAltn:'15', toldWindDirAltn:'', toldWindKtAltn:'0', toldElevAltn:'0', toldHdgAltn:'',
-  toldQnhEnrt:'1013', toldOatEnrt:'15', toldWindDirEnrt:'', toldWindKtEnrt:'0', toldElevEnrt:'0', toldHdgEnrt:'', ldaEnrt:'',
   tora:'', toda:'', lda:'', ldaAltn:''
 };
 
