@@ -2901,6 +2901,22 @@ function rqMargine(ms){
 }
 
 /* ---------------------------------------------------------- pagina 1: OFP */
+/* La rotta come in un OFP di linea: partenza con la sua pista, i punti della
+   rotta, destinazione con la sua pista (LILN/35 MALNATE ... MALNATE LILN/17).
+   La pista e' la casella Runway (OFP) di Performance, o in mancanza quella
+   scelta dall'elenco; se manca, i
+   puntini da compilare a mano. Un codice di partenza o di arrivo gia' scritto
+   in testa o in coda alla rotta non si ripete. */
+function rqRotta(){
+  const dep=UP(txt('dep')).trim(), arr=UP(txt('arr')).trim();
+  const pista=(...ids)=>{ for(const id of ids){ const v=UP(txt(id)).trim(); if(v) return v; } return '.....'; };
+  const parole=UP(txt('route')).trim().split(/\s+/).filter(Boolean);
+  const base=(w)=>w.split('/')[0];
+  if(dep && parole.length && base(parole[0])===dep) parole.shift();
+  if(arr && parole.length && base(parole[parole.length-1])===arr) parole.pop();
+  return [dep ? `${dep}/${pista('depRunway','toldDepRwyName')}` : '', ...parole,
+          arr ? `${arr}/${pista('destRunway','toldDestRwyName')}` : ''].filter(Boolean).join(' ');
+}
 function rqPaginaOFP(doc, f, w, t){
   const p=rqPagina(doc, 'OFP');
   /* in alto: missione e data a sinistra, orari stimati a destra */
@@ -2937,7 +2953,7 @@ function rqPaginaOFP(doc, f, w, t){
   let cont=null;
   const continua=()=>cont || (cont=rqPagina(doc, 'OFP'));
   rqT(p, RQ.L, 121.22+s, 'ROUTE');
-  const rt=rqAdatta(UP(txt('route')), RQ.R-RQ.L, 3), pz=rqPasso(rt.z);
+  const rt=rqAdatta(rqRotta(), RQ.R-RQ.L, 3), pz=rqPasso(rt.z);
   const sMax=RQ.Y_FONDO-252.95;                     // quanto puo' scendere il blocco del carburante
   const spostaCon=(k)=>s+Math.max(0, 128.92+(k-1)*pz+RQ.P-152.01);
   let k=rt.righe.length;
