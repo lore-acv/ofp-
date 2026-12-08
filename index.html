@@ -892,7 +892,8 @@ function computeTimes(){
    semidiametro, come le tavole), crepuscolo civile col centro a -6 gradi, che
    e' la definizione di notte del Reg. UE 923/2012. Nessuna correzione per
    l'elevazione del campo, come nelle tavole pubblicate.
-   Gli orari sono tutti UTC, come la colonna ACTUAL dell'OFP. */
+   I calcoli sono in UTC; nel controllo di luce del giorno si scrivono in ora
+   locale italiana (oraLocale). */
 const SUN_ZENITH = { sole:90.833, civile:96 };
 const radS=(d)=>d*Math.PI/180, degS=(r)=>r*180/Math.PI;
 function sunGeometry(jd){
@@ -975,6 +976,30 @@ function aptCoord(icao){
 // oltre la mezzanotte della data l'orario porta il giorno in piu' (+1)
 const hhmmZ=(m)=>minToHHMM(m)+'Z'+(m>=1440?`+${Math.floor(m/1440)}`:'');
 const hMin=(m)=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+/* Gli orari della luce del giorno si leggono in ora locale italiana: lo
+   scarto da UTC si calcola per ogni istante (ora legale compresa) con il fuso
+   Europe/Rome. I calcoli restano in UTC; cambia solo come si scrivono. */
+const FUSO_LOCALE='Europe/Rome';
+let FMT_LOCALE=null;
+function scartoLocale(ms){
+  try{
+    FMT_LOCALE = FMT_LOCALE || new Intl.DateTimeFormat('en-GB',{timeZone:FUSO_LOCALE, hourCycle:'h23',
+      year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'});
+    const p=FMT_LOCALE.formatToParts(new Date(ms)), g=(k)=>+p.find(x=>x.type===k).value;
+    return Math.round((Date.UTC(g('year'), g('month')-1, g('day'), g('hour'), g('minute'))-Math.floor(ms/60000)*60000)/60000);
+  }catch(e){ return 0; }
+}
+/* minuti UTC contati dalla mezzanotte UTC di giornoMs -> ora locale; giorni
+   in piu' rispetto alla data del volo (dataMs) */
+function oraLocale(giornoMs, m, dataMs){
+  const ms=giornoMs+m*60000, loc=ms+scartoLocale(ms)*60000, d=new Date(loc);
+  const p2=(x)=>String(x).padStart(2,'0');
+  return {hh:p2(d.getUTCHours()), mm:p2(d.getUTCMinutes()), giorni:Math.floor((loc-(dataMs!=null?dataMs:giornoMs))/86400000)};
+}
+const hhmmL=(g,m,data)=>{ const o=oraLocale(g,m,data); return o.hh+o.mm+(o.giorni>0?`+${o.giorni}`:''); };
+const hmL=(g,m,data)=>{ const o=oraLocale(g,m,data); return `${o.hh}:${o.mm}`+(o.giorni>0?` +${o.giorni}d`:''); };
+/* "UTC+1" o "UTC+2" all'istante dato */
+const etichettaFuso=(ms)=>{ const o=scartoLocale(ms)/60; return 'UTC'+(o>=0?'+':'')+(Number.isInteger(o)?o:o.toFixed(1)); };
 
 /* Tre momenti, ognuno sul suo aeroporto: il decollo alla partenza,
    l'atterraggio a destinazione (TO + Flight Time) e quello all'alternato
@@ -999,7 +1024,7 @@ function daylightCheck(f){
   if(missing.length) return {date, missing, rows:[]};
   const rows=evs.map(e=>{
     const icao=String(e.icao).trim().toUpperCase(), a=aptCoord(icao);
-    const r={kind:e.kind, icao, t:e.t};
+    const r={kind:e.kind, icao, t:e.t, giorno:date+Math.floor(e.t/1440)*86400000};
     if(!a){ r.stato='nd'; r.why='coordinates not found'; return r; }
     if(e.kind==='ALTN' && !(f.altTime>0)){ r.stato='nd'; r.why='no alternate time (Step 2)'; return r; }
     const k=Math.floor(e.t/1440), tm=e.t-k*1440, s=sunDay(a.lat,a.lon,date+k*86400000);
@@ -1020,11 +1045,13 @@ function daylightNote(r){
 }
 function daylightLines(dc){
   const d=new Date(dc.date);
-  const head=`DAYLIGHT ${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()} (UTC)`;
+  const t0=dc.rows.length ? dc.date+dc.rows[0].t*60000 : dc.date+12*3600000;
+  const head=`DAYLIGHT ${String(d.getUTCDate()).padStart(2,'0')}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${d.getUTCFullYear()} (LOCAL TIME ${etichettaFuso(t0)})`;
   const rows=dc.rows.map(r=>{
     const lab=r.kind.padEnd(4), apt=r.icao.padEnd(4);
-    if(r.stato==='nd') return `${lab} ${hhmmZ(r.t)}  ${apt}  ${daylightNote(r)}`;
-    return `${lab} ${hhmmZ(r.t)}  ${apt}  BCT ${minToHHMM(r.bct)}  SR ${minToHHMM(r.sr)}  SS ${minToHHMM(r.ss)}  ECT ${minToHHMM(r.ect)}  ${daylightNote(r)}`;
+    const L=(m)=>hhmmL(r.giorno, m, dc.date), ora=hhmmL(dc.date, r.t, dc.date).padEnd(5);
+    if(r.stato==='nd') return `${lab} ${ora}  ${apt}  ${daylightNote(r)}`;
+    return `${lab} ${ora}  ${apt}  BCT ${L(r.bct)}  SR ${L(r.sr)}  SS ${L(r.ss)}  ECT ${L(r.ect)}  ${daylightNote(r)}`;
   });
   return [head, ...rows];
 }
@@ -1036,11 +1063,11 @@ const durata=(m)=> m<60 ? `${m} min` : `${Math.floor(m/60)} h ${String(m%60).pad
 function daylightStato(r){
   if(r.stato==='nd') return {cls:'nd', tag:'Not computed', det:r.why};
   if(r.stato==='night') return {cls:'night', tag:'Night',
-    det: r.tm>r.ect ? `civil twilight ended at ${hmZ(r.ect)}` : `civil twilight begins at ${hmZ(r.bct)}`};
+    det: r.tm>r.ect ? `civil twilight ended at ${hmL(r.giorno, r.ect)}` : `civil twilight begins at ${hmL(r.giorno, r.bct)}`};
   /* nel crepuscolo civile si vola ancora di giorno: i termini sono BCT la
      mattina ed ECT la sera, e si dice il piu' vicino */
   const lim = (r.tm-r.bct < r.ect-r.tm)
-    ? `civil twilight began ${durata(r.tm-r.bct)} ago (${hmZ(r.bct)})`
+    ? `civil twilight began ${durata(r.tm-r.bct)} ago (${hmL(r.giorno, r.bct)})`
     : `end of civil twilight in ${durata(r.ect-r.tm)}`;
   if(r.tm>r.ss) return {cls:'day', tag:'Civil twilight', det:`${durata(r.tm-r.ss)} after sunset · ${lim}`};
   if(r.tm<r.sr) return {cls:'day', tag:'Civil twilight', det:`${durata(r.sr-r.tm)} before sunrise · ${lim}`};
@@ -1057,13 +1084,14 @@ function daylightBoxHTML(dc){
     return `<tr class="dl-${st.cls}">
       <th scope="row">${NOMI[r.kind]||r.kind}</th>
       <td class="dl-apt">${esc(r.icao)}</td>
-      <td class="dl-ora">${hmZ(r.t)}</td>
-      <td class="dl-sole" data-l="Sunrise – Sunset">${sole?`${hmZ(r.sr)} – ${hmZ(r.ss)}`:'—'}</td>
-      <td class="dl-sole" data-l="Civil twilight">${sole?`${hmZ(r.bct)} – ${hmZ(r.ect)}`:'—'}</td>
+      <td class="dl-ora">${hmL(dc.date, r.t)}</td>
+      <td class="dl-sole" data-l="Sunrise – Sunset">${sole?`${hmL(r.giorno, r.sr)} – ${hmL(r.giorno, r.ss)}`:'—'}</td>
+      <td class="dl-sole" data-l="Civil twilight">${sole?`${hmL(r.giorno, r.bct)} – ${hmL(r.giorno, r.ect)}`:'—'}</td>
       <td class="dl-stato"><span class="dl-tag">${st.tag}</span><span class="dl-det">${esc(st.det)}</span></td>
     </tr>`;
   }).join('');
-  return `<div class="dl-head"><b>Daylight check</b><span>${data} · times UTC</span></div>
+  const t0=dc.rows.length ? dc.date+dc.rows[0].t*60000 : dc.date+12*3600000;
+  return `<div class="dl-head"><b>Daylight check</b><span>${data} · local time (${etichettaFuso(t0)})</span></div>
     <table class="dl-tab"><thead><tr><th></th><th>Aerodrome</th><th>Time</th><th>Sunrise – Sunset</th><th>Civil twilight</th><th>Status</th></tr></thead>
     <tbody>${righe}</tbody></table>
     <p class="dl-regola">Day VFR runs from the start of morning civil twilight to its end in the evening
