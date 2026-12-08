@@ -1031,6 +1031,7 @@ function daylightCheck(f){
     if(!s){ r.stato='nd'; r.why='no sunrise/sunset on this date'; return r; }
     Object.assign(r, s, {tm});
     r.stato = (tm<s.bct || tm>s.ect) ? 'night' : 'day';
+    r.crepuscolo = r.stato==='day' && (tm<s.sr || tm>s.ss);     // regolare, ma in giallo nel riquadro
     return r;
   });
   return {date, missing, rows};
@@ -1069,8 +1070,8 @@ function daylightStato(r){
   const lim = (r.tm-r.bct < r.ect-r.tm)
     ? `civil twilight began ${durata(r.tm-r.bct)} ago (${hmL(r.giorno, r.bct)})`
     : `end of civil twilight in ${durata(r.ect-r.tm)}`;
-  if(r.tm>r.ss) return {cls:'day', tag:'Civil twilight', det:`${durata(r.tm-r.ss)} after sunset · ${lim}`};
-  if(r.tm<r.sr) return {cls:'day', tag:'Civil twilight', det:`${durata(r.sr-r.tm)} before sunrise · ${lim}`};
+  if(r.tm>r.ss) return {cls:'twilight', tag:'Civil twilight', det:`${durata(r.tm-r.ss)} after sunset · ${lim}`};
+  if(r.tm<r.sr) return {cls:'twilight', tag:'Civil twilight', det:`${durata(r.sr-r.tm)} before sunrise · ${lim}`};
   return {cls:'day', tag:'Daylight', det:lim};
 }
 function daylightBoxHTML(dc){
@@ -3887,7 +3888,7 @@ function render(){
   syncDataVolo();
   if($('daylightCalc')){
     const el=$('daylightCalc'), dc=daylightCheck(f);
-    const peggio=dc.missing.length ? 'vuoto' : dc.rows.some(r=>r.stato==='night') ? 'night' : dc.rows.some(r=>r.stato==='nd') ? 'twilight' : 'day';
+    const peggio=dc.missing.length ? 'vuoto' : dc.rows.some(r=>r.stato==='night') ? 'night' : dc.rows.some(r=>r.stato==='nd' || r.crepuscolo) ? 'twilight' : 'day';
     el.innerHTML = daylightBoxHTML(dc);
     el.dataset.stato = peggio;
   }
