@@ -980,8 +980,11 @@ const hMin=(m)=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
    l'atterraggio a destinazione (TO + Flight Time) e quello all'alternato
    (piu' il tempo dell'alternato). Minuti assoluti dalla mezzanotte della data:
    un volo che scavalca la mezzanotte legge le effemeridi del giorno dopo.
-   Stato: 'day' fra alba e tramonto, 'twilight' nel crepuscolo civile,
-   'night' fuori. Quello che manca non si stima: si dice cosa manca. */
+   Il termine e' il crepuscolo civile (VFR di giorno secondo SERA, Reg. UE
+   923/2012): stato 'day' dall'inizio del crepuscolo civile del mattino (BCT,
+   il termine primo) alla sua fine la sera (ECT, il termine ultimo), 'night'
+   fuori. Il margine si misura sul piu' vicino dei due, non su alba e
+   tramonto. Quello che manca non si stima: si dice cosa manca. */
 function daylightCheck(f){
   const date=flightDateMs(), to=timeMin('tTO');
   const missing=[];
@@ -1002,7 +1005,7 @@ function daylightCheck(f){
     const k=Math.floor(e.t/1440), tm=e.t-k*1440, s=sunDay(a.lat,a.lon,date+k*86400000);
     if(!s){ r.stato='nd'; r.why='no sunrise/sunset on this date'; return r; }
     Object.assign(r, s, {tm});
-    r.stato = (tm<s.bct || tm>s.ect) ? 'night' : (tm<s.sr || tm>s.ss) ? 'twilight' : 'day';
+    r.stato = (tm<s.bct || tm>s.ect) ? 'night' : 'day';
     return r;
   });
   return {date, missing, rows};
@@ -1010,9 +1013,10 @@ function daylightCheck(f){
 /* Una riga per momento, uguale nel wizard, nell'anteprima e nel PDF. */
 function daylightNote(r){
   if(r.stato==='nd') return `not computed: ${r.why}`;
-  if(r.stato==='night') return r.tm>r.ect ? 'NIGHT: after end of civil twilight' : 'NIGHT: before start of civil twilight';
-  if(r.stato==='twilight') return r.tm>r.ss ? `AFTER SUNSET (+${hMin(r.tm-r.ss)})` : `BEFORE SUNRISE (-${hMin(r.sr-r.tm)})`;
-  return `SS -${hMin(r.ss-r.tm)}`;
+  if(r.stato==='night') return r.tm>r.ect ? 'NIGHT: after ECT' : 'NIGHT: before BCT';
+  /* il margine sul termine piu' vicino: dall'inizio del crepuscolo la
+     mattina, alla sua fine la sera */
+  return (r.tm-r.bct < r.ect-r.tm) ? `BCT +${hMin(r.tm-r.bct)}` : `ECT -${hMin(r.ect-r.tm)}`;
 }
 function daylightLines(dc){
   const d=new Date(dc.date);
@@ -1020,7 +1024,7 @@ function daylightLines(dc){
   const rows=dc.rows.map(r=>{
     const lab=r.kind.padEnd(4), apt=r.icao.padEnd(4);
     if(r.stato==='nd') return `${lab} ${hhmmZ(r.t)}  ${apt}  ${daylightNote(r)}`;
-    return `${lab} ${hhmmZ(r.t)}  ${apt}  SR ${minToHHMM(r.sr)}  SS ${minToHHMM(r.ss)}  ECT ${minToHHMM(r.ect)}  ${daylightNote(r)}`;
+    return `${lab} ${hhmmZ(r.t)}  ${apt}  BCT ${minToHHMM(r.bct)}  SR ${minToHHMM(r.sr)}  SS ${minToHHMM(r.ss)}  ECT ${minToHHMM(r.ect)}  ${daylightNote(r)}`;
   });
   return [head, ...rows];
 }
@@ -1033,9 +1037,14 @@ function daylightStato(r){
   if(r.stato==='nd') return {cls:'nd', tag:'Not computed', det:r.why};
   if(r.stato==='night') return {cls:'night', tag:'Night',
     det: r.tm>r.ect ? `civil twilight ended at ${hmZ(r.ect)}` : `civil twilight begins at ${hmZ(r.bct)}`};
-  if(r.stato==='twilight') return {cls:'twilight', tag:'Civil twilight',
-    det: r.tm>r.ss ? `${durata(r.tm-r.ss)} after sunset · night in ${durata(r.ect-r.tm)}` : `${durata(r.sr-r.tm)} before sunrise`};
-  return {cls:'day', tag:'Daylight', det:`sunset in ${durata(r.ss-r.tm)}`};
+  /* nel crepuscolo civile si vola ancora di giorno: i termini sono BCT la
+     mattina ed ECT la sera, e si dice il piu' vicino */
+  const lim = (r.tm-r.bct < r.ect-r.tm)
+    ? `civil twilight began ${durata(r.tm-r.bct)} ago (${hmZ(r.bct)})`
+    : `end of civil twilight in ${durata(r.ect-r.tm)}`;
+  if(r.tm>r.ss) return {cls:'day', tag:'Civil twilight', det:`${durata(r.tm-r.ss)} after sunset · ${lim}`};
+  if(r.tm<r.sr) return {cls:'day', tag:'Civil twilight', det:`${durata(r.sr-r.tm)} before sunrise · ${lim}`};
+  return {cls:'day', tag:'Daylight', det:lim};
 }
 function daylightBoxHTML(dc){
   const NOMI={TO:'Takeoff', LDG:'Landing', ALTN:'Alternate'};
@@ -2628,7 +2637,7 @@ let PREVIEW_PAGES = 13;
 function daylightPrintLines(f){
   const dc=daylightCheck(f);
   if(dc.missing.length) return [`DAYLIGHT: not computed - missing ${dc.missing.join(', ')}`];
-  return daylightLines(dc).map((l,i)=> i && /NIGHT|AFTER SUNSET|BEFORE SUNRISE|not computed/.test(l) ? `${l} ***` : l);
+  return daylightLines(dc).map((l,i)=> i && /NIGHT|not computed/.test(l) ? `${l} ***` : l);
 }
 /* NIL al posto del vuoto: un riquadro bianco su un OFP non dice se il bollettino
    manca o se e' stato dimenticato. */
@@ -3850,7 +3859,7 @@ function render(){
   syncDataVolo();
   if($('daylightCalc')){
     const el=$('daylightCalc'), dc=daylightCheck(f);
-    const peggio=dc.missing.length ? 'vuoto' : dc.rows.some(r=>r.stato==='night') ? 'night' : dc.rows.some(r=>r.stato==='twilight'||r.stato==='nd') ? 'twilight' : 'day';
+    const peggio=dc.missing.length ? 'vuoto' : dc.rows.some(r=>r.stato==='night') ? 'night' : dc.rows.some(r=>r.stato==='nd') ? 'twilight' : 'day';
     el.innerHTML = daylightBoxHTML(dc);
     el.dataset.stato = peggio;
   }
