@@ -2874,7 +2874,7 @@ const VEL_FASI = {
 };
 function rqVelocita(fase, v){
   const M=AFM_SPEEDS, out=[];
-  /* i numeri senza unita': la dice la nota sotto i pesi (pagina PERFORMANCE) */
+  /* i numeri senza unita': la dice rqNotaVelocita */
   const r=(nome,val)=>out.push({nome, val:String(val)});
   ((M.fasi && M.fasi[fase]) || VEL_FASI[fase]).forEach(k=>{
     if(k==='vr') r('R', spdVal(v.vrMph));
@@ -2890,6 +2890,8 @@ function rqVelocita(fase, v){
   });
   return out;
 }
+/* i valori sono senza unita': questa nota la dice, su ogni pagina che li ha */
+const rqNotaVelocita=()=>`* SPEEDS IN ${spdUnit()==='kt' ? 'KIAS' : 'MPH IAS'}`;
 /* la x a cui stanno i valori delle velocita': dopo la V con il pedice piu' lungo */
 function rqXVelocita(liste){
   const piu=Math.max(...liste.flat().map(x=>rqLarg(x.nome,RQ.FSSUB)), 0);
@@ -3094,7 +3096,7 @@ function rqPaginePerformance(doc, f, w){
     xm=x+rqLarg((l.length>=v.length ? l : v)+'    ');
   });
   rqT(p, RQ.L, 52.56, '* +5 KTS FOR VREF');
-  rqT(p, RQ.L, 52.56+RQ.P, `* SPEEDS IN ${spdUnit()==='kt' ? 'KIAS' : 'MPH IAS'}`);
+  rqT(p, RQ.L, 52.56+RQ.P, rqNotaVelocita());
   let y=65.03+RQ.P;
   p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEP', icao:UP(txt('dep')), titolo:'TAKEOFF DATA', vel:vDep,
     tabelle:[rqTabAPT(L.dep), rqTabTO(L.dep, told.tora, told.toda)]}, xVel), y);
@@ -3155,9 +3157,10 @@ function rqPaginaAtterraggi(doc, w){
   const vel=(g,m)=>(g && g.v) || vspeedsFor(m,0);
   const vDest=rqVelocita('atterraggio', vel(L.dest, w.ldw.w)), vAltn=rqVelocita('atterraggio', vel(L.altn, w.altw.w));
   const xVel=rqXVelocita([vDest, vAltn]);
-  p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEST', icao:UP(txt('arr')), titolo:'LANDING DATA', vel:vDest,
-    tabelle:[rqTabAPT(L.dest), rqTabLD(L.dest, told.lda)]}, xVel), RQ.Y_RIGA_TIT);
-  p=rqPosa(doc, p, rqBloccoAeroporto({et:'ALTN', icao:UP(txt('altn')), titolo:'LANDING DATA', vel:vAltn,
+  rqT(p, RQ.L, RQ.Y_RIGA_TIT, rqNotaVelocita());
+  p=rqPosa(doc, p, rqBloccoAeroporto({et:'DEST', icao:UP(txt('arr')), titolo:'DEST LANDING DATA', vel:vDest,
+    tabelle:[rqTabAPT(L.dest), rqTabLD(L.dest, told.lda)]}, xVel), RQ.Y_RIGA_TIT+RQ.DOPO_RIGA);
+  p=rqPosa(doc, p, rqBloccoAeroporto({et:'ALTN', icao:UP(txt('altn')), titolo:'ALTN LANDING DATA', vel:vAltn,
     tabelle:[rqTabAPT(L.altn), rqTabLD(L.altn, told.ldaAltn)]}, xVel), p.y);
 }
 
@@ -3213,8 +3216,10 @@ function rqVicino(key){
 }
 function rqPaginaWeather(doc){
   let p=rqPagina(doc, 'WEATHER');
-  let x=rqConPedice(p, RQ.L, 37.16, 'DEP', UP(txt('dep')));
-  x=rqConPedice(p, x+rqLarg(' '), 37.16, '- DEST', UP(txt('arr')));
+  /* solo i codici ICAO; il ruolo resta se il codice manca */
+  const tratta=`${UP(txt('dep')).trim() || 'DEP'} - ${UP(txt('arr')).trim() || 'DEST'}`;
+  rqT(p, RQ.L, 37.16, tratta);
+  const x=RQ.L+rqLarg(tratta);
   rqT(p, Math.max(82.61, x+rqLarg('  ')), 37.16, `DATE : ${txt('wxDate')}`);
   rqT(p, Math.max(127.15, x+rqLarg('  ')+rqLarg('DATE : 00.00.0000  ')), 37.16, `TIME : ${txt('wxTime') ? txt('wxTime')+' UTC' : ''}`);
   p.y=37.16+RQ.P;
