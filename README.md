@@ -413,7 +413,9 @@ l'amministratore, e ogni pilota trova sul proprio account solo i propri voli.
    solo finche' il database non ha utenti: dopo, il server la rifiuta sempre.
 5. Meteo automatico: *Settings -> Variables and Secrets* -> **Secret**
    `SKYBRIEF_KEY`, la chiave API di Skybrief (`sb_live_...`), per Production e
-   Preview. La usa solo il server (`server/meteo.js`); senza, il pulsante
+   Preview: sono due impostazioni separate, si inserisce in tutte e due. Una
+   chiave aggiunta o cambiata vale dalla pubblicazione successiva (un commit, o
+   *Deployments -> Retry deployment*). La usa solo il server (`server/meteo.js`); senza, il pulsante
    *Get weather for this route* (pagina di import e Step 8 del foglio, dove
    diventa *Update weather*) risponde che il meteo automatico non e'
    configurato, e resta il PDF del briefing, che si carica solo nello Step 8
