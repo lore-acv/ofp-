@@ -867,15 +867,20 @@ html[data-tema="chiaro"] .doc-lista{border-color:var(--panel-line)}
 /* ===== Step 2: profilo verticale e totalizzatore carburante ===== */
 .profilo{margin-bottom:24px;background:var(--panel-bg);border:1px solid transparent;border-radius:var(--r-lg);box-shadow:var(--ombra-scheda)}
 html[data-tema="chiaro"] .profilo{border-color:var(--panel-line)}
-.profilo h3{margin:0;padding:14px 20px 0;font-size:20px;font-weight:400;line-height:26px;color:var(--txt-dim);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.profilo h3{margin:0;padding:calc(14px - 6px*var(--k,0)) 20px 0;font-size:calc(20px - 5px*var(--k,0));font-weight:400;line-height:calc(26px - 6px*var(--k,0));color:var(--txt-dim);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .profilo h3 small{font:400 13px var(--mono);color:var(--txt-faint)}
 .profilo svg{display:block;width:100%;height:170px;padding:0 20px 12px;box-sizing:content-box;margin-left:-20px;-webkit-tap-highlight-color:transparent}
-/* Navlog: il profilo resta in vista sopra la tabella mentre si scorrono le tratte */
-.profilo-fisso{position:sticky;top:0;z-index:3;background:var(--bg);margin:8px 0 8px;padding:0 0 16px}
+/* Navlog: il profilo resta in vista sopra la tabella mentre si scorrono le
+   tratte, e si restringe (--k da 0 a 1, profiloScorri). Il contenitore tiene lo
+   spazio intero ed e' trasparente: sotto il riquadro ristretto si vede e si
+   tocca la tabella. */
+.profilo-inizio{height:8px}
+.profilo-fisso{position:sticky;top:0;z-index:3;margin:0 0 8px;pointer-events:none}
+.profilo-fondo{background:var(--bg);padding:0 0 16px;pointer-events:auto}
 /* fermo, copre anche la fascia di padding sopra di se' (28 px) */
 .profilo-fisso::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;background:var(--bg)}
 .profilo-fisso .profilo{margin-bottom:0}
-@media screen and (max-width:640px){.profilo-fisso{position:static;margin:0 0 8px}.profilo-fisso::before{content:none}}
+@media screen and (max-width:640px){.profilo-inizio{height:0}.profilo-fisso{position:static;margin:0 0 8px}.profilo-fisso::before{content:none}}
 .profilo .banda{fill:transparent;transition:fill var(--t-fast) ease}
 .profilo .banda.sel{fill:var(--panel-2)}
 .profilo .tocco{fill:transparent;cursor:pointer}

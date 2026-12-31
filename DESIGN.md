@@ -450,7 +450,10 @@ quota che la tratta non permette di raggiungere diventa ambra (--warn) con la
 quota voluta tratteggiata. Collegato alla tabella: la riga in cui si scrive
 evidenzia la sua tratta (fondo raised), toccare una tratta porta alla sua
 casella Alt. Su tablet e desktop resta fermo in alto mentre si scorrono le
-tratte; sul telefono scorre con la pagina.
+tratte e si restringe seguendo lo scorrimento (disegno da 170 a 88 px, titolo
+da 20 a 15 px), ridisegnato e non scalato: cifre e linee restano della loro
+misura. Lo spazio nella pagina non cambia, quindi la tabella non salta. Sul
+telefono scorre con la pagina, intero.
 
 ### Fuel totalizer
 Il piano carburante come lo stampa l'OFP, in una fila di caselle: Taxi, Trip,
